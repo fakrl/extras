@@ -40,6 +40,10 @@ Dibuktikan (test otomatis `tests/Feature/StagingStorageServeTest.php`, 4 test/11
 
 **Jangan deploy ke staging dengan `STAGING_NO_SYMLINK=true` versi config lama** (sebelum commit ini) — situs akan 500 total.
 
+### 1.3 Banner staging dihapus (29 Nov 2026)
+
+Partial `resources/views/partials/staging-banner.blade.php` (DB.3, "STAGING — data dummy") dan ketiga `@include`-nya (`layouts/app.blade.php`, `layouts/auth.blade.php`, `welcome.blade.php`) **dihapus atas permintaan Fakrul**, bukan bug. Env `STAGING_*` lain (photo cap, video disable, WA disable, no-symlink) tetap jalan seperti biasa — ini murni soal elemen UI banner.
+
 ## 2. Nilai `.env` staging yang dipakai
 
 ```
@@ -141,7 +145,6 @@ Dikerjakan di database **lokal terpisah** (`sicasti_staging_dump`, BUKAN DB dev 
 - [ ] Admin/Super Admin: export Excel (rekap extras).
 - [ ] Halaman landing publik (`/`) + halaman roster/event publik.
 - [ ] Akun Extras manual dibuat Admin/Super Admin (Bagian DA) kalau sudah selesai saat smoke test ini jalan.
-- [ ] Banner "STAGING — data dummy" kelihatan di semua halaman di atas.
 - [ ] Tombol "Lanjut dengan Google" TIDAK muncul (karena `GOOGLE_CLIENT_ID` kosong).
 - [ ] Foto/poster yang pernah diupload tampil normal tanpa symlink (`STAGING_NO_SYMLINK=true`).
 - [ ] Catat tiap kegagalan yang disebabkan batasan hosting (bukan bug asli) ke `docs/DEV-NOTES.md`, bukan dibuka sebagai bug ticket.
