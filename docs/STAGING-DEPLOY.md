@@ -44,6 +44,32 @@ Dibuktikan (test otomatis `tests/Feature/StagingStorageServeTest.php`, 4 test/11
 
 Partial `resources/views/partials/staging-banner.blade.php` (DB.3, "STAGING — data dummy") dan ketiga `@include`-nya (`layouts/app.blade.php`, `layouts/auth.blade.php`, `welcome.blade.php`) **dihapus atas permintaan Fakrul**, bukan bug. Env `STAGING_*` lain (photo cap, video disable, WA disable, no-symlink) tetap jalan seperti biasa — ini murni soal elemen UI banner.
 
+### 1.4 Blokir dotfile publik di `htdocs/` (29 Nov 2026 — insiden nyata)
+
+**Ditemukan live**: `/.ftp-deploy-sync-state.json` (2,3 MB, daftar lengkap semua path hasil deploy FTP-Deploy-Action) bisa diunduh publik HTTP 200 dari situs staging. Ini file state internal action, bukan bikinan kita, tapi ter-upload ke `htdocs/` web root karena FTP-Deploy-Action menaruhnya di direktori yang sama yang di-sync.
+
+**Fix** (`scripts/build-staging.sh`, hanya `.htaccess` DI DALAM BUNDLE — `public/.htaccess` repo tidak disentuh, jadi dev/produksi tidak berubah sama sekali): setelah `htdocs/` disusun, skrip menyisipkan aturan mod_rewrite ke `htdocs/.htaccess` hasil build, tepat setelah `RewriteEngine On`:
+
+```apache
+RewriteCond %{REQUEST_URI} ^/\.well-known/ [NC]
+RewriteRule ^ - [S=1]
+RewriteCond %{REQUEST_URI} (^|/)\.
+RewriteRule ^ - [F,L]
+```
+
+Logikanya: blokir (403) path mana pun yang segmen awalnya titik (`.ftp-deploy-sync-state.json`, `.env`, `.htaccess`, `.git*`, dll), KECUALI `/.well-known/` (buat ACME/Let's Encrypt). `index.php`, `manifest.webmanifest`, `favicon.ico`, dan aset lain aman karena titiknya ada di TENGAH nama file (ekstensi), bukan di awal segmen path, jadi regex `(^|/)\.` tidak match.
+
+**Dibuktikan nyata** (bukan cuma baca regex) — bundle hasil `build-staging.sh` dijalankan di Apache 2.4.66 lokal (bukan `php artisan serve`, supaya `.htaccess`/`mod_rewrite` beneran diuji seperti di InfinityFree yang juga Apache):
+- `/.ftp-deploy-sync-state.json` → **403** ✓
+- `/.env` (simulasi) → **403** ✓
+- `/.htaccess` sendiri → **403** ✓ (bonus, konsisten)
+- `/.well-known/acme-challenge/test-token` → **200**, isi terbaca ✓
+- `/index.php` → **200** ✓
+- `/manifest.webmanifest` → **200** ✓
+- `/favicon.ico` → **200** ✓
+- `/robots.txt` → **200** ✓
+- `/images/brand/apple-touch-icon-180.png` → **200** ✓
+
 ## 2. Nilai `.env` staging yang dipakai
 
 ```

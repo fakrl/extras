@@ -63,6 +63,32 @@ mv "$OUT"/public/* "$OUT/htdocs/"
 shopt -u dotglob
 rmdir "$OUT/public"
 
+echo "==> Blokir dotfile/dotfolder publik di htdocs/.htaccess (bundle only, public/.htaccess repo tidak disentuh)"
+# InfinityFree men-serve dotfile apa adanya (mis. .ftp-deploy-sync-state.json dari
+# FTP-Deploy-Action bisa diunduh publik). Blok semua path yang diawali titik di
+# tiap segmen, KECUALI /.well-known/ (ACME dsb). index.php/aset/manifest.webmanifest
+# aman karena titiknya di tengah nama file, bukan di awal segmen path.
+awk '
+/RewriteEngine On/ && !done {
+    print
+    print ""
+    print "    # DB: blokir akses publik ke dotfile/dotfolder (mis. .ftp-deploy-sync-state.json,"
+    print "    # .env, .git) kecuali /.well-known/ (ACME dsb)."
+    print "    RewriteCond %{REQUEST_URI} ^/\\.well-known/ [NC]"
+    print "    RewriteRule ^ - [S=1]"
+    print "    RewriteCond %{REQUEST_URI} (^|/)\\."
+    print "    RewriteRule ^ - [F,L]"
+    done=1
+    next
+}
+{ print }
+' "$OUT/htdocs/.htaccess" > "$OUT/htdocs/.htaccess.tmp"
+mv "$OUT/htdocs/.htaccess.tmp" "$OUT/htdocs/.htaccess"
+if ! grep -q "blokir akses publik ke dotfile" "$OUT/htdocs/.htaccess"; then
+    echo "GAGAL: aturan blokir dotfile tidak berhasil disisipkan ke htdocs/.htaccess." >&2
+    exit 1
+fi
+
 if [ "$LAYOUT" = "fallback" ]; then
     echo "==> Layout fallback: app core di htdocs/app-core/"
     mkdir -p "$OUT/htdocs/app-core"
