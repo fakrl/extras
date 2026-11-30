@@ -1,4 +1,4 @@
-const CACHE = 'jbtb-static-v3';
+const CACHE = 'jbtb-static-v4';
 
 const PRECACHE_URLS = [
     '/manifest.webmanifest',
@@ -16,7 +16,7 @@ const STATIC_ASSET_RE = /\.(css|woff2?|ttf|otf|png|jpe?g|svg|ico|webmanifest)$/i
 const OFFLINE_HTML = `<!doctype html>
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Offline - JBTB Casting</title>
+<title>Offline - SiCasti</title>
 <style>body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:24px;text-align:center;background:#F7F4EE;color:#1A1714}</style>
 </head><body><p>Kamu sedang offline. Coba lagi setelah tersambung internet.</p></body></html>`;
 
