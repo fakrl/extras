@@ -144,8 +144,37 @@ Dikerjakan di database **lokal terpisah** (`sicasti_staging_dump`, BUKAN DB dev 
 
 **Catatan isi data demo** (relevan buat keputusan privasi/identitas sebelum dipakai publik):
 - Seeder pakai **nama selebriti asli** sebagai `nama_asli` extras (mis. "Tom Holland", "Zendaya", "Jackie Chan") — ini SENGAJA (lihat `docs/AKUN-DEMO.md`), dipasangkan dengan NIK dummy (`3276...`) dan nomor rekening dummy, BUKAN data orang sungguhan yang di-scrape.
-- **Tidak ada foto orang sungguhan.** `fotoDemo()` ambil foto stok generik dari `pravatar.cc` (bukan foto figur yang namanya dipakai) kalau ada koneksi internet, fallback ke avatar SVG inisial kalau offline — dua-duanya tidak terkait dengan selebriti yang namanya dipinjam.
+- ~~Tidak ada foto orang sungguhan~~ — **KOREKSI 30 Nov 2026, lihat §3.2**: klaim ini SALAH, sejumlah file di `storage/app/private/demo/foto/` ternyata foto kamera asli (EXIF Canon/Nikon/Adobe Lightroom), bukan `pravatar.cc`. Sudah diganti total jadi avatar netral (inisial+warna, GD), lihat §3.2.
 - Akun login demo (password semua **`password`**, lihat `docs/AKUN-DEMO.md` lengkap): `owner_jbtb` (Super Admin), `admin_rina`/`admin_yoga`/`admin_lestari`/`admin_hendra` (Admin, `admin_hendra` nonaktif), `korlap_bambang`/`korlap_dedi` (Korlap), `client_andini`/`client_rudy`/`client_maya` (Client), + 24 akun Extras (username nama karakter, mis. `spiderman`, `goyounjung`).
+
+### 3.2 Perbaikan v2 (30 Nov 2026) — kategori, foto asli, re-dump
+
+Tiga temuan dari verifikasi staging live, diperbaiki sekaligus di dump v2:
+
+**(1) Kategori/tag kosong di server.** Seed awal cuma menjalankan `php artisan db:seed --class=DemoLengkapSeeder`, melewatkan `ExtrasCategorySeeder` yang didaftarkan di `DatabaseSeeder` (`$this->call([ExtrasCategorySeeder::class, DemoLengkapSeeder::class])`). Akibatnya `extras_categories`, `extras_category_extras_profile`, `casting_project_class_extras_category` kosong total — filter kategori publik di landing Extras tidak punya opsi. **Fix: pakai `php artisan db:seed` TANPA `--class`** (jalankan `DatabaseSeeder` penuh), bukan `--class=DemoLengkapSeeder` saja.
+
+Perbandingan jumlah baris SEMUA tabel, seed-lama vs seed-lengkap (diverifikasi 30 Nov 2026, dua DB lokal terpisah, migrasi+key identik):
+
+| Tabel | Seed lama (`--class=DemoLengkapSeeder`) | Seed lengkap (`db:seed`) | Selisih |
+|---|---:|---:|---:|
+| `extras_categories` | 0 | 28 | +28 |
+| `extras_category_extras_profile` | 0 | 72 | +72 |
+| `casting_project_class_extras_category` | 0 | 22 | +22 |
+| *(29 tabel lain)* | identik | identik | 0 |
+
+28 kategori = 5 grup (`ExtrasCategory::GRUP`): Usia tampilan (6), Tampilan/Look (7, privat), Warna kulit (4, privat), Tipe (6), Kemampuan (5). Grup privat (`GRUP_PRIVAT`: Tampilan/Look, Warna kulit) sengaja tidak tampil di filter publik — publik cuma lihat Usia tampilan/Tipe/Kemampuan, sesuai desain `D22`.
+
+Verifikasi "tiap extras demo punya kategori publik": **23 dari 24 akun Extras punya ≥1 kategori publik** setelah seed lengkap. Satu pengecualian: `ghost01` — SENGAJA kosong (akun "mangkrak" buat tes fitur Prune profil-tidak-lengkap, lihat `docs/AKUN-DEMO.md` baris 22), bukan bug.
+
+**(2) Foto demo diganti total jadi avatar netral.** Ditemukan: banyak file di `demo/foto/*.jpg` ternyata foto kamera asli sungguhan (bukan `pravatar.cc` seperti diklaim sebelumnya) — EXIF mengandung model kamera asli (Canon EOS 40D/5D Mark II/5D Mark IV/RP, Nikon D5/D70/D750) dan software edit foto asli (Adobe Photoshop/Lightroom, digiKam, Picasa, GIMP), plus pasangan file duplikat byte-identik dengan nama Indonesia lama (`pak_harto.jpg`, `sari_mei.jpg`, dst — sisa dari sebelum username di-rebrand ke nama selebriti, masih ada di disk tapi TIDAK dirujuk DB manapun, jadi tidak ikut ter-zip). ~17 file terkonfirmasi via EXIF, ~8 file lagi sangat mungkin (dimensi jauh di atas ukuran avatar wajar, EXIF terhapus).
+
+**Fix**: SEMUA 110 path `demo/foto/*.jpg` yang dirujuk DB (22 foto utama + 88 foto tambahan slot 1-4) ditimpa dengan avatar sintetis buatan sendiri (GD: latar warna solid per-hash-username + siluet kepala gelap + 2 huruf inisial, bukan turunan dari foto apa pun) — nol foto manusia asli. Ukuran tiap file 3-8 KB (jauh di bawah batas 200 KB). File `absensi/{id}/demo-selfie.*` ikut otomatis jadi avatar netral karena `DemoLengkapSeeder::selfie()` menyalin isi `foto_profil_path` SAAT SEED — begitu foto utama diganti lalu di-seed ulang, selfie ikut berubah tanpa perlu disentuh manual.
+
+Total ukuran 186 file yang dirujuk DB: **56,86 MB → 0,65 MB** (foto asli tadi 3-5 MB per file adalah penyumbang ukuran terbesar). Paket baru: `C:\Users\fahru\Downloads\sicasti-staging-foto-v2-01.zip` (satu file saja, 0,38 MB terkompresi — di bawah batas 9 MB, tidak perlu dipecah). **7 zip lama (`sicasti-staging-foto-01..07.zip`) yang berisi foto asli SUDAH DIHAPUS dari Downloads.**
+
+**(3) Dump v2.** `C:\Users\fahru\Downloads\sicasti-staging-dump-v2.sql` — di-generate dari database lokal yang di-seed PENUH (`db:seed`, bukan `--class`) + foto sudah netral, pakai `APP_KEY`/`NIK_HASH_KEY` staging yang sama (dibaca dari `sicasti-staging.env.template` yang sudah Fakrul isi, nilainya tidak pernah ditulis ulang di chat/repo). Tambahan `--add-drop-table` di `mysqldump` → tiap `CREATE TABLE` didahului `DROP TABLE IF EXISTS` (32/32), aman diimpor ulang ke database staging yang sudah pernah diisi tanpa perlu hapus manual dulu. Dekripsi `nik`/`nama_asli`/`rekening` + `nik_hash` diverifikasi ulang (5 sampel, semua cocok). `sessions`/`cache`/`jobs` dkk tetap kosong (nol baris data sesi lokal ikut).
+
+**Dump v1 lama (`sicasti-staging-dump.sql`) TIDAK dihapus** (tidak diminta), tapi sudah **USANG** (tidak ada kategori) — pakai **v2**, bukan v1, untuk impor ke server.
 
 ## 4. Yang diterima apa adanya (batasan hosting, bukan bug)
 
