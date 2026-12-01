@@ -58,6 +58,32 @@ class SecurityHardeningTest extends TestCase
         $response->assertHeader('Content-Security-Policy');
     }
 
+    /**
+     * Portfolio preview (fakrul.dev): HANYA halaman depan publik ("/", route
+     * 'home') boleh di-embed iframe, HANYA dari fakrul.dev. Route lain tetap
+     * DENY/none - lihat test di bawah.
+     */
+    public function test_halaman_depan_boleh_di_embed_dari_fakrul_dev(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertHeaderMissing('X-Frame-Options');
+        $csp = $response->headers->get('Content-Security-Policy');
+        $this->assertStringContainsString("frame-ancestors 'self' https://fakrul.dev https://www.fakrul.dev", $csp);
+        // Direktif CSP lain tidak boleh hilang cuma karena nambah frame-ancestors.
+        $this->assertStringContainsString("default-src 'self'", $csp);
+    }
+
+    public function test_route_non_landing_tetap_deny_tidak_ikut_boleh_di_embed(): void
+    {
+        $response = $this->get('/login');
+
+        $response->assertHeader('X-Frame-Options', 'DENY');
+        $csp = $response->headers->get('Content-Security-Policy');
+        $this->assertStringContainsString("frame-ancestors 'none'", $csp);
+        $this->assertStringNotContainsString('fakrul.dev', $csp);
+    }
+
     public function test_hsts_tidak_muncul_di_environment_testing(): void
     {
         $response = $this->get('/login');
