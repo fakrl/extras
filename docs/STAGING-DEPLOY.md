@@ -176,6 +176,14 @@ Total ukuran 186 file yang dirujuk DB: **56,86 MB → 0,65 MB** (foto asli tadi 
 
 **Dump v1 lama (`sicasti-staging-dump.sql`) TIDAK dihapus** (tidak diminta), tapi sudah **USANG** (tidak ada kategori) — pakai **v2**, bukan v1, untuk impor ke server.
 
+### 3.3 Fix akun demo kena gerbang consent privasi (1 Des 2026)
+
+**Bug ditemukan saat verifikasi perf foto**: `DemoSeederTest` (login 1 akun per role) gagal khusus untuk akun Extras — dapat 302, bukan 200. Penyebab: `DemoLengkapSeeder::akun()` tidak pernah mengisi `privasi_disetujui_at`, jadi middleware `CekPersetujuanPrivasi` (DA.2) men-redirect SEMUA 23 akun Extras demo ke halaman `/privasi/consent` setiap login — termasuk saat smoke test DB.4 ("login 5 role") di situs live.
+
+**Fix**: `akun()` sekarang mengisi `privasi_disetujui_at` untuk role `extras` (bisa dioverride via parameter `$extra` kalau sengaja mau tes gerbang consent). Alur registrasi mandiri/Google/manual-admin **tidak disentuh** — tetap ter-gate normal (`PrivasiConsentTest` 9/9 tetap pass).
+
+**Dump v2 di-regenerate ulang** (`sicasti-staging-dump-v2.sql`, overwrite file sebelumnya) supaya 23 akun Extras di dalamnya sudah pra-setuju privasi — kalau pakai dump v2 yang lama (sebelum fix ini), smoke test login Extras akan tetap nyangkut di halaman consent. Dekripsi `nik`/`nama_asli`/`rekening` diverifikasi ulang, tetap cocok.
+
 ## 4. Yang diterima apa adanya (batasan hosting, bukan bug)
 
 - **Tidak ada cron**: 5 jadwal di `routes/console.php` tidak pernah jalan di InfinityFree. Tidak dibuatkan endpoint web pemicu (itu sendiri celah keamanan).
