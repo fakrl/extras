@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       layout:
-        description: "Layout bundle: sibling (default, app core di root akun) atau fallback (app core di htdocs/app-core/)"
+        description: "Layout bundle: fallback (default, app core di htdocs/app-core/) atau sibling (app core di root akun - lokasi salah untuk hosting ini, lihat docs/STAGING-DEPLOY.md)"
         required: false
-        default: "sibling"
+        default: "fallback"
 
 jobs:
   deploy:

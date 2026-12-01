@@ -7,9 +7,9 @@
 1. Jalankan workflow **Deploy Staging (InfinityFree)** manual (`workflow_dispatch`) dari tab Actions — tidak pernah jalan otomatis.
 2. Workflow menjalankan `scripts/build-staging.sh` lalu upload lewat FTP (secret `FTP_HOST`/`FTP_USERNAME`/`FTP_PASSWORD` di GitHub Actions, bukan di repo).
 3. Layout bundle (pilih lewat input `layout` saat trigger):
-   - **`sibling`** (default): isi `public/` → `htdocs/`; sisanya (`app`, `bootstrap`, `config`, `database`, `resources`, `routes`, `storage`, `vendor`) → **root akun InfinityFree, satu tingkat di atas `htdocs/`**. `index.php` TIDAK diubah — `__DIR__.'/../'` dari `htdocs/` otomatis balik ke root akun, sama persis seperti `public/` → project root di repo asli.
-   - **`fallback`**: semua kode core masuk `htdocs/app-core/` + `.htaccess` (`Require all denied`), `index.php` disesuaikan.
-   - **Belum diverifikasi langsung di File Manager InfinityFree** apakah upload di luar `htdocs/` (ke root akun) benar-benar diizinkan/web-aman — DB.0 cuma mengonfirmasi root berisi `htdocs/`, `.htaccess`, `.override`, marker "DO NOT UPLOAD FILES HERE". Marker itu bisa dibaca dua arah (jangan upload *web files* di sini vs jangan upload apa pun di sini). **Fakrul: cek ini dulu di panel/File Manager sebelum deploy pertama** — kalau ragu/ditolak, pakai `layout=fallback`.
+   - **`fallback`** (default, 1 Des 2026 — `sibling` terbukti lokasi yang salah untuk hosting ini, lihat §3.4): semua kode core masuk `htdocs/app-core/` + `.htaccess` (`Require all denied`), `index.php` disesuaikan.
+   - **`sibling`**: isi `public/` → `htdocs/`; sisanya (`app`, `bootstrap`, `config`, `database`, `resources`, `routes`, `storage`, `vendor`) → root akun InfinityFree, satu tingkat di atas `htdocs/`. **JANGAN PAKAI** — sudah dikonfirmasi salah lokasi untuk akun InfinityFree ini.
+   - Workflow GitHub Actions selalu reset input `layout` ke default tiap kali pop-up "Run workflow" dibuka (perilaku GitHub, bukan bug kita) — makanya default yang aman HARUS `fallback`, supaya trigger ceroboh/lupa isi input tidak berakhir pakai layout yang salah.
 4. `.env` staging **dibuat manual di File Manager server**, tidak pernah lewat git/bundle/Action. `APP_KEY` staging **harus beda** dari produksi (`php artisan key:generate --show` lokal, tempel manual).
 
 ### 1.1 Trim bundle (29 Nov 2026 — hemat jumlah file/inode InfinityFree)
@@ -44,6 +44,8 @@ Dibuktikan (test otomatis `tests/Feature/StagingStorageServeTest.php`, 4 test/11
 
 Partial `resources/views/partials/staging-banner.blade.php` (DB.3, "STAGING — data dummy") dan ketiga `@include`-nya (`layouts/app.blade.php`, `layouts/auth.blade.php`, `welcome.blade.php`) **dihapus atas permintaan Fakrul**, bukan bug. Env `STAGING_*` lain (photo cap, video disable, WA disable, no-symlink) tetap jalan seperti biasa — ini murni soal elemen UI banner.
 
+**Efek samping positif ditemukan belakangan (1 Des 2026)**: penghapusan ini TERNYATA juga memperbaiki bug "dua kartu muncul berdampingan" di semua halaman error (401/403/404/405/419/429/500/503, semua extend `errors.layout` → `layouts.auth`). Penyebab: `<body style="display:flex">` di `layouts/auth.blade.php` tidak set `flex-direction:column`, jadi default `row` — dulu banner `<div>` (sibling langsung sebelum `<main class="auth-card">`) tampil BERSEBELAHAN dengan kartu, bukan di atasnya. Cuma kelihatan saat `APP_ENV=staging` (banner-nya `@if (app()->environment('staging'))`), makanya lolos dari testing lokal/produksi. Tidak perlu fix kode tambahan — sudah hilang sejak commit `de0323f`. Regresi dijaga `tests/Feature/ErrorPagesIndonesiaTest.php::test_halaman_error_cuma_satu_kartu_saat_staging` (assert `<main class="auth-card">` adalah child pertama `<body>`, dites dengan environment di-set ke staging).
+
 ### 1.4 Blokir dotfile publik di `htdocs/` (29 Nov 2026 — insiden nyata)
 
 **Ditemukan live**: `/.ftp-deploy-sync-state.json` (2,3 MB, daftar lengkap semua path hasil deploy FTP-Deploy-Action) bisa diunduh publik HTTP 200 dari situs staging. Ini file state internal action, bukan bikinan kita, tapi ter-upload ke `htdocs/` web root karena FTP-Deploy-Action menaruhnya di direktori yang sama yang di-sync.
@@ -69,6 +71,23 @@ Logikanya: blokir (403) path mana pun yang segmen awalnya titik (`.ftp-deploy-sy
 - `/favicon.ico` → **200** ✓
 - `/robots.txt` → **200** ✓
 - `/images/brand/apple-touch-icon-180.png` → **200** ✓
+
+### 1.5 Paksa HTTPS (1 Des 2026)
+
+`http://sicasti.site` kebuka tanpa redirect ke HTTPS. Rule baru di `htdocs/.htaccess` hasil bundle (urutan: paling awal, sebelum rule dotfile-block §1.4):
+
+```apache
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+```
+
+`%{HTTPS}` dicek di koneksi fisik ke Apache (bisa `off` meski klien asalnya HTTPS, kalau SSL di-terminate di layer proxy/edge lalu diteruskan plain HTTP ke backend); `X-Forwarded-Proto` dicek sebagai sinyal kedua dari proxy — kalau proxy sudah bilang asalnya `https`, kondisi kedua gagal dan **tidak redirect lagi** (cegah redirect loop). Dua `RewriteCond` ber-AND (tanpa `[OR]`), jadi redirect cuma terjadi kalau DUA-DUANYA mengindikasikan non-HTTPS.
+
+**Dibuktikan nyata** (Apache 2.4.66 lokal, bundle hasil build):
+- HTTP polos → **301** ke `https://...` ✓
+- HTTP + header `X-Forwarded-Proto: https` (simulasi di belakang proxy) → **200, tidak redirect** (nol loop) ✓
+- Dotfile-block (§1.4) tetap **403** ✓, `.well-known/` tetap **200** ✓, aset/manifest/favicon tetap **200** ✓ — rule baru tidak merusak rule lama.
 
 ## 2. Nilai `.env` staging yang dipakai
 
@@ -183,6 +202,12 @@ Total ukuran 186 file yang dirujuk DB: **56,86 MB → 0,65 MB** (foto asli tadi 
 **Fix**: `akun()` sekarang mengisi `privasi_disetujui_at` untuk role `extras` (bisa dioverride via parameter `$extra` kalau sengaja mau tes gerbang consent). Alur registrasi mandiri/Google/manual-admin **tidak disentuh** — tetap ter-gate normal (`PrivasiConsentTest` 9/9 tetap pass).
 
 **Dump v2 di-regenerate ulang** (`sicasti-staging-dump-v2.sql`, overwrite file sebelumnya) supaya 23 akun Extras di dalamnya sudah pra-setuju privasi — kalau pakai dump v2 yang lama (sebelum fix ini), smoke test login Extras akan tetap nyangkut di halaman consent. Dekripsi `nik`/`nama_asli`/`rekening` diverifikasi ulang, tetap cocok.
+
+### 3.4 Default layout workflow diganti ke `fallback` (1 Des 2026)
+
+`sibling` **dikonfirmasi lokasi yang salah** untuk akun InfinityFree ini (sebelumnya ditandai "belum diverifikasi" di §1 — sekarang sudah dicek dan hasilnya negatif). Pop-up "Run workflow" GitHub Actions **selalu reset input ke nilai default** tiap kali dibuka, jadi kalau default tetap `sibling`, orang yang trigger tanpa sadar ganti input bisa deploy ke lokasi yang salah tanpa sadar.
+
+**Fix**: `.github/workflows/deploy-staging.yml` input `layout` default diganti `sibling` → `fallback`. `scripts/build-staging.sh` sendiri (`STAGING_LAYOUT:-sibling`) **belum ikut diubah** — kalau skrip dijalankan manual/lokal tanpa `STAGING_LAYOUT` di-set, defaultnya masih `sibling`, beda dari workflow. Perlu diselaraskan juga kalau mau konsisten (belum diminta, catat di sini biar tidak kelewat).
 
 ## 4. Yang diterima apa adanya (batasan hosting, bukan bug)
 
