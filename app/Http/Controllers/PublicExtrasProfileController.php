@@ -72,7 +72,10 @@ class PublicExtrasProfileController extends Controller
         } elseif ($request->boolean('og')) {
             $ogPath = $this->ogImagePath($path);
             if (! Storage::disk('local')->exists($ogPath)) {
-                Storage::disk('local')->put($ogPath, $this->buatOgDariPath($path));
+                $data = $this->buatOgDariPath($path);
+                // File asli korup/format tak didukung: 404, JANGAN simpan apa pun ke disk.
+                abort_if($data === null, 404);
+                Storage::disk('local')->put($ogPath, $data);
             }
             $path = $ogPath;
         }
@@ -106,10 +109,18 @@ class PublicExtrasProfileController extends Controller
      * Lazy-generate varian Open Graph: cover-crop (tengah) ke persis 1200x630,
      * JPEG q80 - pure GD (tanpa queue/symlink/fungsi terblokir InfinityFree),
      * sama seperti ExtrasProfile::buatThumbDariPath() tapi crop bukan cuma skala.
+     * Null kalau file asli korup/format tak didukung (caller wajib abort 404,
+     * JANGAN simpan null/string kosong ke disk).
      */
-    private function buatOgDariPath(string $path): string
+    private function buatOgDariPath(string $path): ?string
     {
-        $asli = imagecreatefromstring(Storage::disk('local')->get($path));
+        $asli = @imagecreatefromstring(Storage::disk('local')->get($path));
+        if ($asli === false) {
+            return null;
+        }
+
+        $asli = $this->koreksiOrientasiExif($asli, $path);
+
         $lebarAsli = imagesx($asli);
         $tinggiAsli = imagesy($asli);
         $lebar = 1200;
@@ -129,10 +140,48 @@ class PublicExtrasProfileController extends Controller
 
         $hasil = imagecreatetruecolor($lebar, $tinggi);
         imagecopyresampled($hasil, $asli, 0, 0, $offsetX, $offsetY, $lebar, $tinggi, $cropLebar, $cropTinggi);
+        imagedestroy($asli);
 
         ob_start();
         imagejpeg($hasil, null, 80);
+        $data = ob_get_clean();
+        imagedestroy($hasil);
 
-        return ob_get_clean();
+        return $data;
+    }
+
+    /**
+     * Putar balik sesuai EXIF Orientation (foto kamera yang disimpan "miring" oleh
+     * desain, rotasi fisik dilakukan device saat playback) - kalau tidak dikoreksi,
+     * crop 1200x630 bisa salah arah. exif_read_data() butuh PATH FILE (bukan isi
+     * string), bukan fungsi yang di-disable InfinityFree (lihat docs/SPEC.md DB.0:
+     * cuma exec/shell_exec/proc_open/popen/putenv/set_time_limit/ini_alter/sleep/
+     * getallheaders/apache_request_headers/curl_multi_exec/disk_total_space/
+     * getrusage/phpinfo yang di-disable) - tetap di-guard function_exists() buat
+     * jaga-jaga ekstensi exif tidak aktif di environment lain. Cuma 3 rotasi murni
+     * (180/90 CW/90 CCW) yang dikoreksi, bukan mirror (2/4/5/7) - sangat jarang
+     * muncul dari foto kamera asli, cuma nambah kompleksitas tanpa manfaat nyata.
+     */
+    private function koreksiOrientasiExif($gambar, string $path)
+    {
+        if (! function_exists('exif_read_data')) {
+            return $gambar;
+        }
+
+        $exif = @exif_read_data(Storage::disk('local')->path($path));
+        $orientasi = $exif['Orientation'] ?? null;
+        $sudutRotasi = ['3' => 180, '6' => -90, '8' => 90][$orientasi] ?? null;
+
+        if ($sudutRotasi === null) {
+            return $gambar;
+        }
+
+        $diputar = imagerotate($gambar, $sudutRotasi, 0);
+        if ($diputar === false) {
+            return $gambar;
+        }
+        imagedestroy($gambar);
+
+        return $diputar;
     }
 }

@@ -153,4 +153,86 @@ class SeoMetaTest extends TestCase
         $this->assertStringContainsString('og:locale" content="id_ID"', $html);
         $this->assertStringContainsString('name="twitter:card" content="summary_large_image"', $html);
     }
+
+    /** Pengerasan: file asli korup/bukan gambar -> 404, nol file ter-generate ke disk. */
+    public function test_og_file_asli_korup_404_tanpa_file_tergenerate(): void
+    {
+        Storage::fake('local');
+
+        $user = User::factory()->create(['role' => 'extras', 'username' => 'korup_test']);
+        $profile = ExtrasProfile::create(['user_id' => $user->id, 'izin_tampil_publik' => true]);
+        $token = $profile->generateShareToken();
+        $path = 'demo/foto-korup-test.jpg';
+        Storage::disk('local')->put($path, 'BUKAN-ISI-GAMBAR-SAMA-SEKALI, cuma teks biasa');
+        $profile->update(['foto_profil_path' => $path]);
+
+        $this->get(route('public.extras.foto', $token).'?og=1')->assertNotFound();
+        $this->assertFalse(
+            Storage::disk('local')->exists(preg_replace('/\.jpg$/', '-og.jpg', $path)),
+            'File asli korup tidak boleh menghasilkan file OG apa pun di disk.'
+        );
+    }
+
+    /**
+     * (opsional) Foto dengan EXIF Orientation=6 (device landscape, perlu rotasi
+     * 90 CW buat tampil benar) harus terkoreksi SEBELUM crop, bukan ditampilkan
+     * miring. Foto uji: separuh kiri merah, separuh kanan biru (2000x1000).
+     * Setelah rotasi 90 CW (imagerotate($img, -90, 0) di controller) yang benar,
+     * hasil jadi 1000x2000 dengan separuh ATAS merah/separuh BAWAH biru - crop
+     * cover 1200x630 (pita tengah vertikal) jadi: atas crop = merah, bawah = biru.
+     * Kalau rotasi TIDAK dikoreksi, crop malah ambil pita tengah horizontal dari
+     * citra asli 2000x1000 (area kiri+kanan campur merah-biru di baris yang sama),
+     * jadi atas dan bawah crop bakal sama-sama campuran, bukan merah-lalu-biru.
+     */
+    public function test_og_hormati_exif_orientation_foto_tidak_miring(): void
+    {
+        Storage::fake('local');
+
+        $user = User::factory()->create(['role' => 'extras', 'username' => 'exif_test']);
+        $profile = ExtrasProfile::create(['user_id' => $user->id, 'izin_tampil_publik' => true]);
+        $token = $profile->generateShareToken();
+        $path = 'demo/foto-exif-test.jpg';
+        Storage::disk('local')->put($path, $this->buatFotoDenganExifOrientation6());
+        $profile->update(['foto_profil_path' => $path]);
+
+        $response = $this->get(route('public.extras.foto', $token).'?og=1')->assertOk();
+        $this->assertSame('image/jpeg', $response->headers->get('Content-Type'));
+
+        $hasil = imagecreatefromstring($response->streamedContent());
+        $this->assertNotFalse($hasil, 'Output OG harus berupa JPEG valid.');
+        $this->assertSame(1200, imagesx($hasil));
+        $this->assertSame(630, imagesy($hasil));
+
+        $warnaAtas = imagecolorsforindex($hasil, imagecolorat($hasil, 600, 50));
+        $warnaBawah = imagecolorsforindex($hasil, imagecolorat($hasil, 600, 580));
+        imagedestroy($hasil);
+
+        $this->assertGreaterThan($warnaAtas['blue'], $warnaAtas['red'], 'Bagian atas crop seharusnya kemerahan (rotasi EXIF terkoreksi).');
+        $this->assertGreaterThan($warnaBawah['red'], $warnaBawah['blue'], 'Bagian bawah crop seharusnya kebiruan (rotasi EXIF terkoreksi).');
+    }
+
+    /** JPEG 2000x1000 (kiri merah/kanan biru) + segmen APP1 EXIF Orientation=6 manual. */
+    private function buatFotoDenganExifOrientation6(): string
+    {
+        $lebar = 2000;
+        $tinggi = 1000;
+        $img = imagecreatetruecolor($lebar, $tinggi);
+        $merah = imagecolorallocate($img, 220, 20, 20);
+        $biru = imagecolorallocate($img, 20, 20, 220);
+        imagefilledrectangle($img, 0, 0, (int) ($lebar / 2) - 1, $tinggi - 1, $merah);
+        imagefilledrectangle($img, (int) ($lebar / 2), 0, $lebar - 1, $tinggi - 1, $biru);
+        ob_start();
+        imagejpeg($img, null, 90);
+        $jpeg = ob_get_clean();
+        imagedestroy($img);
+
+        $tiffHeader = 'II'.pack('v', 42).pack('V', 8);
+        $ifd0 = pack('v', 1)
+            .pack('vvV', 0x0112, 3, 1).pack('v', 6)."\x00\x00"
+            .pack('V', 0);
+        $exifBlock = "Exif\x00\x00".$tiffHeader.$ifd0;
+        $app1 = "\xFF\xE1".pack('n', strlen($exifBlock) + 2).$exifBlock;
+
+        return substr($jpeg, 0, 2).$app1.substr($jpeg, 2);
+    }
 }

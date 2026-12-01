@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
@@ -66,8 +67,8 @@ class StagingStorageServeTest extends TestCase
 
         $this->refreshApplication();
 
-        \Illuminate\Support\Facades\Storage::disk('public')->put('poster-test.txt', 'PUBLIK_TEST');
-        \Illuminate\Support\Facades\Storage::disk('local')->put('rahasia-test.txt', 'RAHASIA_PRIVATE_TEST');
+        Storage::disk('public')->put('poster-test.txt', 'PUBLIK_TEST');
+        Storage::disk('local')->put('rahasia-test.txt', 'RAHASIA_PRIVATE_TEST');
 
         $response = $this->get('/storage/poster-test.txt')->assertOk();
         $this->assertStringContainsString('PUBLIK_TEST', $response->streamedContent());
@@ -79,7 +80,7 @@ class StagingStorageServeTest extends TestCase
         $this->assertNotEquals(200, $forbidden->status());
         $forbidden->assertDontSee('RAHASIA_PRIVATE_TEST');
 
-        \Illuminate\Support\Facades\Storage::disk('public')->delete('poster-test.txt');
-        \Illuminate\Support\Facades\Storage::disk('local')->delete('rahasia-test.txt');
+        Storage::disk('public')->delete('poster-test.txt');
+        Storage::disk('local')->delete('rahasia-test.txt');
     }
 }
