@@ -63,7 +63,12 @@ mv "$OUT"/public/* "$OUT/htdocs/"
 shopt -u dotglob
 rmdir "$OUT/public"
 
-echo "==> Blokir dotfile/dotfolder publik di htdocs/.htaccess (bundle only, public/.htaccess repo tidak disentuh)"
+echo "==> Paksa HTTPS + blokir dotfile/dotfolder publik di htdocs/.htaccess (bundle only, public/.htaccess repo tidak disentuh)"
+# HTTPS: redirect paling awal (sebelum rule lain) supaya request http:// lama
+# ikut kena blok dotfile/front-controller versi HTTPS-nya setelah redirect.
+# %{HTTPS} dicek di koneksi fisik ke Apache; X-Forwarded-Proto dicek buat kasus
+# di belakang proxy/edge yang terminate SSL lalu forward plain HTTP ke backend -
+# kalau proxy sudah set header itu ke https, jangan redirect lagi (cegah loop).
 # InfinityFree men-serve dotfile apa adanya (mis. .ftp-deploy-sync-state.json dari
 # FTP-Deploy-Action bisa diunduh publik). Blok semua path yang diawali titik di
 # tiap segmen, KECUALI /.well-known/ (ACME dsb). index.php/aset/manifest.webmanifest
@@ -71,6 +76,12 @@ echo "==> Blokir dotfile/dotfolder publik di htdocs/.htaccess (bundle only, publ
 awk '
 /RewriteEngine On/ && !done {
     print
+    print ""
+    print "    # DB: paksa HTTPS - redirect kalau koneksi fisik bukan HTTPS DAN proxy"
+    print "    # belum bilang asalnya https (hindari redirect loop di belakang proxy)."
+    print "    RewriteCond %{HTTPS} off"
+    print "    RewriteCond %{HTTP:X-Forwarded-Proto} !https"
+    print "    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]"
     print ""
     print "    # DB: blokir akses publik ke dotfile/dotfolder (mis. .ftp-deploy-sync-state.json,"
     print "    # .env, .git) kecuali /.well-known/ (ACME dsb)."
@@ -84,6 +95,10 @@ awk '
 { print }
 ' "$OUT/htdocs/.htaccess" > "$OUT/htdocs/.htaccess.tmp"
 mv "$OUT/htdocs/.htaccess.tmp" "$OUT/htdocs/.htaccess"
+if ! grep -q "paksa HTTPS" "$OUT/htdocs/.htaccess"; then
+    echo "GAGAL: aturan paksa HTTPS tidak berhasil disisipkan ke htdocs/.htaccess." >&2
+    exit 1
+fi
 if ! grep -q "blokir akses publik ke dotfile" "$OUT/htdocs/.htaccess"; then
     echo "GAGAL: aturan blokir dotfile tidak berhasil disisipkan ke htdocs/.htaccess." >&2
     exit 1
