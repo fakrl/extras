@@ -743,6 +743,10 @@ class DemoLengkapSeeder extends Seeder
         return $this->u[$username] = User::create($extra + [
             'role' => $role, 'name' => $nama, 'username' => $username, 'email' => $email,
             'password' => $this->password, 'status' => 'aktif', 'email_verified_at' => $at, 'created_at' => $at,
+            // DA.2: akun demo Extras pra-setuju privasi, biar tidak nyangkut di gerbang
+            // consent pas login demo/smoke-test. Boleh dioverride via $extra kalau mau
+            // sengaja tes gerbang consent-nya (mis. null eksplisit).
+            ...($role === 'extras' ? ['privasi_disetujui_at' => $at] : []),
         ]);
     }
 
