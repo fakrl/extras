@@ -6,6 +6,8 @@ use App\Models\CastingProject;
 use App\Models\ExtrasProfile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -37,21 +39,118 @@ class SeoMetaTest extends TestCase
             ->assertSee('<meta property="og:title" content="Pendaftaran Ditutup">', false);
     }
 
-    public function test_profil_publik_noindex_dan_homepage_boleh_diindex(): void
+    /**
+     * Fase 2 (OG profil publik): izin_tampil_publik=false -> HALAMAN tetap 200
+     * (perilaku lama, cuma gerbang status akun aktif yang berlaku, tidak diubah),
+     * tapi NOL og:* dan noindex eksplisit. dimas.rk dibuat TANPA izin_tampil_publik
+     * eksplisit (default migrasi: false) - jadi ini sekaligus tes default aman.
+     */
+    public function test_profil_tanpa_izin_tampil_publik_nol_og_tapi_halaman_tetap_jalan(): void
     {
         $user = User::factory()->create(['role' => 'extras', 'username' => 'dimas.rk']);
         $token = ExtrasProfile::create(['user_id' => $user->id])->generateShareToken();
 
-        $this->get(route('public.extras.profile', $token))
-            ->assertOk()
-            ->assertSee('noindex, nofollow', false)
-            ->assertSee('@dimas.rk di '.config('brand.name'), false)
-            ->assertSee('og:image" content="'.asset('images/brand/icon-512.png'), false);
+        $html = $this->get(route('public.extras.profile', $token))->assertOk()->getContent();
+
+        $this->assertStringContainsString('noindex, nofollow', $html);
+        $this->assertStringNotContainsString('property="og:title"', $html);
+        $this->assertStringNotContainsString('property="og:image"', $html);
+        $this->assertStringNotContainsString('property="og:description"', $html);
 
         $this->get('/')
             ->assertOk()
             ->assertDontSee('noindex', false)
             ->assertSee('rel="canonical"', false)
             ->assertSee('property="og:image"', false);
+    }
+
+    public function test_profil_izin_tampil_publik_true_punya_og_title_alias_bukan_nama_asli(): void
+    {
+        $user = User::factory()->create(['role' => 'extras', 'username' => 'spiderman_test']);
+        $profile = ExtrasProfile::create([
+            'user_id' => $user->id,
+            'izin_tampil_publik' => true,
+            'nama_asli' => 'Nama Asli Sangat Rahasia',
+            'nik' => '3276019912340099',
+            'rekening' => 'BCA 1234567890 a.n. Nama Asli Sangat Rahasia',
+        ]);
+        $token = $profile->generateShareToken();
+
+        $html = $this->get(route('public.extras.profile', $token))->assertOk()->getContent();
+
+        $this->assertStringContainsString('property="og:title" content="@spiderman_test di '.config('brand.name'), $html);
+        $this->assertStringContainsString('<meta property="og:locale" content="id_ID">', $html);
+
+        // (b) og:title/og:description/seluruh halaman tidak pernah membocorkan data sensitif.
+        $this->assertStringNotContainsString('Nama Asli Sangat Rahasia', $html);
+        $this->assertStringNotContainsString('3276019912340099', $html);
+        $this->assertStringNotContainsString('1234567890', $html);
+    }
+
+    /**
+     * (a) izin_tampil_publik=false: nol og:*, DAN foto varian OG tidak boleh
+     * ter-generate/dilayani walau URL ?og=1 ditebak langsung - beda dari foto
+     * biasa/?thumb=1 yang tetap bisa diakses lewat token (perilaku lama, tidak berubah).
+     */
+    public function test_izin_tampil_publik_false_foto_og_tidak_bocor_lewat_url_langsung(): void
+    {
+        Storage::fake('local');
+
+        $user = User::factory()->create(['role' => 'extras', 'username' => 'privat_test']);
+        $profile = ExtrasProfile::create(['user_id' => $user->id, 'izin_tampil_publik' => false]);
+        $token = $profile->generateShareToken();
+        $path = 'demo/foto-privat-og-test.jpg';
+        Storage::disk('local')->put($path, file_get_contents(public_path('images/og/default-1200x630.jpg')));
+        $profile->update(['foto_profil_path' => $path]);
+
+        $this->get(route('public.extras.foto', $token).'?og=1')->assertNotFound();
+        $this->assertFalse(Storage::disk('local')->exists(preg_replace('/\.jpg$/', '-og.jpg', $path)), 'Varian OG tidak boleh ikut ter-generate ke disk.');
+
+        // Foto biasa/thumb tetap seperti sebelumnya (perilaku lama, tidak diubah).
+        $this->get(route('public.extras.foto', $token))->assertOk();
+    }
+
+    /** (c) og:image absolut https, dan URL itu sungguh mengembalikan 200 image/jpeg. */
+    public function test_og_image_url_absolut_https_dan_200_image_jpeg(): void
+    {
+        Storage::fake('local');
+        $appUrlAsli = config('app.url');
+        URL::forceScheme('https');
+        config(['app.url' => 'https://sicasti.site']);
+
+        try {
+            $user = User::factory()->create(['role' => 'extras', 'username' => 'og_image_test']);
+            $profile = ExtrasProfile::create(['user_id' => $user->id, 'izin_tampil_publik' => true]);
+            $token = $profile->generateShareToken();
+            $path = 'demo/foto-og-image-test.jpg';
+            Storage::disk('local')->put($path, file_get_contents(public_path('images/og/default-1200x630.jpg')));
+            $profile->update(['foto_profil_path' => $path]);
+
+            $html = $this->get(route('public.extras.profile', $token))->assertOk()->getContent();
+
+            $this->assertMatchesRegularExpression('/property="og:image" content="(https:\/\/[^"]+)"/', $html);
+            preg_match('/property="og:image" content="(https:\/\/[^"]+)"/', $html, $m);
+            $this->assertStringContainsString('?og=1', $m[1]);
+
+            $imgResponse = $this->get(parse_url($m[1], PHP_URL_PATH).'?'.parse_url($m[1], PHP_URL_QUERY));
+            $imgResponse->assertOk();
+            $this->assertSame('image/jpeg', $imgResponse->headers->get('Content-Type'));
+        } finally {
+            URL::forceScheme(null);
+            config(['app.url' => $appUrlAsli]);
+        }
+    }
+
+    /** (d) landing punya semua tag OG/Twitter wajib. */
+    public function test_landing_punya_semua_tag_og_wajib(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+
+        foreach (['og:title', 'og:description', 'og:type', 'og:url', 'og:site_name', 'og:locale', 'og:image'] as $prop) {
+            $this->assertStringContainsString('property="'.$prop.'"', $html, "Tag {$prop} tidak ditemukan di landing.");
+        }
+        $this->assertStringContainsString('og:site_name" content="SiCasti"', $html);
+        $this->assertStringContainsString('og:locale" content="id_ID"', $html);
+        $this->assertStringContainsString('name="twitter:card" content="summary_large_image"', $html);
     }
 }

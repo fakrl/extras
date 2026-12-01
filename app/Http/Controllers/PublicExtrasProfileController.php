@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ExtrasCategory;
 use App\Models\ExtrasProfile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -21,7 +22,11 @@ class PublicExtrasProfileController extends Controller
             'alt' => 'Foto '.$slot,
         ])->all();
 
-        return view('public.extras-profile', compact('profile', 'token', 'fotosArr'));
+        // D22/BJ.1: cuma kategori grup publik (bukan Look/Warna kulit/Lainnya) boleh
+        // masuk og:description - dipakai di sini, bukan cuma halaman, biar preview share pun aman.
+        $ogPublikTags = $profile->categories->whereNotIn('grup', ExtrasCategory::GRUP_PRIVAT)->pluck('nama');
+
+        return view('public.extras-profile', compact('profile', 'token', 'fotosArr', 'ogPublikTags'));
     }
 
     public function foto(Request $request, string $token): StreamedResponse|Response
@@ -29,6 +34,13 @@ class PublicExtrasProfileController extends Controller
         $profile = ExtrasProfile::where('share_token', $token)->firstOrFail();
         $this->abortUnlessAktif($profile);
         abort_unless($profile->foto_profil_path, 404);
+
+        // Varian OG (?og=1) cuma boleh di-generate/dilayani kalau extras memang
+        // mengizinkan tampil publik - beda dari foto biasa/?thumb=1 yang tetap
+        // bisa diakses lewat token apa adanya (perilaku lama, tidak diubah).
+        if ($request->boolean('og')) {
+            abort_unless($profile->izin_tampil_publik, 404);
+        }
 
         return $this->fotoResponse($request, $profile->foto_profil_path);
     }
@@ -57,6 +69,12 @@ class PublicExtrasProfileController extends Controller
                 Storage::disk('local')->put($thumbPath, ExtrasProfile::buatThumbDariPath($path));
             }
             $path = $thumbPath;
+        } elseif ($request->boolean('og')) {
+            $ogPath = $this->ogImagePath($path);
+            if (! Storage::disk('local')->exists($ogPath)) {
+                Storage::disk('local')->put($ogPath, $this->buatOgDariPath($path));
+            }
+            $path = $ogPath;
         }
 
         $response = Storage::disk('local')->response($path);
@@ -76,5 +94,45 @@ class PublicExtrasProfileController extends Controller
     private function abortUnlessAktif(ExtrasProfile $profile): void
     {
         abort_unless($profile->user?->status === 'aktif', 404);
+    }
+
+    /** Path varian Open Graph (1200x630) untuk sebuah path foto. */
+    private function ogImagePath(string $path): string
+    {
+        return preg_replace('/\.[^.\/]+$/', '', $path).'-og.jpg';
+    }
+
+    /**
+     * Lazy-generate varian Open Graph: cover-crop (tengah) ke persis 1200x630,
+     * JPEG q80 - pure GD (tanpa queue/symlink/fungsi terblokir InfinityFree),
+     * sama seperti ExtrasProfile::buatThumbDariPath() tapi crop bukan cuma skala.
+     */
+    private function buatOgDariPath(string $path): string
+    {
+        $asli = imagecreatefromstring(Storage::disk('local')->get($path));
+        $lebarAsli = imagesx($asli);
+        $tinggiAsli = imagesy($asli);
+        $lebar = 1200;
+        $tinggi = 630;
+        $rasioTarget = $lebar / $tinggi;
+        $rasioAsli = $lebarAsli / $tinggiAsli;
+
+        if ($rasioAsli > $rasioTarget) {
+            $cropTinggi = $tinggiAsli;
+            $cropLebar = (int) round($tinggiAsli * $rasioTarget);
+        } else {
+            $cropLebar = $lebarAsli;
+            $cropTinggi = (int) round($lebarAsli / $rasioTarget);
+        }
+        $offsetX = (int) (($lebarAsli - $cropLebar) / 2);
+        $offsetY = (int) (($tinggiAsli - $cropTinggi) / 2);
+
+        $hasil = imagecreatetruecolor($lebar, $tinggi);
+        imagecopyresampled($hasil, $asli, 0, 0, $offsetX, $offsetY, $lebar, $tinggi, $cropLebar, $cropTinggi);
+
+        ob_start();
+        imagejpeg($hasil, null, 80);
+
+        return ob_get_clean();
     }
 }

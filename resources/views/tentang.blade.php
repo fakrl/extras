@@ -20,7 +20,7 @@
         'noindex' => false,
         'ogTitle' => 'Tentang '.config('brand.legal_entity'),
         'ogDesc' => config('brand.legal_entity').', operator sistem '.config('brand.name').'.',
-        'ogImage' => asset('images/brand/icon-512.png'),
+        'ogImage' => asset('images/og/default-1200x630.jpg'),
     ])
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
