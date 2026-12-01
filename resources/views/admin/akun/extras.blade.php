@@ -124,7 +124,7 @@
                     <td>
                         <div class="akx-nama">
                             @if ($p?->foto_profil_path)
-                                <img src="{{ route('extras.media.foto', $p) }}" alt="" class="akx-foto" loading="lazy">
+                                <img src="{{ route('extras.media.foto', $p) }}?thumb=1" alt="" class="akx-foto" loading="lazy" width="36" height="36">
                             @else
                                 <span class="akx-foto" aria-hidden="true">{{ $ex->username ? strtoupper(mb_substr($ex->username, 0, 2)) : '?' }}</span>
                             @endif

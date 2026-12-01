@@ -468,9 +468,7 @@ class ProfileController extends Controller
         $path = $extrasProfile->fotoTambahan()->get($slot);
         abort_unless($path, 404);
 
-        return Storage::disk('local')->response($this->resolveFotoPath($path, $request->boolean('thumb')), null, [
-            'Cache-Control' => 'private, max-age=21600',
-        ]);
+        return $this->fotoResponse($request, $this->resolveFotoPath($path, $request->boolean('thumb')));
     }
 
     /**
@@ -485,9 +483,23 @@ class ProfileController extends Controller
 
         abort_unless($extrasProfile->foto_profil_path, 404);
 
-        return Storage::disk('local')->response($this->resolveFotoPath($extrasProfile->foto_profil_path, $request->boolean('thumb')), null, [
-            'Cache-Control' => 'private, max-age=21600',
-        ]);
+        return $this->fotoResponse($request, $this->resolveFotoPath($extrasProfile->foto_profil_path, $request->boolean('thumb')));
+    }
+
+    /**
+     * DB (perf): private, max-age sama seperti sebelumnya (21600) + ETag/Last-Modified
+     * (Symfony Response::isNotModified()) biar browser dapat 304 di kunjungan ulang.
+     */
+    private function fotoResponse(Request $request, string $path): StreamedResponse
+    {
+        $response = Storage::disk('local')->response($path);
+        $response->setEtag(md5($path.Storage::disk('local')->lastModified($path)));
+        $response->setLastModified(now()->createFromTimestamp(Storage::disk('local')->lastModified($path)));
+        $response->setPrivate();
+        $response->setMaxAge(21600);
+        $response->isNotModified($request);
+
+        return $response;
     }
 
     /**

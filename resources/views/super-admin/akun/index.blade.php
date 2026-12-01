@@ -289,7 +289,7 @@
                         <input type="checkbox" name="user_ids[]" value="{{ $u->id }}" class="bulk-cb" form="bulk-form" aria-label="Pilih {{ $u->name }}">
                         <div class="akun-avatar">
                             @if ($u->role === 'extras' && $u->extrasProfile?->foto_profil_path)
-                                <img src="{{ route('extras.media.foto', $u->extrasProfile) }}" alt="" class="akun-avatar-img">
+                                <img src="{{ route('extras.media.foto', $u->extrasProfile) }}?thumb=1" alt="" class="akun-avatar-img" loading="lazy" width="38" height="38">
                             @else
                                 <span class="akun-avatar-initial">{{ strtoupper(substr($u->name, 0, 1)) }}</span>
                             @endif
@@ -301,7 +301,7 @@
                 @else
                     <div class="akun-avatar" style="opacity: 0.65;" title="{{ $u->trashed() ? 'Akun dihapus, tidak bisa dicentang untuk aksi massal' : 'Akun terproteksi, tidak bisa dicentang untuk aksi massal' }}">
                         @if ($u->role === 'extras' && $u->extrasProfile?->foto_profil_path)
-                            <img src="{{ route('extras.media.foto', $u->extrasProfile) }}" alt="" class="akun-avatar-img">
+                            <img src="{{ route('extras.media.foto', $u->extrasProfile) }}?thumb=1" alt="" class="akun-avatar-img" loading="lazy" width="38" height="38">
                         @else
                             <span class="akun-avatar-initial">{{ strtoupper(substr($u->name, 0, 1)) }}</span>
                         @endif
