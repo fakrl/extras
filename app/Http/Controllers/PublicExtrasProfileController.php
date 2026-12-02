@@ -52,6 +52,12 @@ class PublicExtrasProfileController extends Controller
         $path = $profile->fotoTambahan()->get($slot);
         abort_unless($path, 404);
 
+        // Sama seperti foto() - varian OG cuma boleh dilayani kalau izin tampil
+        // publik aktif. Foto tambahan non-og tetap publik by design (tidak diubah).
+        if ($request->boolean('og')) {
+            abort_unless($profile->izin_tampil_publik, 404);
+        }
+
         return $this->fotoResponse($request, $path);
     }
 

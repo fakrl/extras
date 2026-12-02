@@ -110,6 +110,25 @@ class SeoMetaTest extends TestCase
         $this->get(route('public.extras.foto', $token))->assertOk();
     }
 
+    /** (a2) Sama seperti foto(), tapi untuk fotoTambahan() - gerbang og=1 harus konsisten. */
+    public function test_izin_tampil_publik_false_foto_tambahan_og_tidak_bocor_lewat_url_langsung(): void
+    {
+        Storage::fake('local');
+
+        $user = User::factory()->create(['role' => 'extras', 'username' => 'privat_tambahan_test']);
+        $profile = ExtrasProfile::create(['user_id' => $user->id, 'izin_tampil_publik' => false]);
+        $token = $profile->generateShareToken();
+        $path = 'demo/foto-tambahan-privat-og-test.jpg';
+        Storage::disk('local')->put($path, file_get_contents(public_path('images/og/default-1200x630.jpg')));
+        $profile->forceFill(['foto_tambahan' => [1 => $path]])->save();
+
+        $this->get(route('public.extras.foto-tambahan', [$token, 1]).'?og=1')->assertNotFound();
+        $this->assertFalse(Storage::disk('local')->exists(preg_replace('/\.jpg$/', '-og.jpg', $path)), 'Varian OG tidak boleh ikut ter-generate ke disk.');
+
+        // Foto tambahan biasa (non-og) tetap publik by design, tidak diubah.
+        $this->get(route('public.extras.foto-tambahan', [$token, 1]))->assertOk();
+    }
+
     /** (c) og:image absolut https, dan URL itu sungguh mengembalikan 200 image/jpeg. */
     public function test_og_image_url_absolut_https_dan_200_image_jpeg(): void
     {
