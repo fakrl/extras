@@ -18,7 +18,7 @@ Sumber: checklist umum keamanan aplikasi (20 poin) dipetakan ke Laravel + kebutu
 | 8 | Block field tampering | DONE | `#[Fillable]` pada model; status dan grade hanya berubah lewat aksi terotorisasi |
 | 9 | Secure session cookies | SEBAGIAN | `.env.example` memuat `SESSION_SECURE_COOKIE=false` dan `SESSION_ENCRYPT=false`. **Wajib `SESSION_SECURE_COOKIE=true` saat deploy HTTPS**; belum ada guard kode otomatis |
 | 10 | Hash password | DONE | Cast `hashed`; password sementara/reset acak 10 karakter + `wajib_ganti_password` |
-| 11 | Rate limit | SEBAGIAN | `throttle:5,1` pada login, register, forgot-password, apply lowongan, simpan KTP, pendaftaran Google; 10/menit pada redirect/callback Google. **TEMUAN:** `POST /reset-password` (`password.update`) belum di-throttle (butuh token valid, risiko rendah, tapi tambahkan `->middleware('throttle:5,1')`, satu baris + satu test) |
+| 11 | Rate limit | DONE | `throttle:5,1` pada login, register, forgot-password, reset-password (`password.update`), apply lowongan, simpan KTP, pendaftaran Google; 10/menit pada redirect/callback Google |
 | 12 | Bot protection | BACKLOG | Belum ada CAPTCHA pada register/login (ditunda; mitigasi: throttle) |
 | 13 | Parameterize queries | DONE | Eloquent parameterized. Raw query ada di `FilterAkun`, `AdminRingkasan`, `ProjectApplication`, `CastingProject`, `ExtrasCategory`, `TagController`, dan dashboard SA/Admin, namun diverifikasi: isinya ekspresi konstan, atau input pengguna di-bind (`whereRaw('LOWER(nama) = ?', [..])`); tidak ada interpolasi input ke SQL |
 | 14 | Validate all input | SEBAGIAN | `$request->validate()` luas, masih inline per method (belum Form Request) |
@@ -39,9 +39,8 @@ Sumber: checklist umum keamanan aplikasi (20 poin) dipetakan ke Laravel + kebutu
 
 1. Repo jadi private (poin 2) lalu scan history.
 2. `SESSION_SECURE_COOKIE=true`, `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` benar.
-3. Throttle `POST /reset-password` (poin 11).
-4. `composer audit` + `npm audit` (poin 20).
-5. Isi `GOOGLE_*` dan `WHATSAPP_SERVICE_TOKEN` produksi; pastikan `whatsapp-service` hanya di `127.0.0.1`.
+3. `composer audit` + `npm audit` (poin 20).
+4. Isi `GOOGLE_*` dan `WHATSAPP_SERVICE_TOKEN` produksi; pastikan `whatsapp-service` hanya di `127.0.0.1`.
 6. Ganti seluruh password akun demo (`password`) dan hapus data demo bila bukan lingkungan demo.
 
 ## Cara Pakai
