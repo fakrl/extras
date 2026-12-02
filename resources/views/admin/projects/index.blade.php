@@ -37,7 +37,6 @@
 
 @push('styles')
 <style>
-.tp-wrap.sembunyi-selesai tr:has(.tp-selesai) { display: none; }
 .tabel-proyek th.tp-c-shoot { width: 22%; }
 .tabel-proyek th.tp-c-daftar { width: 180px; }
 .tabel-proyek th.tp-aksi { width: 200px; }
@@ -122,7 +121,7 @@
                 : 'Belum ada proyek yang kamu kelola. Proyek yang sebelumnya kamu pegang mungkin sudah dialihkan.') }}
     </div>
 @else
-    <div class="table-container tp-wrap @if (! $tahap) sembunyi-selesai @endif" id="projects-grid">
+    <div class="table-container tp-wrap" id="projects-grid">
     <table class="tabel-proyek">
         <thead>
             <tr><th>Proyek</th><th class="tp-c-shoot">Shooting</th><th class="tp-c-daftar">Pendaftar</th><th class="tp-aksi" aria-label="Tindakan"></th></tr>
@@ -157,7 +156,7 @@
                 <td class="tp-c-shoot">
                     @if ($ket)
                         <div>{{ $project->rentangShooting() }}</div>
-                        <div class="tp-sub @if ($ket === 'selesai') tp-selesai @endif">{{ $ket }}</div>
+                        <div class="tp-sub">{{ $ket }}</div>
                     @else
                         <span class="tp-kosong">Belum dijadwalkan</span>
                     @endif
@@ -206,16 +205,6 @@
 </div>
 
 <script>
-    function toggleSelesai() {
-        var grid = document.getElementById('projects-grid');
-        if (!grid) return;
-        var sembunyi = grid.classList.toggle('sembunyi-selesai');
-        var teks = document.getElementById('teks-toggle-selesai');
-        var ikon = document.getElementById('ikon-toggle-selesai');
-        if (teks) teks.textContent = sembunyi ? 'Tampilkan selesai' : 'Sembunyikan selesai';
-        if (ikon) ikon.className = sembunyi ? 'ti ti-eye' : 'ti ti-eye-off';
-    }
-
     // delegasi: tombol tetap jalan setelah daftar diganti live search
     document.addEventListener('click', function (e) {
         var btn = e.target.closest('[data-copy-link]');
