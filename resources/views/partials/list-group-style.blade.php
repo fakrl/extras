@@ -27,7 +27,7 @@
 
     /* Dock bawah (pill) + sheet menu, dipakai landing (partials.pill-nav) & app layout (Extras/Korlap). */
     .bottom-dock { display: none; }
-    dialog.nav-sheet-dlg { margin: 0; width: 100%; max-width: 480px; border: none; border-radius: 24px 24px 0 0; padding: 0; background: var(--hp-bg, var(--bg-card)); color: var(--hp-fg, var(--text-primary)); position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); max-height: 86vh; overflow-y: auto; }
+    dialog.nav-sheet-dlg { margin: 0; margin-inline: auto; width: 100%; max-width: 480px; border: none; border-radius: 24px 24px 0 0; padding: 0; background: var(--hp-bg, var(--bg-card)); color: var(--hp-fg, var(--text-primary)); position: fixed; inset-inline: 0; bottom: 0; max-height: 86vh; overflow-y: auto; }
     dialog.nav-sheet-dlg::backdrop { background: rgba(0, 0, 0, .5); }
     .nav-sheet-head { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 10px; background: var(--hp-bg, var(--bg-card)); }
     .nav-sheet-title { font-size: 16px; font-weight: 700; }
