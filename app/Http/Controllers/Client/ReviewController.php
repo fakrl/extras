@@ -163,7 +163,13 @@ class ReviewController extends Controller
             ->merge($applications->flatMap(fn ($a) => $a->extras->categories->where('grup', 'Warna kulit')))
             ->unique('id')->values();
 
-        return response()->view('client.reviews.show', compact('applications', 'castingProject', 'statusFilter', 'genderFilter', 'usiaMin', 'usiaMax', 'tagDicari'));
+        // CLI-03: total kandidat terpilih PROYEK, bukan cuma yang kebetulan lolos filter tab aktif.
+        $terpilihCount = ProjectApplication::where('casting_project_id', $castingProject->id)
+            ->where(fn ($q) => $q->whereIn('status_partisipasi', ProjectApplication::STATUS_LOLOS_KE_ATAS)
+                ->orWhereHas('clientReviews', fn ($r) => $r->where('client_id', $request->user()->id)->where('keputusan', 'approve')))
+            ->count();
+
+        return response()->view('client.reviews.show', compact('applications', 'castingProject', 'statusFilter', 'genderFilter', 'usiaMin', 'usiaMax', 'tagDicari', 'terpilihCount'));
     }
 
     /** BI.1: profil Extras versi Client, cuma kandidat yang sudah diajukan di proyek Client ini (D3 sementara). */
@@ -195,6 +201,18 @@ class ReviewController extends Controller
             new ClientRiwayatExport($request->user()->id, $castingProject->id),
             'riwayat-'.Str::slug($castingProject->nama_produksi).'.xlsx'
         );
+    }
+
+    /** CLI-01: viewer in-app (bukan buka PDF mentah) biar tidak menjebak PWA standalone. */
+    public function exportRiwayatPdfViewer(Request $request, CastingProject $castingProject)
+    {
+        abort_unless($castingProject->milikClient($request->user()), 403);
+
+        return view('partials.pdf-viewer', [
+            'title' => 'Riwayat Kandidat: '.$castingProject->nama_produksi,
+            'pdfUrl' => route('client.riwayat.export.pdf', [$castingProject, 'preview' => 1]),
+            'downloadUrl' => route('client.riwayat.export.pdf', $castingProject),
+        ]);
     }
 
     public function exportRiwayatPdf(Request $request, CastingProject $castingProject)

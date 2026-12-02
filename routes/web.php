@@ -189,6 +189,7 @@ Route::middleware(['auth', 'role:admin,korlap,super_admin'])
         // RF-43/RF-44: Riwayat Kerja & Status Gaji
         Route::get('/riwayat-kerja', [WorkHistoryController::class, 'index'])->name('admin.work-history');
         Route::get('/payrolls/{staffPayroll}/slip', [WorkHistoryController::class, 'slip'])->name('admin.payrolls.slip');
+        Route::get('/payrolls/{staffPayroll}/slip/pratinjau', [WorkHistoryController::class, 'slipViewer'])->name('admin.payrolls.slip.viewer');
 
         // Operasional Proyek: Admin & Super Admin (Godmode)
         Route::middleware('role:admin,super_admin')->group(function () {
@@ -419,6 +420,7 @@ Route::middleware(['auth', 'role:client'])->prefix('client')->group(function () 
     Route::get('/extras/{user}/profil', [ReviewController::class, 'profil'])->name('client.extras.profil');
     Route::get('/reviews/{castingProject}/export/xlsx', [ReviewController::class, 'exportRiwayatXlsx'])->name('client.riwayat.export.xlsx');
     Route::get('/reviews/{castingProject}/export/pdf', [ReviewController::class, 'exportRiwayatPdf'])->name('client.riwayat.export.pdf');
+    Route::get('/reviews/{castingProject}/export/pdf/pratinjau', [ReviewController::class, 'exportRiwayatPdfViewer'])->name('client.riwayat.export.pdf.viewer');
 
     Route::get('/jadwal', [ClientJadwalController::class, 'index'])->name('client.jadwal.index');
     Route::get('/jadwal/{project}', [ClientJadwalController::class, 'show'])->name('client.jadwal.show');

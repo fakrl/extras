@@ -81,7 +81,7 @@
                     <td>
                         @if ($a->payroll?->pdf_slip_path)
                             <div style="display: flex; gap: 4px; flex-wrap: wrap;">
-                                <a href="{{ route('admin.payrolls.slip', [$a->payroll, 'preview' => 1]) }}" target="_blank" class="btn btn-sm btn-tonal" title="Pratinjau Slip"><i class="ti ti-eye"></i></a>
+                                <a href="{{ route('admin.payrolls.slip.viewer', $a->payroll) }}" class="btn btn-sm btn-tonal" title="Pratinjau Slip"><i class="ti ti-eye"></i></a>
                                 <a href="{{ route('admin.payrolls.slip', $a->payroll) }}" class="btn btn-sm" title="Unduh Slip"><i class="ti ti-download"></i></a>
                             </div>
                         @else

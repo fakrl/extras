@@ -23,7 +23,7 @@
     </div>
     <div class="client-review-export-actions" style="display: flex; gap: 8px; flex-wrap: wrap;">
         <a href="{{ route('client.riwayat.export.xlsx', $castingProject) }}" class="btn btn-sm">Ekspor Excel</a>
-        <a href="{{ route('client.riwayat.export.pdf', [$castingProject, 'preview' => 1]) }}" target="_blank" class="btn btn-sm btn-tonal"><i class="ti ti-eye"></i> Pratinjau PDF</a>
+        <a href="{{ route('client.riwayat.export.pdf.viewer', $castingProject) }}" class="btn btn-sm btn-tonal"><i class="ti ti-eye"></i> Pratinjau PDF</a>
         <a href="{{ route('client.riwayat.export.pdf', $castingProject) }}" class="btn btn-sm"><i class="ti ti-download"></i> Ekspor PDF</a>
     </div>
 </div>
@@ -37,7 +37,6 @@
 
 @php
     $totalKuota = $castingProject->kuota ?: 1;
-    $terpilihCount = $applications->filter(fn($a) => in_array($a->status_partisipasi, ['lolos', 'kontrak_ditandatangani', 'selesai_produksi']) || $a->clientReviews->contains('keputusan', 'approve'))->count();
     $pctClient = min(100, round(($terpilihCount / $totalKuota) * 100));
 @endphp
 <div class="client-quota-banner">
@@ -73,7 +72,7 @@
 {{-- AU.7: Filter demografis (server-side: gender, usia) + Live Search & filter klien (ukuran baju, warna kulit) --}}
 <form method="GET" action="{{ route('client.reviews.show', $castingProject) }}" class="xtoolbar">
     @if($statusFilter) <input type="hidden" name="status" value="{{ $statusFilter }}"> @endif
-    <input type="search" id="filter-candidate-search" class="xtoolbar-cari" placeholder="Cari username atau peran…" aria-label="Cari kandidat">
+    <input type="search" id="filter-candidate-search" class="xtoolbar-cari" placeholder="Cari username atau peran…" aria-label="Cari kandidat" onkeydown="if (event.key === 'Enter') event.preventDefault();">
     <details class="xtoolbar-more" @if($genderFilter || $usiaMin || $usiaMax) open @endif>
     <summary class="btn btn-sm"><i class="ti ti-adjustments-horizontal"></i> Filter</summary>
     <div class="xtoolbar-more-isi">
@@ -160,6 +159,7 @@
                     'data-alias' => $app->extras->user->username ?? '-',
                     'data-foto' => $app->extras->foto_profil_path ? route('extras.media.foto', $app->extras) : '',
                     'data-video' => $app->extras->video_profil_path ? route('extras.media.video', $app->extras) : '',
+                    'data-video-embed' => $app->extras->videoEmbedUrl() ?? '',
                     'data-usia' => $app->extras->usia ?? '',
                     'data-gender' => $app->extras->genderLabel() ?? '',
                     'data-tinggi' => $app->extras->tinggi_badan ?? '',
@@ -216,7 +216,8 @@
         <div id="mk-lightbox-slot" style="margin-top: 14px;"></div>
 
         <div id="mk-video-wrap" style="margin-top: 12px; display: none;">
-            <video id="mk-video" controls style="width: 100%; border-radius: 10px; background: #000; aspect-ratio: 16/9;"></video>
+            <video id="mk-video" controls style="width: 100%; border-radius: 10px; background: #000; aspect-ratio: 16/9; display: none;"></video>
+            <iframe id="mk-video-iframe" style="width: 100%; border-radius: 10px; background: #000; aspect-ratio: 16/9; border: 0; display: none;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
         </div>
 
         <div class="xsec">Peran dilamar</div>
@@ -268,6 +269,11 @@
 
     var dlg = document.getElementById('modal-kandidat');
     dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('close', function () {
+        var v = document.getElementById('mk-video'), vi = document.getElementById('mk-video-iframe');
+        if (v) { v.pause(); v.src = ''; }
+        if (vi) { vi.src = ''; }
+    });
 
     var lbDlg = document.getElementById('mk-lb-dialog');
     var lbImg = document.getElementById('mk-lb-img');
@@ -327,9 +333,29 @@
         }
 
         var video = kartu.dataset.video;
+        var videoEmbed = kartu.dataset.videoEmbed;
         var vWrap = document.getElementById('mk-video-wrap');
         var vEl = document.getElementById('mk-video');
-        if (video) { vEl.src = video; vWrap.style.display = ''; } else { vEl.src = ''; vWrap.style.display = 'none'; }
+        var vIframe = document.getElementById('mk-video-iframe');
+        if (videoEmbed) {
+            vIframe.src = videoEmbed;
+            vIframe.style.display = 'block';
+            vEl.src = '';
+            vEl.style.display = 'none';
+            vWrap.style.display = '';
+        } else if (video) {
+            vEl.src = video;
+            vEl.style.display = 'block';
+            vIframe.src = '';
+            vIframe.style.display = 'none';
+            vWrap.style.display = '';
+        } else {
+            vEl.src = '';
+            vEl.style.display = 'none';
+            vIframe.src = '';
+            vIframe.style.display = 'none';
+            vWrap.style.display = 'none';
+        }
 
         var attrs = [
             ['Usia', kartu.dataset.usia ? kartu.dataset.usia + ' tahun' : ''],

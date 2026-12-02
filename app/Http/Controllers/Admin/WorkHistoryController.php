@@ -54,4 +54,17 @@ class WorkHistoryController extends Controller
 
         return Storage::disk('local')->download($staffPayroll->pdf_slip_path, $filename);
     }
+
+    /** ADM-02/KOR-02: viewer in-app (bukan buka PDF mentah) biar tidak menjebak PWA standalone. */
+    public function slipViewer(Request $request, StaffPayroll $staffPayroll)
+    {
+        abort_unless($request->user()->isSuperAdmin() || $staffPayroll->assignment?->user_id === $request->user()->id, 403);
+        abort_unless($staffPayroll->pdf_slip_path && Storage::disk('local')->exists($staffPayroll->pdf_slip_path), 404);
+
+        return view('partials.pdf-viewer', [
+            'title' => "Slip Honor #{$staffPayroll->id}",
+            'pdfUrl' => route('admin.payrolls.slip', [$staffPayroll, 'preview' => 1]),
+            'downloadUrl' => route('admin.payrolls.slip', $staffPayroll),
+        ]);
+    }
 }
