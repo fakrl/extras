@@ -101,11 +101,15 @@
 @empty
     <p style="color: var(--text-muted); grid-column: 1 / -1;">Belum ada lowongan yang dibuka saat ini.</p>
 @endforelse
+</div>
 
 @if ($selesai->isNotEmpty())
+    {{-- EXT-01/EXT-02: section arsip terpisah dari #casting-list - tidak ikut filter/search
+         lowongan aktif (chip & pencarian itu soal lowongan yang masih bisa dilamar), jadi
+         counter & layoutnya tidak lagi rusak saat hasil filter aktif ganjil/kosong. --}}
     <div style="font-size: 13px; font-weight: 600; color: var(--text-muted); margin: 24px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border-color);">Sudah Selesai</div>
     @foreach ($selesai->take(5) as $project)
-        <div class="card casting-card-item" style="margin-bottom: 14px; opacity: 0.7;" data-search="{{ strtolower($project->nama_produksi) }}" data-urgent="0" data-full="1">
+        <div class="card" style="margin-bottom: 14px; opacity: 0.7;">
             <div style="display: flex; justify-content: space-between; align-items: flex-start;">
                 <div style="font-size: 15px; font-weight: 600;">{{ $project->nama_produksi }}</div>
                 <x-status-badge :model="$project" />
@@ -123,7 +127,6 @@
         <p style="color: var(--text-muted); font-size: 12.5px;">Menampilkan 5 dari {{ $selesai->count() }} lowongan yang sudah selesai.</p>
     @endif
 @endif
-</div>
 
 @push('scripts')
 <script>

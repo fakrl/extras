@@ -29,9 +29,12 @@ class AttendanceController extends Controller
         $today = now()->toDateString();
         $user = $request->user();
 
-        // Default proyek: yang punya shooting date paling dekat dengan hari ini
+        // Default proyek: yang punya shooting date paling dekat dengan hari ini, ATAU
+        // yang masih ada item menunggu validasi (KOR-04: proyek lampau tidak hilang dari
+        // dropdown kalau masih ada selfie yang belum divalidasi).
         $projects = CastingProject::where(fn ($w) => $w
             ->whereHas('shootingDates', fn ($q) => $q->where('tanggal', '>=', now()->subDay()->toDateString()))
+            ->orWhereHas('applications.attendances', fn ($q) => $q->where('status_validasi', 'menunggu'))
             ->when($request->query('project'), fn ($q, $id) => $q->orWhere('id', $id)))
             ->dikelolaOleh($user)
             ->orderByDesc('id')

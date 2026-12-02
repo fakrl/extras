@@ -253,7 +253,7 @@
             <a href="{{ route('client.projects.request') }}" class="btn btn-brand">Ajukan Proyek Pertama</a>
         @endforelse
         @if ($pengajuan->isNotEmpty())
-            <a href="{{ route('client.projects.request') }}" class="btn btn-sm btn-tonal" style="margin-top: 10px;"><i class="ti ti-copy"></i> Gunakan Sebagai Template / Proyek Baru</a>
+            <a href="{{ route('client.projects.request') }}" class="btn btn-sm btn-tonal" style="margin-top: 10px;"><i class="ti ti-plus"></i> Ajukan Proyek Baru</a>
         @endif
     </div>
 

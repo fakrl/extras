@@ -20,8 +20,8 @@
                 @if ($project->isUrgent() && $project->status === 'dibuka')
                     <span class="badge badge-urgent">Urgent</span>
                 @endif
-                <span class="badge {{ $project->status === 'dibuka' ? 'badge-success' : 'badge-netral' }}">
-                    {{ ucfirst($tahapProyek) }}
+                <span class="badge {{ \App\Models\CastingProject::TAHAP_BADGES[$tahapProyek] ?? 'badge-netral' }}">
+                    {{ \App\Models\CastingProject::TAHAP[$tahapProyek] ?? ucfirst((string) $tahapProyek) }}
                 </span>
             </div>
             <h3 style="margin: 4px 0 0; font-size: var(--fs-lg); font-weight: 600; color: var(--text-primary); line-height: 1.3;">{{ $project->nama_produksi }}</h3>

@@ -223,7 +223,7 @@
 
         <div class="dash-stat-card is-right-aligned" tabindex="0">
             <div>
-                <div style="font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 600;">
+                <div style="font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 600; padding-right: 30px;">
                     <i class="ti ti-user-check"></i> Kesiapan Profil &amp; Kontrak
                 </div>
                 @php

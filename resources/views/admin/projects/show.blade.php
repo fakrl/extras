@@ -52,7 +52,7 @@
     <div role="status" style="display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-left: 4px solid var(--warning); border-radius: var(--radius-md); background: var(--md-custom-warning-container, rgba(245,158,11,0.12)); color: var(--text-primary); font-size: var(--fs-sm); margin-bottom: 14px;">
         <i class="ti ti-lock" style="font-size: 18px; color: var(--warning);"></i>
         <div>
-            <strong>Mode Lihat saja:</strong> Proyek ini ditugaskan kepada {{ $p->admin?->name ?? 'belum ada PIC' }}.
+            <strong>Mode Lihat saja:</strong> {{ $p->admin ? "Proyek ini ditugaskan kepada {$p->admin->name}." : 'Proyek ini belum memiliki PIC.' }}
         </div>
     </div>
 @endunless

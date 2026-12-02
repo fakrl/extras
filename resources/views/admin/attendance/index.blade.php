@@ -214,6 +214,7 @@
     @empty
         <div class="card" style="text-align:center; color: var(--text-muted); padding: 30px 0;">Tidak ada Extras aktif di proyek ini.</div>
     @endforelse
+    <div id="search-extras-kosong" class="card" style="display: none; text-align:center; color: var(--text-muted); padding: 30px 0;">Tidak ada extras yang cocok dengan pencarian.</div>
 @endif
 </div>
 
@@ -258,9 +259,14 @@
 <script>
 document.getElementById('search-extras')?.addEventListener('input', function () {
     var q = this.value.toLowerCase();
+    var tampil = 0;
     document.querySelectorAll('.extras-row').forEach(function (el) {
-        el.style.display = el.dataset.nama.includes(q) ? '' : 'none';
+        var cocok = el.dataset.nama.includes(q);
+        el.style.display = cocok ? '' : 'none';
+        if (cocok) tampil++;
     });
+    var kosong = document.getElementById('search-extras-kosong');
+    if (kosong) kosong.style.display = tampil ? 'none' : '';
 });
 </script>
 @endpush

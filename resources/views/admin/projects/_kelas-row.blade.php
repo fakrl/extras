@@ -19,8 +19,9 @@
             <input type="text" name="kelas[{{ $i }}][nama_kelas]" value="{{ $k['nama_kelas'] ?? '' }}" placeholder="misal: Ibu-ibu 29-50th" required>
         </div>
         <div style="flex: 1.5; min-width: 170px;">
-            <label style="font-weight: 600;">Budget / Orang (Rp)</label>
-            <input type="number" name="kelas[{{ $i }}][budget_client]" value="{{ $k['budget_client'] ?? '' }}" min="0" placeholder="Rp 0">
+            <label style="font-weight: 600;">Budget / Orang dari Client (Rp) @if($baru ?? false)<span class="wajib" aria-hidden="true">*</span>@endif</label>
+            <input type="number" name="kelas[{{ $i }}][budget_client]" value="{{ $k['budget_client'] ?? '' }}" min="0" placeholder="Rp 0" @if($baru ?? false) required @endif>
+            <small style="color: var(--text-muted); font-size: 11px;">Ini budget dari Client per kepala, BUKAN honor yang diterima Extras (honor ditentukan admin saat nego fee, terpisah dari angka ini).</small>
         </div>
         <div style="flex: 1; min-width: 120px;">
             <label style="font-weight: 600;">Kuota Peran <span class="wajib" aria-hidden="true">*</span></label>
@@ -47,7 +48,7 @@
     </div>
 
     <div style="margin-top: 10px;">
-        <label style="font-size: 12px;">Keterangan Scene <span style="color: var(--text-muted); font-weight: 400;">(lokasi scene, wardrobe, dll)</span></label>
+        <label style="font-size: 12px;">Keterangan Scene <span style="color: var(--text-muted); font-weight: 400;">(wardrobe, catatan scene, dll - bukan alamat lokasi; lokasi persis diisi Client lewat Jadwal setelah proyek disetujui)</span></label>
         <input type="text" name="kelas[{{ $i }}][keterangan_scene]" value="{{ $k['keterangan_scene'] ?? '' }}" placeholder="misal: Scene 12-14 warung kopi, baju casual...">
     </div>
 

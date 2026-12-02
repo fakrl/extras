@@ -782,6 +782,7 @@
         .pu-detail-list { margin: 4px 0 0 18px; }
         .pu-aksi { display: flex; gap: 12px; flex-shrink: 0; flex-wrap: wrap; }
         .dash-metrik { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .dash-metrik > .dash-stat-card { min-width: 0; }
         a.metric-card { display: block; text-decoration: none; color: inherit; border: 1px solid var(--border-color); }
         a.metric-card:hover { border-color: var(--accent); }
         .pu-tab { width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; border: 1px solid var(--border-color); min-height: 44px; background: var(--card-bg); border-radius: var(--md-shape-medium); transition: border-color var(--md-motion-duration-short2) var(--md-motion-easing-standard), background var(--md-motion-duration-short2) var(--md-motion-easing-standard); }
@@ -1149,7 +1150,7 @@
         <aside class="sidebar" id="app-sidebar" aria-label="Menu utama">
             <div class="sidebar-brand">
                 <span class="symbol-mark" role="img" aria-label="SiCasti"></span>
-                <span>JBTB Casting</span>
+                <span>SiCasti</span>
                 <button type="button" class="sidebar-toggle" id="sidebar-toggle" aria-controls="app-sidebar" aria-pressed="false" aria-label="Ringkas sidebar" title="Ringkas sidebar"><i class="ti ti-layout-sidebar-left-collapse"></i></button>
             </div>
             @include('partials.sidebar-' . $navRole)
@@ -1472,7 +1473,15 @@
                 }
                 bellBtn.addEventListener('click', function(e) {
                     e.stopPropagation();
-                    atur(notifDrop.style.display === 'none');
+                    var mauBuka = notifDrop.style.display === 'none';
+                    atur(mauBuka);
+                    // EXT-03: e.stopPropagation() di sini bikin event klik tidak pernah sampai ke
+                    // listener document yang menutup popover kartu dashboard, jadi tutup manual.
+                    if (mauBuka) {
+                        document.querySelectorAll('.dash-stat-card.is-open').forEach(function (c) {
+                            c.classList.remove('is-open');
+                        });
+                    }
                 });
                 notifDrop.addEventListener('click', function(e) { e.stopPropagation(); });
                 document.addEventListener('click', function() { atur(false); });

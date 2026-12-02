@@ -117,7 +117,7 @@
                         <strong class="viz-legend-val">{{ $proyekAktifJalan }}</strong>
                     </div>
                     <div class="viz-legend-row">
-                        <span class="viz-legend-label"><span class="viz-dot" style="background: #D97706;"></span>Menunggu ACC</span>
+                        <span class="viz-legend-label" style="white-space: normal; overflow: visible; text-overflow: clip;"><span class="viz-dot" style="background: #D97706;"></span>Menunggu ACC</span>
                         <strong class="viz-legend-val">{{ $statProyekKuota['menunggu_acc'] }}</strong>
                     </div>
                     <div class="viz-legend-row">

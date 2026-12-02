@@ -54,7 +54,10 @@
                 : 'Semua proyek casting. Info lengkap, pendaftar, dan keuangan ada di detail proyek (klik barisnya).' }}
         </div>
     </div>
-    <a href="{{ route('admin.projects.create') }}" class="btn btn-brand">+ Buat Proyek</a>
+    {{-- SA-01: super_admin di luar mode Monitoring Admin cuma lihat-saja, tombol ini tidak akan pernah bisa submit --}}
+    @if (! auth()->user()->isSuperAdmin() || auth()->user()->modeSa() === 'admin')
+        <a href="{{ route('admin.projects.create') }}" class="btn btn-brand">+ Buat Proyek</a>
+    @endif
 </div>
 
 <div data-live-target>

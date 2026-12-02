@@ -276,8 +276,9 @@
                 '<div class="form-row">' +
                 '<div style="flex:2; min-width:200px;"><label style="font-weight:600;">Nama Peran <span class="wajib" aria-hidden="true">*</span></label>' +
                 '<input type="text" name="kelas[' + kelasIndex + '][nama_kelas]" placeholder="misal: Extras Utama Pria 25th" required></div>' +
-                '<div style="flex:1.5; min-width:170px;"><label style="font-weight:600;">Budget / Orang (Rp)</label>' +
-                '<input type="number" name="kelas[' + kelasIndex + '][budget_client]" min="0" placeholder="Rp 0"></div>' +
+                '<div style="flex:1.5; min-width:170px;"><label style="font-weight:600;">Budget / Orang dari Client (Rp)</label>' +
+                '<input type="number" name="kelas[' + kelasIndex + '][budget_client]" min="0" placeholder="Rp 0">' +
+                '<small style="color:var(--text-muted); font-size:11px;">Ini budget dari Client per kepala, BUKAN honor yang diterima Extras.</small></div>' +
                 '<div style="flex:1; min-width:120px;"><label style="font-weight:600;">Kuota Peran <span class="wajib" aria-hidden="true">*</span></label>' +
                 '<input type="number" name="kelas[' + kelasIndex + '][kuota_kelas]" class="input-kuota-kelas" min="1" required placeholder="Jml orang"></div>' +
                 '</div>' +
@@ -286,7 +287,7 @@
                 '<div><label style="font-size:12px;">Jam Panggil Extras <span style="color:var(--text-muted); font-weight:400;">(standby talent)</span></label><input type="time" name="kelas[' + kelasIndex + '][jam_callingan]"></div>' +
                 '<div><label style="font-size:12px;">Tipe Kontinuitas</label><select name="kelas[' + kelasIndex + '][tipe_continuity]"><option value="free">Sehari (bebas)</option><option value="continuity">Berlanjut (beberapa hari)</option></select></div>' +
                 '</div>' +
-                '<div style="margin-top:10px;"><label style="font-size:12px;">Keterangan Scene <span style="color:var(--text-muted); font-weight:400;">(lokasi scene, wardrobe, dll)</span></label><input type="text" name="kelas[' + kelasIndex + '][keterangan_scene]" placeholder="Scene 12-14 di warung kopi..."></div>' +
+                '<div style="margin-top:10px;"><label style="font-size:12px;">Keterangan Scene <span style="color:var(--text-muted); font-weight:400;">(wardrobe, catatan scene, dll - bukan alamat lokasi; lokasi persis diisi Client lewat Jadwal setelah proyek disetujui)</span></label><input type="text" name="kelas[' + kelasIndex + '][keterangan_scene]" placeholder="Scene 12-14 di warung kopi..."></div>' +
                 '<div style="margin-top:10px;"><label style="font-size:12px;">Kriteria / Karakter Khusus</label>' +
                 '<textarea name="kelas[' + kelasIndex + '][kriteria]" rows="2" placeholder="Contoh: wanita 25-35 th, ekspresi natural" maxlength="500"></textarea></div>' +
                 '<div style="margin-top:10px;"><label style="font-size:12px;">Tag yang dicari <span style="color:var(--text-muted); font-weight:400;">(dipakai untuk filter profil extras)</span></label>' + document.getElementById('tag-chips-tpl').innerHTML.replaceAll('__i__', kelasIndex) + '</div>';

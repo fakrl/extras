@@ -230,6 +230,15 @@ class CastingProjectController extends Controller
 
     public function create()
     {
+        // SA-01: otorisasi POST memang benar menolak super_admin di luar mode Monitoring Admin
+        // (godmode ditahan untuk aksi tulis) - tapi form-nya sendiri tidak boleh kelihatan bisa
+        // dipakai kalau submit-nya pasti 403. Redirect dengan pesan, bukan diam-diam 403 juga.
+        $user = auth()->user();
+        if ($user->isSuperAdmin() && $user->modeSa() !== 'admin') {
+            return redirect()->route('admin.projects.index')
+                ->with('status', 'Masuk mode Monitoring sebagai Admin dulu untuk membuat proyek baru.');
+        }
+
         return view('admin.projects.create', [
             'tagGroups' => ExtrasCategory::perGrup(),
             'admins' => User::where('role', User::ROLE_ADMIN)->where('status', 'aktif')->orderBy('name')->get(),
@@ -271,7 +280,7 @@ class CastingProjectController extends Controller
             'kelas.*.categories.*' => ['integer', 'exists:extras_categories,id'],
             'kelas.*.tag_nama' => ['nullable', 'array'],
             'kelas.*.tag_nama.*' => ['nullable', 'string', 'max:100'],
-        ]);
+        ], [], $this->atributProyek());
 
         $data['kelas'] = $this->tagKelas($data['kelas'], $user);
 
@@ -371,7 +380,7 @@ class CastingProjectController extends Controller
         ], [
             'admin_id.required' => 'Pilih Admin PIC proyek ini.',
             'client_id.required' => 'Pilih akun Client proyek ini dulu (proyek lama belum punya Client).',
-        ]);
+        ], $this->atributProyek());
         $data['kelas'] = $this->tagKelas($data['kelas'], $request->user());
 
         $hasApplicants = $castingProject->applications()->exists();
@@ -592,6 +601,30 @@ class CastingProjectController extends Controller
     private function akunAktif(string $role): Exists
     {
         return Rule::exists('users', 'id')->where('role', $role)->where('status', 'aktif')->whereNull('deleted_at');
+    }
+
+    /** ADM-04: nama atribut ramah pengguna buat pesan validasi store()/update() (bukan "client id"/"kelas.0.nama_kelas" mentah). */
+    private function atributProyek(): array
+    {
+        return [
+            'nama_produksi' => 'nama produksi',
+            'admin_id' => 'Admin PIC',
+            'client_id' => 'Client',
+            'poster_path' => 'poster',
+            'link_grup' => 'link grup',
+            'deadline' => 'deadline',
+            'kuota' => 'kuota',
+            'tanggal_shooting' => 'tanggal shooting',
+            'tanggal_shooting.*' => 'tanggal shooting',
+            'kelas' => 'kelas/peran',
+            'kelas.*.nama_kelas' => 'nama kelas',
+            'kelas.*.kriteria' => 'kriteria',
+            'kelas.*.budget_client' => 'Budget / Orang',
+            'kelas.*.kuota_kelas' => 'kuota kelas',
+            'kelas.*.jam_callsheet' => 'jam callsheet',
+            'kelas.*.jam_callingan' => 'jam callingan',
+            'kelas.*.keterangan_scene' => 'keterangan scene',
+        ];
     }
 
     /** BJ.1: tag peran dari input bebas (nama) + id lama → daftar id di 'categories'. */
