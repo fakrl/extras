@@ -113,7 +113,7 @@
                         {{ $statProyekKuota['total'] }} Proyek
                     </div>
                     <div class="viz-legend-row">
-                        <span class="viz-legend-label"><span class="viz-dot" style="background: #15803D;"></span>Berjalan</span>
+                        <span class="viz-legend-label"><span class="viz-dot" style="background: #15803D;"></span>Mendatang &amp; Berjalan</span>
                         <strong class="viz-legend-val">{{ $proyekAktifJalan }}</strong>
                     </div>
                     <div class="viz-legend-row">
