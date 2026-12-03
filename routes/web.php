@@ -354,6 +354,10 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('super-admin')->group(fu
 
     Route::redirect('/casting-directors', '/super-admin/akun?role=client');
     Route::post('/casting-directors', [AdminManagementController::class, 'storeClient'])->name('super-admin.clients.store');
+    // C2: route langsung (tanpa sa_mode) buat modal Tambah Extras dari /super-admin/akun, simetris
+    // dengan clients.store/admins.store di atas. admin.akun.extras.store (gerbang sa_mode) tetap
+    // dipakai apa adanya dari halaman Admin biasa, tidak diubah.
+    Route::post('/extras', [UserManagementController::class, 'storeExtras'])->name('super-admin.extras.store');
 
     Route::post('/projects/{castingProject}/assign', [ProjectAssignmentController::class, 'assign'])
         ->name('super-admin.assignments.assign');

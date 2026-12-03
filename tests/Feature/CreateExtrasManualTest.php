@@ -62,6 +62,28 @@ class CreateExtrasManualTest extends TestCase
         $this->assertTrue(User::where('username', 'extras_baru')->exists());
     }
 
+    /** C2: route khusus modal Tambah Extras dari /super-admin/akun - tidak butuh sa_mode, simetris dengan admins.store/clients.store. */
+    public function test_super_admin_dari_akun_tanpa_sa_mode_bisa_bikin_akun_extras(): void
+    {
+        $sa = User::factory()->create(['role' => 'super_admin']);
+
+        $response = $this->actingAs($sa)->from(route('super-admin.akun.index'))
+            ->post(route('super-admin.extras.store'), $this->payload());
+
+        $response->assertRedirect(route('super-admin.akun.index'))->assertSessionHas('kredensial');
+        $this->assertTrue(User::where('username', 'extras_baru')->exists());
+    }
+
+    /** Modal yang sama, dari halaman /super-admin/akun, harus nge-POST ke route baru ini (bukan admin.akun.extras.store). */
+    public function test_modal_tambah_extras_dari_super_admin_akun_pakai_route_baru(): void
+    {
+        $sa = User::factory()->create(['role' => 'super_admin']);
+
+        $html = $this->actingAs($sa)->get(route('super-admin.akun.index'))->assertOk()->getContent();
+
+        $this->assertStringContainsString(route('super-admin.extras.store'), $html);
+    }
+
     public static function bukanAdminProvider(): array
     {
         return [['korlap'], ['client'], ['extras']];

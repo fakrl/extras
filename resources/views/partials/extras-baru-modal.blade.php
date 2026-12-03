@@ -6,7 +6,9 @@
         </div>
         <p style="font-size: var(--fs-sm); color: var(--text-muted); margin: 0 0 16px;">Password sementara dibuat otomatis dan tampil sekali setelah disimpan. NIK/KTP & rekening diminta nanti saat Extras lolos dan mau TTD kontrak.</p>
 
-        <form method="POST" action="{{ route('admin.akun.extras.store') }}">
+        {{-- C2: modal dipakai dari /admin/akun/extras DAN /super-admin/akun - route tujuan beda
+             karena admin.akun.extras.store digerbang sa_mode (CheckRole), super-admin.extras.store tidak. --}}
+        <form method="POST" action="{{ route(request()->routeIs('super-admin.*') ? 'super-admin.extras.store' : 'admin.akun.extras.store') }}">
             @csrf
             <input type="hidden" name="_form" value="extras-baru">
 
