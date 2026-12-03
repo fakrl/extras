@@ -268,12 +268,12 @@ class AdminManagementController extends Controller
         }
 
         if ($request->filled('_redirect_back') || $request->has('_form')) {
-            return back()->with('status', "Akun Admin {$user->name} berhasil ditambahkan.")
+            return back()->with('status', "Akun {$user->label()} {$user->name} berhasil ditambahkan.")
                 ->with('kredensial', Kredensial::buat($user, $password))
                 ->with('admin_baru_id', $user->id);
         }
 
-        return redirect()->route('super-admin.akun.index')->with('status', 'Akun Admin berhasil ditambahkan.')
+        return redirect()->route('super-admin.akun.index')->with('status', "Akun {$user->label()} berhasil ditambahkan.")
             ->with('kredensial', Kredensial::buat($user, $password));
     }
 

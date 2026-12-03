@@ -176,6 +176,19 @@ class SuperAdminAdminManagementTest extends TestCase
         $this->assertDatabaseHas('activity_logs', ['action' => 'CREATE_USER']);
     }
 
+    /** Toast Tambah Staf pakai label role yang sebenarnya dibuat (bukan selalu "Akun Admin"). */
+    public function test_toast_tambah_staf_pakai_label_role_yang_benar(): void
+    {
+        $sa = User::factory()->create(['role' => 'super_admin']);
+
+        $this->actingAs($sa)->post(route('super-admin.admins.store'), [
+            'name' => 'Korlap Baru',
+            'email' => 'korlap-baru@example.com',
+            'role' => 'korlap',
+        ])->assertRedirect(route('super-admin.akun.index'))
+            ->assertSessionHas('status', 'Akun Korlap berhasil ditambahkan.');
+    }
+
     public function test_akun_super_admin_biasa_gagal_bikin_super_admin_baru(): void
     {
         $superAdmin = User::factory()->create(['role' => 'super_admin', 'is_protected' => false]);
