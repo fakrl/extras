@@ -83,6 +83,16 @@ class RebrandSicastiTest extends TestCase
         $this->assertStringNotContainsString('SIM Casting JBTB', $html);
     }
 
+    /** Luna (retest 2 Des 2026): judul tab/topbar default & teks kredensial baru masih "SIM Casting JBTB". */
+    public function test_topbar_title_default_dan_kredensial_dialog_pakai_brand_baru(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $html = $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()->getContent();
+
+        $this->assertStringNotContainsString('SIM Casting JBTB', $html);
+        $this->assertStringContainsString(config('brand.name'), $html);
+    }
+
     public function test_manifest_name_sicasti(): void
     {
         $data = json_decode(file_get_contents(public_path('manifest.webmanifest')), true);

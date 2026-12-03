@@ -1168,7 +1168,7 @@
                     @if ($laci)
                         <button type="button" class="nav-burger" id="nav-burger" aria-controls="app-sidebar" aria-expanded="false" aria-label="Buka menu"><i class="ti ti-menu-2"></i></button>
                     @endif
-                    <div class="topbar-title">@yield('title', 'SIM Casting JBTB')</div>
+                    <div class="topbar-title">@yield('title', config('brand.name'))</div>
                 </div>
                 <div class="topbar-actions">
                     @auth
@@ -1499,7 +1499,7 @@
                 window.tampilkanKredensial = function (k) {
                     var lama = document.getElementById('kredensial-dialog');
                     if (lama) lama.remove();
-                    var teks = 'Halo ' + k.nama + ', berikut akun SIM Casting JBTB kamu:\nUsername: ' + k.username + '\nPassword: ' + k.password + '\nLogin: ' + k.url + '\nSetelah masuk, kamu akan diminta mengganti password.';
+                    var teks = 'Halo ' + k.nama + ', berikut akun {{ config('brand.name') }} kamu:\nUsername: ' + k.username + '\nPassword: ' + k.password + '\nLogin: ' + k.url + '\nSetelah masuk, kamu akan diminta mengganti password.';
                     var dlg = document.createElement('dialog');
                     dlg.id = 'kredensial-dialog';
                     dlg.style.cssText = 'border:1px solid var(--border-color);border-radius:10px;padding:0;max-width:440px;width:calc(100% - 32px);';

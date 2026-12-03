@@ -1,6 +1,6 @@
 @php
     $k = session('kredensial');
-    $teksKredensial = "Halo {$k['nama']}, berikut akun SIM Casting JBTB kamu:\nUsername: {$k['username']}\nPassword: {$k['password']}\nLogin: {$k['url']}\nSetelah masuk, kamu akan diminta mengganti password.";
+    $teksKredensial = "Halo {$k['nama']}, berikut akun ".config('brand.name')." kamu:\nUsername: {$k['username']}\nPassword: {$k['password']}\nLogin: {$k['url']}\nSetelah masuk, kamu akan diminta mengganti password.";
 @endphp
 <dialog id="kredensial-dialog" style="border: 1px solid var(--border-color); border-radius: 10px; padding: 0; max-width: 440px; width: calc(100% - 32px);">
     <div style="padding: 18px;">
