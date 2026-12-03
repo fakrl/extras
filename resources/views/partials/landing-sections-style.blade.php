@@ -101,7 +101,13 @@
     }
     .hp-hero-float strong { display: block; font-size: 14px; font-weight: 800; color: var(--fg); }
     .hp-hero-float span { font-size: 11px; color: var(--muted-fg); }
-    @media (max-width: 960px) { .hp-hero-visual { aspect-ratio: auto; height: 280px; } }
+    @media (max-width: 960px) {
+        .hp-hero-visual { aspect-ratio: auto; height: 280px; }
+        /* MOBILE-2: .hp-hero-float (badge bottom:16px, absolute) nutupin kartu kedua .hp-mock-stack
+           tanpa ruang cadangan - margin-bottom di sini ikut dihitung flex centering (align-items:center),
+           geser stack ke atas menjauhi badge. */
+        .hp-mock-stack { margin-bottom: 72px; }
+    }
 
     /* ── Cara Kerja: kartu bernomor (01, 02, ...) via CSS counter, tanpa ubah markup ── */
     .lp-chapters-grid { counter-reset: chapter; }

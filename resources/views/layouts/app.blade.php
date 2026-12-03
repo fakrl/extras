@@ -350,7 +350,7 @@
         .tahap-tab.is-active { background: var(--bg-nav-active); }
         .tahap-tab .step-bar-circle { width: 32px; height: 32px; font-size: 13px; }
         .tahap-bar .step-bar-line { margin-top: 20px; }
-        .tahap-perlu { margin-top: 4px; padding: 1px 7px; border-radius: 999px; background: var(--danger-solid); color: #fff; font-size: var(--fs-xs); font-weight: 700; white-space: nowrap; }
+        .tahap-perlu { display: inline-block; max-width: 100%; margin-top: 4px; padding: 1px 7px; border-radius: 999px; background: var(--danger-solid); color: #fff; font-size: var(--fs-xs); font-weight: 700; text-align: center; overflow-wrap: break-word; box-sizing: border-box; }
         .tahap-panel { margin-top: 12px; }
         .tahap-row { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border-color); font-size: 13.5px; }
         .tahap-foto { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; display: flex; align-items: center; justify-content: center; background: var(--bg-nav-active); color: var(--text-secondary); font-size: 12px; font-weight: 700; }
