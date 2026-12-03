@@ -74,6 +74,9 @@ class FilterAkun
                 ->where(fn ($w) => $w->doesntHave('extrasProfile')->orWhereHas('extrasProfile', fn ($p) => $p->whereNull('grade_saat_ini'))))
             ->when(in_array($f['grade'], ['A', 'B', 'C'], true), fn ($q) => $q
                 ->whereHas('extrasProfile', fn ($p) => $p->where('grade_saat_ini', $f['grade'])))
-            ->latest();
+            // C1: created_at presisi detik - banyak akun demo ke-seed di detik yang sama, ->latest()
+            // sendirian bikin urutan antar baris yang dasi tidak stabil lintas request (pagination/
+            // search jadi kelihatan "goyang"). Tie-breaker id biar urutan selalu deterministik.
+            ->latest()->orderByDesc('id');
     }
 }
