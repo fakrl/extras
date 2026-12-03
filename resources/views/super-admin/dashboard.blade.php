@@ -291,7 +291,7 @@
 </div>
 
 <div class="sa-command-grid">
-    <div class="card sa-card" style="border-top: 4px solid var(--accent, #0F6B73); margin: 0;">
+    <div class="card sa-card" style="border-top: 4px solid var(--accent, #0F6B73); margin: 0; min-width: 0;">
         <div class="card-title" style="display: flex; align-items: center; gap: 6px;">
             <span><i class="ti ti-bell"></i> Staf perlu diingatkan</span>
             @if ($stafTertunda)
@@ -309,7 +309,7 @@
         @endif
     </div>
 
-    <div class="card sa-card" style="margin: 0;">
+    <div class="card sa-card" style="margin: 0; min-width: 0;">
         <div class="card-title"><i class="ti ti-calendar-event"></i> Jadwal &amp; Agenda Shooting</div>
         <x-navigasi-timeline :dari="$dariJadwal" :sampai="$sampaiJadwal" :skala="$skala" :action="route('super-admin.dashboard')" />
         <x-agenda :events="$agendaEvents" />
