@@ -6,12 +6,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="dark light">
     <title>Profil {{ $profile->user->username ?? 'Extras' }} | {{ config('brand.name') }}</title>
-    {{-- tanpa tag Look/etnis di description (D22) --}}
-    @include('partials.og-meta', [
-        'ogTitle' => '@'.($profile->user->username ?? 'extras').' di '.config('brand.name'),
-        'ogDesc' => 'Profil talent @'.($profile->user->username ?? 'extras').' di '.config('brand.name').'.',
-        'ogImage' => $profile->foto_profil_path ? route('public.extras.foto', $token) : null,
-    ])
+    {{-- OG cuma kalau extras mengizinkan tampil publik (izin_tampil_publik) - beda dari
+         gerbang akses halaman ini sendiri (cuma cek status akun aktif, tidak diubah).
+         Kalau tidak diizinkan: nol og:*, noindex eksplisit, nol kebocoran foto (lihat
+         PublicExtrasProfileController::foto(), ?og=1 di-404 kalau izin_tampil_publik false). --}}
+    @if ($profile->izin_tampil_publik)
+        {{-- tanpa tag Look/etnis di description (D22) --}}
+        @include('partials.og-meta', [
+            'noindex' => false,
+            'ogTitle' => '@'.($profile->user->username ?? 'extras').' di '.config('brand.name'),
+            'ogDesc' => 'Profil talent @'.($profile->user->username ?? 'extras').' di '.config('brand.name').($ogPublikTags->isNotEmpty() ? ' — '.$ogPublikTags->implode(', ') : '').'.',
+            'ogImage' => $profile->foto_profil_path ? route('public.extras.foto', $token).'?og=1' : null,
+        ])
+    @else
+        <meta name="robots" content="noindex, nofollow">
+    @endif
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@tabler/icons-webfont@3.48.0/dist/tabler-icons.min.css">
     @include('partials.theme-style')

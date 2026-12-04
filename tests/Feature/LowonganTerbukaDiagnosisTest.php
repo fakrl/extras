@@ -26,9 +26,9 @@ class LowonganTerbukaDiagnosisTest extends TestCase
         $response = $this->actingAs($admin)->post(route('admin.projects.store'), [
             'nama_produksi' => 'Iklan Mahasiswa Layar Senja',
             'client_id' => $client->id,
-            'deadline' => '2026-11-20',
+            'deadline' => today()->addDays(10)->toDateString(),
             'kuota' => 3,
-            'tanggal_shooting' => ['2026-11-25'],
+            'tanggal_shooting' => [today()->addDays(15)->toDateString()],
             'kelas' => [
                 [
                     'nama_kelas' => 'Mahasiswa',

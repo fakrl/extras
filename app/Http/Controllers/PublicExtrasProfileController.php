@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ExtrasCategory;
 use App\Models\ExtrasProfile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -21,7 +22,11 @@ class PublicExtrasProfileController extends Controller
             'alt' => 'Foto '.$slot,
         ])->all();
 
-        return view('public.extras-profile', compact('profile', 'token', 'fotosArr'));
+        // D22/BJ.1: cuma kategori grup publik (bukan Look/Warna kulit/Lainnya) boleh
+        // masuk og:description - dipakai di sini, bukan cuma halaman, biar preview share pun aman.
+        $ogPublikTags = $profile->categories->whereNotIn('grup', ExtrasCategory::GRUP_PRIVAT)->pluck('nama');
+
+        return view('public.extras-profile', compact('profile', 'token', 'fotosArr', 'ogPublikTags'));
     }
 
     public function foto(Request $request, string $token): StreamedResponse|Response
@@ -29,6 +34,13 @@ class PublicExtrasProfileController extends Controller
         $profile = ExtrasProfile::where('share_token', $token)->firstOrFail();
         $this->abortUnlessAktif($profile);
         abort_unless($profile->foto_profil_path, 404);
+
+        // Varian OG (?og=1) cuma boleh di-generate/dilayani kalau extras memang
+        // mengizinkan tampil publik - beda dari foto biasa/?thumb=1 yang tetap
+        // bisa diakses lewat token apa adanya (perilaku lama, tidak diubah).
+        if ($request->boolean('og')) {
+            abort_unless($profile->izin_tampil_publik, 404);
+        }
 
         return $this->fotoResponse($request, $profile->foto_profil_path);
     }
@@ -39,6 +51,12 @@ class PublicExtrasProfileController extends Controller
         $this->abortUnlessAktif($profile);
         $path = $profile->fotoTambahan()->get($slot);
         abort_unless($path, 404);
+
+        // Sama seperti foto() - varian OG cuma boleh dilayani kalau izin tampil
+        // publik aktif. Foto tambahan non-og tetap publik by design (tidak diubah).
+        if ($request->boolean('og')) {
+            abort_unless($profile->izin_tampil_publik, 404);
+        }
 
         return $this->fotoResponse($request, $path);
     }
@@ -57,6 +75,15 @@ class PublicExtrasProfileController extends Controller
                 Storage::disk('local')->put($thumbPath, ExtrasProfile::buatThumbDariPath($path));
             }
             $path = $thumbPath;
+        } elseif ($request->boolean('og')) {
+            $ogPath = $this->ogImagePath($path);
+            if (! Storage::disk('local')->exists($ogPath)) {
+                $data = $this->buatOgDariPath($path);
+                // File asli korup/format tak didukung: 404, JANGAN simpan apa pun ke disk.
+                abort_if($data === null, 404);
+                Storage::disk('local')->put($ogPath, $data);
+            }
+            $path = $ogPath;
         }
 
         $response = Storage::disk('local')->response($path);
@@ -76,5 +103,91 @@ class PublicExtrasProfileController extends Controller
     private function abortUnlessAktif(ExtrasProfile $profile): void
     {
         abort_unless($profile->user?->status === 'aktif', 404);
+    }
+
+    /** Path varian Open Graph (1200x630) untuk sebuah path foto. */
+    private function ogImagePath(string $path): string
+    {
+        return preg_replace('/\.[^.\/]+$/', '', $path).'-og.jpg';
+    }
+
+    /**
+     * Lazy-generate varian Open Graph: cover-crop (tengah) ke persis 1200x630,
+     * JPEG q80 - pure GD (tanpa queue/symlink/fungsi terblokir InfinityFree),
+     * sama seperti ExtrasProfile::buatThumbDariPath() tapi crop bukan cuma skala.
+     * Null kalau file asli korup/format tak didukung (caller wajib abort 404,
+     * JANGAN simpan null/string kosong ke disk).
+     */
+    private function buatOgDariPath(string $path): ?string
+    {
+        $asli = @imagecreatefromstring(Storage::disk('local')->get($path));
+        if ($asli === false) {
+            return null;
+        }
+
+        $asli = $this->koreksiOrientasiExif($asli, $path);
+
+        $lebarAsli = imagesx($asli);
+        $tinggiAsli = imagesy($asli);
+        $lebar = 1200;
+        $tinggi = 630;
+        $rasioTarget = $lebar / $tinggi;
+        $rasioAsli = $lebarAsli / $tinggiAsli;
+
+        if ($rasioAsli > $rasioTarget) {
+            $cropTinggi = $tinggiAsli;
+            $cropLebar = (int) round($tinggiAsli * $rasioTarget);
+        } else {
+            $cropLebar = $lebarAsli;
+            $cropTinggi = (int) round($lebarAsli / $rasioTarget);
+        }
+        $offsetX = (int) (($lebarAsli - $cropLebar) / 2);
+        $offsetY = (int) (($tinggiAsli - $cropTinggi) / 2);
+
+        $hasil = imagecreatetruecolor($lebar, $tinggi);
+        imagecopyresampled($hasil, $asli, 0, 0, $offsetX, $offsetY, $lebar, $tinggi, $cropLebar, $cropTinggi);
+        imagedestroy($asli);
+
+        ob_start();
+        imagejpeg($hasil, null, 80);
+        $data = ob_get_clean();
+        imagedestroy($hasil);
+
+        return $data;
+    }
+
+    /**
+     * Putar balik sesuai EXIF Orientation (foto kamera yang disimpan "miring" oleh
+     * desain, rotasi fisik dilakukan device saat playback) - kalau tidak dikoreksi,
+     * crop 1200x630 bisa salah arah. exif_read_data() butuh PATH FILE (bukan isi
+     * string), bukan fungsi yang di-disable InfinityFree (lihat docs/SPEC.md DB.0:
+     * cuma exec/shell_exec/proc_open/popen/putenv/set_time_limit/ini_alter/sleep/
+     * getallheaders/apache_request_headers/curl_multi_exec/disk_total_space/
+     * getrusage/phpinfo yang di-disable) - tetap di-guard function_exists() buat
+     * jaga-jaga ekstensi exif tidak aktif di environment lain. Cuma 3 rotasi murni
+     * (180/90 CW/90 CCW) yang dikoreksi, bukan mirror (2/4/5/7) - sangat jarang
+     * muncul dari foto kamera asli, cuma nambah kompleksitas tanpa manfaat nyata.
+     */
+    private function koreksiOrientasiExif($gambar, string $path)
+    {
+        if (! function_exists('exif_read_data')) {
+            return $gambar;
+        }
+
+        $exif = @exif_read_data(Storage::disk('local')->path($path));
+        $orientasi = $exif['Orientation'] ?? null;
+        $sudutRotasi = ['3' => 180, '6' => -90, '8' => 90][$orientasi] ?? null;
+
+        if ($sudutRotasi === null) {
+            return $gambar;
+        }
+
+        $diputar = imagerotate($gambar, $sudutRotasi, 0);
+        if ($diputar === false) {
+            return $gambar;
+        }
+        imagedestroy($gambar);
+
+        return $diputar;
     }
 }
