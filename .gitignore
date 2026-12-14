@@ -9,7 +9,10 @@
 /.idea
 /.nova
 /.phpunit.cache
-/.vscode
+/.vscode/*
+!/.vscode/settings.json
+!/.vscode/extensions.json
+!/.vscode/tasks.json
 /.zed
 /auth.json
 /node_modules
@@ -49,3 +52,8 @@ docs/AKUN-DEMO.md
 docs/prompt_*.md
 CT-CATATAN.md
 GEMINI.md
+# Folder tool agent dan artefak staging, khusus mesin ini
+/.codex/
+/.lavish/
+/.impeccable/
+/dist/

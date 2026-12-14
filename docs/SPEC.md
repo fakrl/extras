@@ -2921,3 +2921,166 @@ Kontrak baru memuat klausul tanpa angka harga Client; TTD Extras tanpa centang d
 | CY.2 centang wajib sebelum TTD Extras | `resources/views/contracts/show.blade.php`: checkbox kedua `setuju_kuasa_potongan` cuma muncul saat `$role === 'extras'`, submit disable sampai SEMUA checkbox `.syarat-ttd` di form tercentang. `ContractController::sign()`: rule `setuju_kuasa_potongan => accepted` ditambah ke `$request->validate()` HANYA saat `$role === 'extras'`, jalur Admin tidak berubah. | [x] |
 | CY.3 S&K Extras + checkbox registrasi + kalimat di penawaran fee | Route+view baru `GET /syarat-ketentuan` (`resources/views/syarat-ketentuan.blade.php`, pola chrome sama seperti `/privacy-policy`): aturan potongan 25% + contoh hitung 500.000→375.000, kuasa invoice, pembayaran tanpa angka hari. `resources/views/auth/register-extras.blade.php`: label checkbox `setuju_privasi` sekarang tautkan Kebijakan Privasi DAN Syarat & Ketentuan (field & rule `accepted` tetap sama), `RegisterController::registerExtras()` dapat pesan error custom. Kalimat "Fee yang kamu terima sudah setelah potongan jasa agensi 25%." ditambah di `extras/negotiations/show.blade.php` dan `extras/projects/show.blade.php`, tanpa menyentuh/menampilkan `budget_client`/`budget_total`. **Footer-link placement:** `welcome.blade.php` OFF LIMITS (sesi lain), dan `layouts/auth.blade.php`/`layouts/app.blade.php` tidak punya link Kebijakan Privasi existing untuk ditempeli pasangannya — jadi link S&K cuma ditambahkan di form registrasi (CY.3b), penempatan "footer landing/layout" di luar scope sesi ini, lihat catatan di laporan sesi. | [x] |
 | CY.5 test, SQLite lalu MySQL | `tests/Feature/CyKlausulKuasaPotonganTest.php` (6 test: klausul PDF tanpa angka hari, migrasi cache-bust meregenerasi klausul baru, kontrak signed tidak disentuh migrasi, TTD extras ditolak tanpa centang, TTD extras berhasil dengan centang, TTD admin tidak kena validasi baru), `tests/Feature/CySyaratKetentuanTest.php` (3 test: halaman S&K + kalimat di nego fee + lowongan), `RegistrationRoleTest.php` (+2 test: registrasi tanpa centang ditolak, link Privasi+S&K ada di halaman registrasi). `ExtrasBudgetVisibilityTest` tetap hijau tanpa diubah. Full suite: **SQLite 1007 passed (4883 assertions)**, **MySQL `jbtb_test` 1007 passed (4883 assertions)**, 0 gagal di kedua driver. | [x] |
+
+
+---
+
+# Bagian CZ: Pasang brand kit SiCasti (24 November 2026)
+
+> Ditulis manager-session. **Subagent WAJIB** (lintas >3 file). Dikerjakan SEBELUM Bagian DA.
+> Aturan skill (CLAUDE.md): tugas UI wajib pakai skill desain yang sesuai (`frontend-design`, `impeccable`, `web-design-guidelines`, `ui-ux-pro-max`). Skill pihak ketiga yang belum terpasang: baca `SKILL.md`-nya dulu, jangan install buta.
+
+## CZ.0: Langkah wajib sebelum mulai (berlaku juga untuk Bagian DA)
+
+Jangan lanjut sebelum semua selesai:
+
+1. `git status`, `git branch --show-current`, `git log --oneline -15`. Catat branch, perubahan uncommitted, dan commit terbaru. Jangan asumsikan state sama dengan sesi sebelumnya.
+2. `git fetch` (JANGAN push). Kalau main/remote lebih baru, laporkan bedanya dan tentukan cabang dari HEAD yang benar. Tanya kalau ragu.
+3. Baca ulang karena bisa berubah: `CLAUDE.md` (root), `docs/DEV-NOTES.md` (entri terbaru), `docs/PRD-LITE.md`, dan bagian CZ/DA di file ini.
+4. Cek apa yang SUDAH ada sebelum membuat apa pun (grep, `git log --stat`). Kalau sebagian sudah jadi, jangan dibuat ulang: laporkan dan sesuaikan.
+5. Cek 6 file WIP yang uncommitted (`SecurityHeaders.php`, `ExtrasProfile.php`, `applicants.blade.php`, `client/reviews/show.blade.php`, `profil-extras-editorial.blade.php`, `theme-style.blade.php`). Jangan disentuh dan jangan ikut ter-commit: pakai `git add <path>` eksplisit, bukan `git add -A`.
+6. Ringkas temuan 1-5 maksimal 6 baris. Kalau ada yang bertentangan dengan spec (path berubah, nama method beda, fitur sudah ada), BERHENTI dan laporkan. Jangan diputuskan sendiri.
+
+## CZ.1: Status awal (sudah terlihat di branch `feat/brand-kit-sicasti`)
+
+Commit yang sudah ada di branch itu: aset brand baru di `public/images/brand/`, `config/brand.php` logo, symbol repoint, link favicon SVG di semua head layout, manifest maskable 192, sw.js precache + bump cache v3, hapus aset brand lama. **Verifikasi dulu apa yang benar-benar sudah selesai, kerjakan hanya sisanya.**
+
+## CZ.2: Daftar yang harus terpenuhi
+
+Sumber aset (read-only): `C:\Users\fahru\Downloads\sicasti-brand-final\{png,svg}`. Jangan salin `logo-horizontal-compact.svg`, `logo-horizontal-inverse.svg`, mockup, atau brand-book.
+
+1. `public/images/brand/` berisi: `icon-192/512/1024.png`, `icon-192-maskable.png`, `icon-512-maskable.png`, `apple-touch-icon-180.png`, `favicon.png`, `favicon-16/32/48.png`, `favicon.svg`, `icon.svg`, `symbol.svg`, `logo-horizontal`, `logo-horizontal-reversed`, `logo-stacked`, `logo-wordmark` (svg + png).
+2. `config/brand.php` `'logo'` menunjuk logo baru (bukan `images/brand/logo.svg` yang stale).
+3. Logo di UI diganti: sidebar (`layouts/app.blade.php` ~baris 1143, cek ulang nomornya), pill nav, footer, header privacy dan S&K. Theme-aware: `logo-horizontal` di light, `-reversed` di dark, atau `symbol.svg` lewat CSS `mask-image` + `currentColor`. **`logo-jbtb.jpg` TETAP di halaman /tentang** (itu logo PT).
+4. Head layout: `<link rel="icon" type="image/svg+xml">` ke `favicon.svg` dan `favicon-32.png`; apple-touch memakai `apple-touch-icon-180.png`; og:image memakai `icon-512.png`.
+5. `public/manifest.webmanifest`: ikon `any` + `maskable` (192/512), `theme_color #0F6B73`, `background_color #F7F4EE`.
+6. `public/sw.js`: path precache sesuai, versi cache dibump kalau aset berubah lagi.
+7. Hapus `public/images/icons/*` dan logo lama HANYA jika grep membuktikan tidak ada referensi.
+8. Test (filtered): `PwaManifestTest`, `SeoMetaTest`, `RebrandSicastiTest`, `ContrastTokenTest` diperbarui tanpa melonggarkan threshold. Full suite, Playwright, dan screenshot light/dark = Antigravity.
+
+Catatan jujur untuk laporan: simbol terbaca mirip ikon profil generik, favicon 16px agak muddy. Jangan "diperbaiki" sendiri, cukup dilaporkan.
+
+---
+
+# Bagian DA: Tambah akun Extras manual oleh Admin & Super Admin (24 November 2026)
+
+> Scope SUDAH diputuskan Fakrul. Jangan diperluas. **Subagent WAJIB** (migration + middleware + RBAC).
+> Jalankan CZ.0 dulu. Branch baru dari main (terpisah dari brand kit), jangan push, commit per langkah. Pakai skill desain yang sesuai untuk form/modal.
+
+## DA.1: Keputusan
+
+- **Yang boleh:** `admin` dan `super_admin` (SA wajib `sa_mode` untuk aksi tulis, ikuti pola yang ada). Korlap, client, extras = 403.
+- **Field akun (form buat):** `name` (wajib), `username` (wajib, `alpha_dash`, unique), `nomor_wa` (wajib, rule `NomorWa`), `email` (opsional, unique).
+- **Data profil diisi Admin/SA atas nama extras** (bio, data diri, kontak, tentang, pengalaman, tautan, foto profil, foto tambahan, video), lewat DA.3. Extras cukup ganti password di login pertama; sisanya sudah terisi.
+- **TIDAK diisi admin:** `nik`, `nama_asli`, `rekening`, foto KTP (tetap lewat `lengkapiKtp` saat lolos project dan mau TTD) dan section `privasi` (`izin_tampil_publik` dkk). Hanya extras sendiri yang boleh memberi izin tampil publik, jadi akun buatan admin TIDAK muncul di roster landing sampai extras mengaktifkannya sendiri. `tampil_di_beranda` tetap butuh `izin_tampil_publik`.
+- **NIK/KTP tetap diminta nanti**, lewat alur `lengkapiKtp` saat extras lolos dan mau TTD kontrak (sudah ada, jangan diubah). Pencegahan dobel akun di tahap ini hanya peringatan non-blokir (DA.4).
+- Ikuti pola `AdminManagementController::storeClient`: `passwordSementara()`, `wajib_ganti_password = true`, `role = extras`, `status = aktif`, kredensial tampil sekali (helper `kredensial()`). Ekstrak/reuse helper, jangan duplikat.
+- Buat `ExtrasProfile` kosong (seperti `RegisterController::registerExtras`). `izin_tampil_publik` dan `tampil_di_beranda` HARUS default false, supaya tidak muncul di roster landing.
+- `ActivityLog::record('CREATE_USER', ...)` mencatat admin pembuatnya. Password sementara dilarang masuk log.
+
+## DA.2: Consent privasi (bagian paling penting)
+
+Temuan: `setuju_privasi` di register mandiri hanya divalidasi, TIDAK disimpan. Maka:
+
+1. Migration: `users.privasi_disetujui_at` (nullable timestamp). Tambah ke `$fillable`/casts `User`.
+2. Register mandiri (dan `google-lanjut` / `GoogleController`) mengisi `privasi_disetujui_at = now()` saat persetujuan diberikan.
+3. **Backfill di migration yang sama:** semua user existing berole extras diisi `created_at`. Tanpa ini semua extras lama terblokir saat deploy. Wajib dites.
+4. **Consent digabung ke layar ganti password paksa** (bukan halaman/middleware baru): di alur `wajib_ganti_password` (`UbahPasswordController`, view-nya), untuk role extras dengan `privasi_disetujui_at` NULL tampilkan checkbox "Saya setuju Kebijakan Privasi dan Syarat & Ketentuan, dan data profil saya yang diisi Admin" (tautan ke 2 halaman legal). Server menolak submit tanpa centang (validasi `accepted`, dites lewat HTTP langsung). Sukses = password berubah + `privasi_disetujui_at = now()` sekaligus. Bagi extras ini tetap satu layar, "cuma ganti password".
+5. Pengaman: extras dengan `privasi_disetujui_at` NULL yang `wajib_ganti_password`-nya sudah false (kasus janggal) tetap dicegat. Cek apakah `WajibGantiPassword` middleware bisa diperluas satu kondisi saja sebelum membuat middleware baru. Hanya role extras yang terdampak.
+
+## DA.3: Admin/SA mengisi profil extras (reuse, jangan tulis ulang)
+
+Saat ini hanya extras yang bisa mengedit profilnya (`Extras\ProfileController`: section `data_diri`, `kontak`, `tentang`, `pengalaman`, `tautan`, upload foto, foto tambahan, video). Admin hanya punya `showProfile` (baca). Tambahkan jalur edit atas nama:
+
+1. Route admin `admin.extras.profil.edit/update` + foto/foto-tambahan/video (grup `role:admin` + SA via `sa_mode`), menunjuk ke logika yang SAMA. Ekstrak logika validasi dan proses upload dari `ProfileController` ke service/trait bersama yang menerima target `User`, jangan copy-paste (pemrosesan foto/video punya aturan ukuran dan privasi yang sudah teruji).
+2. Reuse partial form extras yang ada, dengan section `privasi` disembunyikan dan field NIK/nama asli/rekening tidak ada.
+3. Hak akses: admin/SA hanya boleh mengedit profil extras, bukan role lain; policy/guard diuji (IDOR: `{user}` bukan extras = 404/403).
+4. `ActivityLog` mencatat "Admin X mengisi profil extras Y" (tanpa isi data sensitif).
+5. Foto hasil unggahan admin memakai jalur penyimpanan dan serve yang sama (tembok visibilitas tetap berlaku: tidak bocor ke Client lewat jalur baru).
+
+## DA.3b: UI
+
+- Admin: tombol "Tambah Extras" di halaman daftar extras/akun (cek `UserManagementController` dan view yang ada). SA: di `/super-admin/akun?role=extras`.
+- Form modal/inline ringan seperti tambah client. Setelah sukses tampilkan kartu kredensial (salin + tombol kirim WA, seperti client).
+
+## DA.4: Peringatan dobel akun
+
+Bila `nomor_wa` sudah dipakai akun lain: peringatan non-blokir di form. Ini mitigasi, bukan dedupe. Dedupe NIK tetap di tahap kontrak (`NikDuplikatException`), perilaku yang sama dengan register mandiri sekarang.
+
+## DA.5: Hal yang harus dicek dan dilaporkan
+
+- Extras tanpa email: alur lupa-password dan Google login tidak berlaku. Pastikan login via username jalan untuk role extras, dan reset password oleh admin/SA tersedia (lihat `AdminManagementController` sekitar `resetPassword`, cek nomor barisnya). Laporkan celah kalau ada.
+- Jangan sentuh 6 file WIP, jangan ubah `theme-style.blade.php`.
+
+## DA.5b: Akun buatan admin BOLEH mangkrak, dan tidak boleh ikut terhapus otomatis
+
+Fakrul memutuskan: akun buatan admin boleh tidak pernah dipakai. Masalahnya sudah dicek di kode: `User::scopeMangkrak` (dipakai tombol Prune dan jadwal harian `akun:hapus-mangkrak` 08:30) memilih extras berumur >30 hari tanpa pendaftaran proyek dan `foto_profil_path` kosong ATAU `nik` kosong, lalu `hapusMangkrak()` melakukan **`forceDelete`**. Karena `nik` selalu kosong sampai tahap kontrak, SEMUA akun buatan admin yang belum ikut proyek akan terhapus permanen dalam 30 hari beserta seluruh profil yang diisi admin.
+
+1. Migration: `users.dibuat_oleh` (nullable FK ke `users`, `nullOnDelete`), diisi id admin/SA pembuat. Sekaligus jadi jejak audit. Register mandiri = NULL.
+2. `scopeMangkrak` (jadi juga `scopeAkanDihapus`, peringatan H-7, tombol Prune, command) mengecualikan akun dengan `dibuat_oleh` terisi. Cek juga semua pemanggil `mangkrak()`/`sudahDiperingatkan()` (notifikasi `peringatan_mangkrak`) supaya tidak mengirim peringatan ke akun ini.
+3. Pembersihan akun ini manual oleh admin/SA lewat aksi hapus/nonaktif yang sudah ada. Jangan bikin auto-delete baru.
+4. Password sementara tidak kedaluwarsa (konsekuensi "boleh mangkrak"). Mitigasi yang sudah ada: admin/SA bisa reset password. Tampilkan di daftar akun penanda "belum pernah login" (pakai data yang sudah ada, tanpa kolom baru kalau bisa) supaya admin tahu mana yang masih dormant.
+5. Test: akun `dibuat_oleh` terisi berumur >30 hari tanpa proyek TIDAK masuk `mangkrak()`, tidak dihapus oleh command maupun tombol Prune, dan tidak dapat notifikasi peringatan; akun register mandiri dengan kondisi sama tetap terhapus (perilaku lama tidak berubah).
+
+## DA.6: Test dan penutup
+
+Test filtered (tanpa full suite): admin mengisi bio/foto extras sukses dan hasilnya tampil di profil extras; admin tidak bisa menulis `nik`/`nama_asli`/`rekening`/`izin_tampil_publik` lewat request manipulasi; target `{user}` non-extras ditolak; akun buatan admin tidak muncul di `tampilDiBeranda()`; ganti password paksa tanpa centang ditolak dan dengan centang mengisi `privasi_disetujui_at`; admin sukses; SA tanpa `sa_mode` ditolak; korlap/client/extras 403; username/email duplikat ditolak; profil kosong terbuat dan TIDAK tampil di roster publik; extras baru tidak bisa lanjut sebelum ganti password + setuju; backfill tidak memblokir extras lama; register mandiri mengisi timestamp; extras buatan admin yang lolos di project tetap diarahkan ke `lengkapi-ktp`, `simpanKtp` jalan, dan `siap_kontrak` jadi true.
+
+Antigravity: Playwright alur penuh (admin buat + isi profil dan foto → login extras → ganti password + centang → dashboard menampilkan profil terisi), full suite SQLite lalu MySQL.
+
+Update `docs/DEV-NOTES.md` dan `docs/PRD-LITE.md` (scope baru). Dev server port **9999**. Laporan: file berubah, hasil test filtered, hal yang tidak yakin.
+
+
+---
+
+# Bagian DB: Staging gratis di InfinityFree (26 November 2026)
+
+> Tujuan: kelompok Fakrul bisa membuka aplikasi kapan saja tanpa ngrok (laptop sering mati, kampus tanpa sinyal). BUKAN pipeline CI/CD penuh dan BUKAN pengganti produksi. Staging = **data dummy saja**.
+> Jalankan CZ.0 dulu. Subagent WAJIB (lintas >3 file). **SATU codebase**: dilarang bikin clone/fork terpisah yang di-adaptasi manual (akan drift). Semua penyesuaian lewat `.env` dan skrip build.
+> Domain staging: subdomain gratis InfinityFree milik Fakrul (`ujikom-fakhrul.site.je`), BUKAN `sicasti.site`. Jangan ubah nameserver domain apa pun.
+
+## DB.0: Gerbang (berhenti dan lapor kalau gagal)
+
+Minta Fakrul memeriksa di panel InfinityFree, lalu catat hasilnya sebelum lanjut:
+1. Versi PHP **akun InfinityFree** (composer.json mensyaratkan `^8.3`). Kurang dari 8.3 = STOP, laporkan. Catatan: PHP laptop Fakrul (8.3.31 CLI, ZTS) sudah memenuhi syarat tapi TIDAK menjawab gerbang ini.
+2. Halaman `phpinfo()` sementara (hapus setelah dilihat): ekstensi `gd`, `zip`, `mbstring`, `xml`, `intl`, `pdo_mysql`. Dibutuhkan `maatwebsite/excel`, `dompdf`, dan `ExtrasProfile` (`imagecreatefromstring`).
+3. Batas `upload_max_filesize`/`post_max_size` (foto profil, selfie absensi, video).
+
+## DB.0 HASIL (diukur langsung dari akun InfinityFree, 27 November 2026): GERBANG LOLOS
+
+- PHP **8.4.28**, SAPI `apache2handler` (memenuhi `^8.3`). `memory_limit` 512M, `max_execution_time` 60.
+- Ekstensi ada: gd, zip, mbstring, xml, intl, pdo_mysql, curl, openssl, fileinfo, exif, dom, simplexml, xmlwriter, tokenizer, ctype, bcmath, sodium.
+- `upload_max_filesize` **20M**, `post_max_size` **30M** (cukup; batas foto 2 MB dan video off tetap lewat env).
+- **Outbound HTTPS dari PHP: OK** (`allow_url_fopen=on`, curl ada). Google Login dan SMTP/WA mungkin bisa jalan, tapi tetap di-log/nonaktif di staging sesuai DB.2 kecuali diminta.
+- `symlink()` **ada di `disable_functions`**: `storage:link` mustahil, solusi no-symlink di DB.2 WAJIB.
+- `disable_functions` juga memuat `exec`, `shell_exec`, `proc_open`, `popen`, `putenv`, `set_time_limit`, `ini_alter`, `sleep`, `getallheaders`, `apache_request_headers`, `curl_multi_exec`, `disk_total_space`, `getrusage`, `phpinfo`. **Wajib grep `app/`, jalur boot Laravel, dompdf, dan excel** untuk pemanggilan fungsi ini (terutama `set_time_limit`, `putenv`, `getallheaders`, `sleep`). Kalau ada yang fatal, guard dengan `function_exists` atau env, jangan ubah perilaku produksi.
+- Challenge bot: kunjungan pertama diarahkan ke `?i=1` (cookie JS). Browser lolos. Health-check `curl`/CI dan Playwright headless perlu diuji; jangan andalkan health-check HTTP dari CI.
+- Struktur akun: root berisi `htdocs/`, `.htaccess`, `.override`, dan berkas "DO NOT UPLOAD FILES HERE". Inti Laravel ditaruh di subfolder `htdocs/` yang diproteksi `.htaccess`, bukan di root akun.
+- File uji `_gate7f3a.php` HARUS sudah terhapus dari `htdocs/` (periksa di File Manager sebelum lanjut).
+
+## DB.1: Skrip build (di CI atau lokal, bukan di server)
+
+1. `composer install --no-dev --optimize-autoloader`, `npm ci && npm run build` (cek `public/build` memang dibutuhkan; ada sisa Tailwind/Vite, lihat utang teknis di decisions-log).
+2. Susun bundle: isi `public/` ke `htdocs/`, sisa aplikasi (`app`, `bootstrap`, `config`, `routes`, `resources`, `storage`, `vendor`, `database`) di folder SATU TINGKAT DI ATAS/terpisah dari `htdocs` kalau struktur akun mengizinkan; kalau tidak, taruh di subfolder `htdocs/app-core/` dilindungi `.htaccess` (`Require all denied`) dan sesuaikan path `index.php`.
+3. `.env` produksi staging TIDAK di repo dan TIDAK di bundle yang dikomit. Dibuat manual di server (File Manager). Secret FTP di GitHub Actions secrets.
+4. File PHP >1 MB ditolak InfinityFree: skrip build mengecek ukuran dan melaporkan pelanggar.
+5. Workflow GitHub Actions deploy via FTP (`workflow_dispatch` saja, bukan tiap push), tanpa mengunggah `.env`, `storage/logs`, `.git`, `tests`, `node_modules`.
+
+## DB.2: Penyesuaian lewat env (tanpa fork kode)
+
+- `APP_ENV=staging`, `APP_DEBUG=false`, `APP_URL` sesuai subdomain.
+- `DB_CONNECTION=mysql` dengan host dari panel (bukan localhost). Server tidak menerima koneksi DB dari luar, jadi **migrasi dijalankan lokal ke MySQL lalu `mysqldump` diimpor lewat phpMyAdmin**. Dilarang membuat route web "jalankan migrate" tanpa auth.
+- `QUEUE_CONNECTION=sync` (tidak ada worker; job `SendWhatsAppNotification` dan mail jalan inline). `MAIL_MAILER=log` dan WhatsApp dinonaktifkan/di-log di staging (cek apakah `WhatsAppService` punya flag; kalau tidak ada, tambah flag env kecil, jangan ubah perilaku produksi).
+- `SESSION_DRIVER=file` atau `database` dan `CACHE_STORE=file` (cek mana yang stabil di sana).
+- Google Login (Socialite): nonaktif di staging kecuali redirect URI sudah didaftarkan; sembunyikan tombol lewat env, jangan hapus kode.
+- Tidak ada cron: 5 jadwal di `routes/console.php` tidak jalan. Terima apa adanya, catat di README staging. Jangan buat endpoint web untuk memicunya.
+- Tidak ada symlink: disk `public` (dipakai `poster_path`) harus bisa jalan tanpa `storage:link`. Solusi kecil lewat env (mis. root disk `public` ke `public_path('storage')` bila `STAGING_NO_SYMLINK=true`), perilaku default tidak berubah. Disk `local` (foto absensi, slip, profil via `response()`) sudah lewat controller, cukup dites.
+- Service worker/PWA: cek `sw.js` precache path dan HTTPS di subdomain, laporkan kalau challenge bot InfinityFree memblokir manifest/sw.
+
+## DB.3: Keamanan staging (aturan Fakrul tetap berlaku)
+
+Data dummy saja: seed demo, tanpa KTP/rekening asli. Banner "STAGING, data dummy" kelihatan di layout bila `APP_ENV=staging`. Repo public: pastikan tidak ada secret ter-commit (grep `.env`, kredensial FTP, key). `APP_KEY` staging berbeda dari produksi. Beri tahu kelompok bahwa ini staging.
+
+## DB.4: Verifikasi
+
+Smoke test manual (Antigravity, tidak bisa dari sini): login 5 role, upload foto, ekspor PDF dan Excel, halaman landing + roster, ganti password paksa, akun buatan admin (Bagian DA bila sudah selesai). Catat tiap kegagalan karena batasan hosting (bukan bug) di `docs/DEV-NOTES.md`.

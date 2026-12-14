@@ -58,8 +58,13 @@ Semua tabel punya `created_at`/`updated_at` kecuali dinyatakan lain. `cascade` =
 | nomor_wa | string null | dinormalisasi ke `62…` sebelum kirim WA |
 | nama_perusahaan | string null | Client: nama PH/perusahaan (menggantikan `client_ph`) |
 | honor_nominal | decimal(12,2) null | honor per-event staf (menggantikan `admin_profiles`) |
+| dibuat_oleh | FK → users null, nullOnDelete | Admin yang membuat akun Extras; asal `admin` tetap tercatat jika pembuat dihapus |
+| asal_akun | string null | Asal Extras: `admin`, `mandiri`, atau `belum_diperiksa`; provenance diisi lewat alur tepercaya |
+| last_login_at | timestamp null | Waktu login sukses terakhir; null berarti belum pernah login |
 | email_verified_at, remember_token | | bawaan Laravel |
 | deleted_at | timestamp null | soft delete |
+
+> Untuk akun Extras yang sudah ada saat migrasi, asal awalnya `belum_diperiksa`. Backfill hanya menetapkan `admin` dan `dibuat_oleh` dari log `CREATE_USER` paling awal yang subjeknya akun Extras yang masih ada dan aktornya ber-role Admin atau Super Admin. Log lain tidak dipakai untuk menebak asal. Akun yang belum terbukti tetap terlindungi dari pengingat dan pembersihan sampai Admin meninjau asalnya. Pembersihan mangkrak hanya mencakup akun `mandiri` yang sudah ditinjau, tetap mengikuti syarat umur dan profil yang berlaku, serta mengecualikan semua akun dengan aplikasi proyek, apa pun status aplikasinya.
 
 ### 2. `extras_profiles`
 | Kolom | Tipe | Keterangan |
