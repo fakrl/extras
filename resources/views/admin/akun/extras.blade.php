@@ -68,6 +68,16 @@
     </dialog>
 @endif
 
+@if (($asalBelumDiperiksaCount ?? 0) > 0)
+    <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px 18px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div>
+            <div style="font-weight: 600; font-size: 13.5px;">{{ $asalBelumDiperiksaCount }} akun Extras belum diketahui asalnya</div>
+            <div style="font-size: 12.5px; color: var(--text-muted); margin-top: 2px;">Akun tetap terlindungi dari pembersihan otomatis sampai ditinjau.</div>
+        </div>
+        <a href="{{ route('admin.akun.extras.asal') }}" class="btn btn-sm">Tinjau asal akun</a>
+    </div>
+@endif
+
 <div style="display: flex; justify-content: flex-end; margin-bottom: 10px;">
     <button type="button" class="btn btn-sm btn-brand" onclick="document.getElementById('extras-baru-dialog').showModal()"><i class="ti ti-plus"></i> Tambah Extras</button>
 </div>
@@ -117,10 +127,10 @@
     <div class="table-container">
     <table class="akx-tabel">
         <thead><tr><th>Extras</th><th>Status</th><th>Grade</th><th>Tag</th><th>Terpilih</th><th>Batal mendadak</th><th><span class="sr-only">Favorit</span></th><th></th></tr></thead>
-        <tbody>
+        <tbody data-motion-stagger="accounts">
             @forelse ($extras as $ex)
                 @php $p = $ex->extrasProfile; @endphp
-                <tr>
+                <tr data-motion-stagger-item>
                     <td>
                         <div class="akx-nama">
                             @if ($p?->foto_profil_path)
@@ -165,12 +175,13 @@
     </div>
     </div>
 @else
-    <div class="xgrid">
+    <div class="xgrid" data-motion-stagger="accounts">
         @forelse ($extras as $ex)
             @php $cancelCount = $ex->extrasProfile->cancel_count ?? 0; $terpilih = $ex->extrasProfile->terpilih_count ?? 0; @endphp
             @include('partials.extras-card', [
                 'profile' => $ex->extrasProfile,
                 'user' => $ex,
+                'secondaryBadge' => $ex->last_login_at ? null : 'Belum pernah login',
                 'badge' => [ucfirst($ex->status), $ex->status === 'aktif' ? 'badge-aktif' : 'badge-tolak'],
                 'sub' => $ex->name.($terpilih ? ' · terpilih '.$terpilih.'x' : ''),
                 'lihat' => $ex->extrasProfile ? ['href' => route('admin.extras.profil', $ex), 'data-profil-modal' => true, 'data-aksi-dialog' => 'kelola-'.$ex->id, 'data-aksi-label' => 'Kelola'] : ['onclick' => "document.getElementById('kelola-{$ex->id}').showModal()"],
@@ -179,6 +190,7 @@
                 'wa' => true,
                 'undang' => true,
                 'peringatan' => $cancelCount ? $cancelCount.'x batal mendadak' : null,
+                'attrs' => ['data-motion-stagger-item' => true],
             ])
         @empty
             <div style="grid-column: 1 / -1; text-align: center; color: var(--text-muted); padding: 24px 0;">Tidak ada Extras yang cocok.</div>

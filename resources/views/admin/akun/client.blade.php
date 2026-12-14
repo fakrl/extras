@@ -48,9 +48,9 @@
 </form>
 
 <div data-live-target>
-<div class="card" style="padding-top: 4px; padding-bottom: 4px;">
+<div class="card" data-motion-stagger="accounts" style="padding-top: 4px; padding-bottom: 4px;">
     @forelse ($clients as $c)
-        <details class="akc-acc" id="client-{{ $c->id }}" @if ($c->proyekClient->contains('id', $buka)) open @endif>
+        <details class="akc-acc" data-motion-stagger-item id="client-{{ $c->id }}" @if ($c->proyekClient->contains('id', $buka)) open @endif>
             <summary>
                 <i class="ti ti-chevron-right chevron-icon"></i>
                 <div class="akc-main">

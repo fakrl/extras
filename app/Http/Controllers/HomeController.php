@@ -75,7 +75,26 @@ class HomeController extends Controller
         if ($kategoriAktif) {
             $query->whereHas('categories', fn ($q) => $q->where('nama', $kategoriAktif)->whereIn('grup', $grupPublik));
         }
-        $castExtras = $query->inRandomOrder()->limit(self::CAST_TAMPIL)->get(['id', 'user_id', 'share_token']);
+
+        $totalMatching = (clone $query)->count();
+        $excludeIds = collect(explode(',', (string) $request->query('exclude', '')))
+            ->filter(fn ($id) => ctype_digit($id))
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->values()
+            ->all();
+
+        if ($excludeIds !== [] && $totalMatching > self::CAST_TAMPIL) {
+            $fresh = (clone $query)->whereNotIn('id', $excludeIds)->inRandomOrder()->limit(self::CAST_TAMPIL)->get(['id', 'user_id', 'share_token']);
+            if ($fresh->count() < self::CAST_TAMPIL) {
+                $sisa = (clone $query)->whereIn('id', $excludeIds)->inRandomOrder()->limit(self::CAST_TAMPIL - $fresh->count())->get(['id', 'user_id', 'share_token']);
+                $castExtras = $fresh->concat($sisa);
+            } else {
+                $castExtras = $fresh;
+            }
+        } else {
+            $castExtras = $query->inRandomOrder()->limit(self::CAST_TAMPIL)->get(['id', 'user_id', 'share_token']);
+        }
 
         $urutanGrup = array_keys(ExtrasCategory::GRUP);
         $castChips = ExtrasCategory::whereIn('grup', $grupPublik)
@@ -92,6 +111,7 @@ class HomeController extends Controller
             'castChips' => $castChips,
             'castKategoriAktif' => $kategoriAktif,
             'castAdaLebih' => $totalPool > self::CAST_TAMPIL,
+            'castBisaAcak' => $totalMatching > self::CAST_TAMPIL,
         ];
     }
 

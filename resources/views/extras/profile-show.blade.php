@@ -7,6 +7,9 @@
 @if ($mode === 'client')
     <p style="margin: 0 0 10px;"><a href="{{ route('client.reviews.index') }}" style="color: var(--accent); font-size: 13px;"><i class="ti ti-arrow-left"></i> Daftar Proyek Review</a></p>
 @endif
+@if ($mode === 'admin')
+    <p style="margin: 0 0 10px;"><a href="{{ route('admin.extras.profil.edit', $profile->user) }}" class="btn btn-tonal"><i class="ti ti-edit"></i> Isi profil Extras</a></p>
+@endif
 @include('partials.profil-extras-app')
 
 @if ($mode === 'pemilik')

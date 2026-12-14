@@ -1,6 +1,7 @@
-{{-- BA.4: kartu Extras. Param: profile, user?, aplikasi?, badge? [label, class], highlight?, check? [name, class, form], lihat [href (+ data-profil-modal, data-aksi-*)|onclick], aksi? [label, href|onclick|post (+method, confirm)], sub?, peringatan?, attrs?, favorit? (bintang Admin/SA), wa? + pesanWa? (tombol WA Admin/SA), undang? (tombol Undang ke proyek, Admin/SA) --}}
+{{-- BA.4: kartu Extras. Param: profile, user?, aplikasi?, badge? [label, class], secondaryBadge?, highlight?, check? [name, class, form], lihat [href (+ data-profil-modal, data-aksi-*)|onclick], aksi? [label, href|onclick|post (+method, confirm)], sub?, peringatan?, attrs?, favorit? (bintang Admin/SA), wa? + pesanWa? (tombol WA Admin/SA), undang? (tombol Undang ke proyek, Admin/SA) --}}
 @php
     $aplikasi ??= null;
+    $secondaryBadge ??= null;
     $favorit = ($favorit ?? false) && $profile && auth()->user()?->bisaSebagaiAdmin();
     $user ??= $profile?->user;
     $nama = $user?->username;
@@ -94,6 +95,9 @@
 
     <div class="xcard-body">
         <div class="xcard-name" title="{{ $label }}">{{ $label }}</div>
+        @if ($secondaryBadge)
+            <div style="margin-top: 6px;"><span class="badge badge-netral">{{ $secondaryBadge }}</span></div>
+        @endif
         @if (! empty($sub))
             <div class="xcard-sub">{{ $sub }}</div>
         @endif

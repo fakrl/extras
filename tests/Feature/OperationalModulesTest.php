@@ -239,8 +239,10 @@ class OperationalModulesTest extends TestCase
         $mangkrakUser = User::factory()->create([
             'role' => 'extras',
         ]);
-        $mangkrakUser->created_at = now()->subDays(35);
-        $mangkrakUser->save();
+        $mangkrakUser->forceFill([
+            'asal_akun' => 'mandiri',
+            'created_at' => now()->subDays(35),
+        ])->save();
 
         $mangkrakProfile = ExtrasProfile::create([
             'user_id' => $mangkrakUser->id,
@@ -254,8 +256,10 @@ class OperationalModulesTest extends TestCase
         $aktifUser = User::factory()->create([
             'role' => 'extras',
         ]);
-        $aktifUser->created_at = now()->subDays(40);
-        $aktifUser->save();
+        $aktifUser->forceFill([
+            'asal_akun' => 'mandiri',
+            'created_at' => now()->subDays(40),
+        ])->save();
 
         $aktifProfile = ExtrasProfile::create([
             'user_id' => $aktifUser->id,

@@ -8,13 +8,12 @@ use App\Models\CastingProject;
 use App\Models\ExtrasCategory;
 use App\Models\ExtrasProfile;
 use App\Models\ProjectApplication;
-use App\Rules\NomorWa;
+use App\Services\ExtrasProfileEditor;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProfileController extends Controller
@@ -114,28 +113,10 @@ class ProfileController extends Controller
      * simpan*() di bawah, supaya bagian lain yang sedang tidak diubah tidak
      * ikut tertimpa/terhapus.
      */
-    public function update(Request $request): RedirectResponse
+    public function update(Request $request, ExtrasProfileEditor $editor): RedirectResponse
     {
-        $request->validate([
-            'bagian' => ['required', Rule::in(['data_diri', 'kontak', 'tentang', 'pengalaman', 'tautan', 'privasi'])],
-        ]);
         $bagian = $request->string('bagian')->value();
-
-        $profile = match ($bagian) {
-            'data_diri' => $this->simpanDataDiri($request),
-            'kontak' => $this->simpanKontak($request),
-            'tentang' => $this->simpanTentang($request),
-            'pengalaman' => $this->simpanPengalaman($request),
-            'tautan' => $this->simpanTautan($request),
-            'privasi' => $this->simpanPrivasi($request),
-        };
-
-        // Efek samping lama, tetap jalan setelah simpan bagian APA PUN (bukan
-        // cuma Data Diri/Privasi), persis seperti sebelum CL dipecah per bagian.
-        if (! $profile->izin_tampil_publik && $profile->tampil_di_beranda) {
-            $profile->forceFill(['tampil_di_beranda' => false, 'tampil_di_beranda_at' => null])->save();
-        }
-        $profile->siapkanKontrakLolos();
+        $editor->save($request, $request->user());
 
         // SPEC.md Bagian B5: return-to-intent begitu lengkapi-profil (langkah
         // WAJIB pasca-registrasi, RF-06, TIDAK di-skip) selesai, kalau
@@ -159,148 +140,6 @@ class ProfileController extends Controller
 
         // CL.1.1: balik ke halaman Profil, di anchor bagian yang baru disimpan.
         return redirect(route('extras.profile.edit').'#bagian-'.$bagian)->with('status', 'Profil berhasil disimpan.');
-    }
-
-    /** Baris extras_profiles dibuat begitu bagian pertama disimpan (dulu lewat updateOrCreate() di update()). */
-    private function profilAtauBaru(Request $request): ExtrasProfile
-    {
-        return $request->user()->extrasProfile ?: $request->user()->extrasProfile()->create([]);
-    }
-
-    private function simpanDataDiri(Request $request): ExtrasProfile
-    {
-        $data = $request->validate([
-            // Field legal (dasar kontrak/KTP): cuma huruf, spasi, titik, apostrof, strip.
-            'nama_asli' => ['required', 'string', 'max:255', "regex:/^[\\pL\\s.'-]+$/u"],
-            // Identifier login alternatif: alpha_dash saja (tanpa spasi).
-            'username' => [
-                'required', 'string', 'alpha_dash', 'max:50',
-                Rule::unique('users', 'username')->ignore($request->user()->id),
-            ],
-            'usia' => ['nullable', 'integer', 'min:17', 'max:70'],
-            'gender' => ['nullable', 'in:pria,wanita'],
-            'tinggi_badan' => ['nullable', 'integer', 'min:140', 'max:210'],
-            'berat_badan' => ['nullable', 'integer', 'min:35', 'max:150'],
-            'ukuran_baju' => ['nullable', 'string'],
-        ], [
-            'nama_asli.regex' => 'Nama asli hanya boleh berisi huruf, spasi, titik, apostrof, dan strip.',
-        ]);
-
-        $profile = $this->profilAtauBaru($request);
-        $profile->update(collect($data)->except('username')->toArray());
-
-        // username ada di tabel users (reusable lintas role), BUKAN extras_profiles.
-        $request->user()->update(['username' => $data['username']]);
-
-        return $profile;
-    }
-
-    private function simpanKontak(Request $request): ExtrasProfile
-    {
-        $data = $request->validate([
-            'nomor_wa' => ['nullable', 'string', 'max:20', new NomorWa],
-        ]);
-
-        $request->user()->update(['nomor_wa' => $data['nomor_wa'] ?? null]);
-
-        return $this->profilAtauBaru($request);
-    }
-
-    private function simpanTentang(Request $request): ExtrasProfile
-    {
-        $data = $request->validate([
-            'bahasa' => is_array($request->input('bahasa')) ? ['nullable', 'array', 'max:10'] : ['nullable', 'string'],
-            'bahasa.*' => ['nullable', 'string', 'max:40'],
-            'categories' => ['nullable', 'array'],
-            'categories.*' => ['integer', 'exists:extras_categories,id'],
-            'tag_nama' => ['nullable', 'array'],
-            'tag_nama.*' => ['nullable', 'string', 'max:100'],
-        ], [
-            'bahasa.max' => 'Maksimal 10 bahasa.',
-        ]);
-
-        $tagIds = $request->boolean('categories_present')
-            ? ExtrasCategory::idsDariInput($data['tag_nama'] ?? [], $data['categories'] ?? [], $request->user())
-            : null;
-
-        if (is_array($data['bahasa'] ?? null)) {
-            $data['bahasa'] = collect($data['bahasa'])->map(fn ($b) => trim((string) $b))->filter()
-                ->unique(fn ($b) => mb_strtolower($b))->implode(', ') ?: null;
-        }
-
-        $profile = $this->profilAtauBaru($request);
-        $profile->update(['bahasa' => $data['bahasa'] ?? null]);
-        if ($tagIds !== null) {
-            $profile->categories()->sync($tagIds);
-        }
-
-        return $profile;
-    }
-
-    private function simpanPengalaman(Request $request): ExtrasProfile
-    {
-        $data = $request->validate([
-            'pengalaman_judul' => ['nullable', 'array', 'max:20'],
-            'pengalaman_judul.*' => ['nullable', 'required_with:pengalaman_keterangan.*,pengalaman_tahun.*', 'string', 'max:150'],
-            'pengalaman_keterangan' => ['nullable', 'array', 'max:20'],
-            'pengalaman_keterangan.*' => ['nullable', 'string', 'max:255'],
-            'pengalaman_tahun' => ['nullable', 'array', 'max:20'],
-            'pengalaman_tahun.*' => ['nullable', 'integer', 'min:1950', 'max:'.(now()->year + 1)],
-        ], [
-            'pengalaman_judul.*.required_with' => 'Judul pengalaman wajib diisi.',
-            'pengalaman_judul.max' => 'Maksimal 20 pengalaman.',
-        ]);
-
-        $profile = $this->profilAtauBaru($request);
-
-        // Perilaku lama: riwayat_pengalaman cuma ditulis kalau pengalaman_judul
-        // dikirim di request (array kosong pun sah, berarti sengaja dikosongkan).
-        if ($request->has('pengalaman_judul')) {
-            $profile->update(['riwayat_pengalaman' => collect($data['pengalaman_judul'] ?? [])->filter()->map(fn ($judul, $i) => [
-                'judul' => $judul,
-                'keterangan' => $data['pengalaman_keterangan'][$i] ?? null,
-                'tahun' => isset($data['pengalaman_tahun'][$i]) ? (int) $data['pengalaman_tahun'][$i] : null,
-            ])->values()->all()]);
-        }
-
-        return $profile;
-    }
-
-    private function simpanTautan(Request $request): ExtrasProfile
-    {
-        $data = $request->validate([
-            // Tautan tambahan (sosmed/portofolio, jumlah bebas via tombol "+"):
-            // CLAUDE.md §5, hanya dilihat Extras & Admin, TIDAK PERNAH
-            // dikirim ke view Client.
-            'tautan_label' => ['nullable', 'array'],
-            'tautan_label.*' => ['nullable', 'string', 'max:100', 'required_with:tautan_url.*'],
-            'tautan_url' => ['nullable', 'array'],
-            'tautan_url.*' => ['nullable', 'url', 'max:500', 'required_with:tautan_label.*'],
-            'rate_card' => ['nullable', 'numeric', 'min:0'],
-        ]);
-
-        $tautanTambahan = [];
-        foreach ($data['tautan_label'] ?? [] as $i => $label) {
-            $url = $data['tautan_url'][$i] ?? null;
-            if ($label && $url) {
-                $tautanTambahan[] = ['label' => $label, 'url' => $url];
-            }
-        }
-
-        $profile = $this->profilAtauBaru($request);
-        $profile->update(['tautan_tambahan' => $tautanTambahan, 'rate_card' => $data['rate_card'] ?? null]);
-
-        return $profile;
-    }
-
-    private function simpanPrivasi(Request $request): ExtrasProfile
-    {
-        $profile = $this->profilAtauBaru($request);
-        if ($request->boolean('izin_present')) {
-            $profile->update(['izin_tampil_publik' => $request->boolean('izin_tampil_publik')]);
-        }
-
-        return $profile;
     }
 
     public function generateShareLink(Request $request): JsonResponse
@@ -360,13 +199,9 @@ class ProfileController extends Controller
      * boleh datang dari request langsung (lihat catatan mass-assignment di
      * model ExtrasProfile).
      */
-    public function uploadFoto(Request $request): RedirectResponse
+    public function uploadFoto(Request $request, ExtrasProfileEditor $editor): RedirectResponse
     {
-        $request->validate([
-            'foto' => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:'.config('app.staging.photo_max_kb')],
-        ]);
-
-        $request->user()->extrasProfile->simpanFoto($request->file('foto'));
+        $editor->uploadFoto($request, $request->user());
 
         return redirect('/extras/profil/lengkapi')->with('status', 'Foto profil berhasil diperbarui.');
     }
@@ -374,15 +209,9 @@ class ProfileController extends Controller
     /**
      * RF-06: upload/ganti video perkenalan.
      */
-    public function uploadVideo(Request $request): RedirectResponse
+    public function uploadVideo(Request $request, ExtrasProfileEditor $editor): RedirectResponse
     {
-        abort_if(! config('app.staging.video_upload_enabled'), 403, 'Upload video dinonaktifkan di staging.');
-
-        $request->validate([
-            'video' => ['required', 'mimes:mp4,mov,webm', 'max:51200'], // maks 50MB
-        ]);
-
-        $request->user()->extrasProfile->simpanVideo($request->file('video'));
+        $editor->uploadVideo($request, $request->user());
 
         return redirect('/extras/profil/lengkapi')->with('status', 'Video perkenalan berhasil diperbarui.');
     }
@@ -392,55 +221,34 @@ class ProfileController extends Controller
      * visual sisi lain, di luar foto profil utama). Slot yang sama di-replace,
      * bukan menumpuk baris baru.
      */
-    public function uploadFotoTambahan(Request $request, int $slot): RedirectResponse
+    public function uploadFotoTambahan(Request $request, int $slot, ExtrasProfileEditor $editor): RedirectResponse
     {
-        $request->validate([
-            'foto' => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:'.config('app.staging.photo_max_kb')],
-        ]);
-
-        $request->user()->extrasProfile->simpanFotoTambahan($slot, $request->file('foto'));
+        $editor->uploadFotoTambahan($request, $request->user(), $slot);
 
         return redirect('/extras/profil/lengkapi')->with('status', 'Foto berhasil diperbarui.');
     }
 
-    public function uploadFotoJson(Request $request): JsonResponse
+    public function uploadFotoJson(Request $request, ExtrasProfileEditor $editor): JsonResponse
     {
-        $request->validate([
-            'foto' => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:'.config('app.staging.photo_max_kb')],
-        ]);
-
-        $profile = $request->user()->extrasProfile;
-        $profile->simpanFoto($request->file('foto'));
+        $profile = $editor->uploadFoto($request, $request->user());
 
         return response()->json([
             'url' => route('extras.media.foto', $profile).'?t='.time(),
         ]);
     }
 
-    public function uploadVideoJson(Request $request): JsonResponse
+    public function uploadVideoJson(Request $request, ExtrasProfileEditor $editor): JsonResponse
     {
-        abort_if(! config('app.staging.video_upload_enabled'), 403, 'Upload video dinonaktifkan di staging.');
-
-        $request->validate([
-            'video' => ['required', 'mimes:mp4,mov,webm', 'max:51200'],
-        ]);
-
-        $profile = $request->user()->extrasProfile;
-        $profile->simpanVideo($request->file('video'));
+        $profile = $editor->uploadVideo($request, $request->user());
 
         return response()->json([
             'url' => route('extras.media.video', $profile).'?t='.time(),
         ]);
     }
 
-    public function uploadFotoTambahanJson(Request $request, int $slot): JsonResponse
+    public function uploadFotoTambahanJson(Request $request, int $slot, ExtrasProfileEditor $editor): JsonResponse
     {
-        $request->validate([
-            'foto' => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:'.config('app.staging.photo_max_kb')],
-        ]);
-
-        $profile = $request->user()->extrasProfile;
-        $profile->simpanFotoTambahan($slot, $request->file('foto'));
+        $profile = $editor->uploadFotoTambahan($request, $request->user(), $slot);
 
         return response()->json([
             'url' => route('extras.media.foto-tambahan', [$profile, $slot]).'?t='.time(),
@@ -450,9 +258,9 @@ class ProfileController extends Controller
     /**
      * Hapus foto tambahan di slot tertentu, slot jadi kosong lagi.
      */
-    public function hapusFotoTambahan(Request $request, int $slot): RedirectResponse
+    public function hapusFotoTambahan(Request $request, int $slot, ExtrasProfileEditor $editor): RedirectResponse
     {
-        $request->user()->extrasProfile->hapusFotoTambahan($slot);
+        $editor->hapusFotoTambahan($request->user(), $slot);
 
         return redirect('/extras/profil/lengkapi')->with('status', 'Foto berhasil dihapus.');
     }

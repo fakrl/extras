@@ -77,18 +77,10 @@ class AttendanceController extends Controller
 
         $rekap = $shootingDate ? KorlapRingkasan::rekap($applicants) : null;
 
-        // CR.1.3: timeline Hari ini (satu-satunya halaman dengan default beda), diperluas
-        // supaya tetap mencakup tanggal yang sedang dipilih via ?tanggal= walau di luar skala.
+        // CR.1.3: timeline absensi mengikuti rentang filter secara tepat.
         [$dari, $sampai, $skala] = Timeline::dariSesi($request, 'timeline_absensi', 'hari');
-        $agendaDari = $dari;
-        $agendaSampai = $sampai;
-        if ($shootingDate) {
-            $tgl = $shootingDate->tanggal->copy()->startOfDay();
-            $agendaDari = $tgl->lt($agendaDari) ? $tgl->copy() : $agendaDari;
-            $agendaSampai = $tgl->gt($agendaSampai) ? $tgl->copy() : $agendaSampai;
-        }
 
-        $agendaEvents = EventShootingDate::whereBetween('tanggal', [$agendaDari, $agendaSampai])
+        $agendaEvents = EventShootingDate::whereBetween('tanggal', [$dari, $sampai])
             ->whereHas('castingProject', fn ($q) => $q->dikelolaOleh($user))
             ->with('castingProject:id,nama_produksi')
             ->get()

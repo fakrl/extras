@@ -72,7 +72,7 @@
 {{-- AU.7: Filter demografis (server-side: gender, usia) + Live Search & filter klien (ukuran baju, warna kulit) --}}
 <form method="GET" action="{{ route('client.reviews.show', $castingProject) }}" class="xtoolbar">
     @if($statusFilter) <input type="hidden" name="status" value="{{ $statusFilter }}"> @endif
-    <input type="search" id="filter-candidate-search" class="xtoolbar-cari" placeholder="Cari username atau peran…" aria-label="Cari kandidat" onkeydown="if (event.key === 'Enter') event.preventDefault();">
+    <input type="search" id="filter-candidate-search" name="q" value="{{ $cari }}" class="xtoolbar-cari" placeholder="Cari username atau peran…" aria-label="Cari kandidat">
     <details class="xtoolbar-more" @if($genderFilter || $usiaMin || $usiaMax) open @endif>
     <summary class="btn btn-sm"><i class="ti ti-adjustments-horizontal"></i> Filter</summary>
     <div class="xtoolbar-more-isi">

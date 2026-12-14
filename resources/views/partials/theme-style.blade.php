@@ -637,19 +637,27 @@
     }
 
     /* 4. Slide-Over Right Drawer Modal */
+    dialog.xmodal.xdrawer-right:not([open]) {
+        display: none !important;
+    }
     dialog.xmodal.xdrawer-right[open] {
+        position: fixed !important;
+        top: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
         margin: 0 0 0 auto !important;
         height: 100dvh !important;
         max-height: 100dvh !important;
         width: min(680px, 96vw) !important;
         border-radius: 16px 0 0 16px !important;
-        display: flex;
+        display: flex !important;
         flex-direction: column;
         padding: 0 !important;
         border: none !important;
         border-left: 1px solid var(--border-color) !important;
         box-shadow: -8px 0 32px rgba(0,0,0,0.2) !important;
         animation: drawerSlideIn .25s ease-out;
+        z-index: 1050;
     }
     @keyframes drawerSlideIn {
         from { transform: translateX(100%); }
@@ -1430,7 +1438,7 @@
             margin: auto 8px !important;
             box-sizing: border-box !important;
         }
-        dialog.xmodal.xdrawer-right {
+        dialog.xmodal.xdrawer-right[open] {
             width: calc(100vw - 16px) !important;
             max-width: 100% !important;
             height: calc(100dvh - 24px) !important;

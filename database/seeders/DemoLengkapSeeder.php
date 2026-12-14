@@ -346,6 +346,7 @@ class DemoLengkapSeeder extends Seeder
         }
 
         $ghost = $this->akun('extras', 'ghost01', 'ghost01', 'ghost01@extras.test', now()->subDays(40));
+        $ghost->forceFill(['asal_akun' => 'mandiri'])->save();
         $ghost->extrasProfile()->create(['created_at' => now()->subDays(40)]);
         $tglHapus = now()->addDays(4)->translatedFormat('d F Y');
         $this->notif($ghost, 'Akun Akan Dihapus', "Profilmu belum lengkap. Lengkapi sebelum {$tglHapus} supaya akunmu nggak dihapus otomatis.", route('extras.profile.edit'), false, now()->subDays(3), ['jenis' => 'peringatan_mangkrak', 'kunci' => 'peringatan_mangkrak']);

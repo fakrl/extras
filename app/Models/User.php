@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -49,6 +50,7 @@ class User extends Authenticatable
             'is_protected' => 'boolean',
             'wajib_ganti_password' => 'boolean',
             'privasi_disetujui_at' => 'datetime',
+            'last_login_at' => 'datetime',
         ];
     }
 
@@ -138,12 +140,18 @@ class User extends Authenticatable
         return $this->hasOne(ExtrasProfile::class);
     }
 
+    public function dibuatOleh(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'dibuat_oleh');
+    }
+
     public const HARI_MANGKRAK = 30;
 
     /** Rule Prune: Extras >30 hari, profil tidak lengkap, 0 pendaftaran. BN.2: $hari lebih kecil = "akan mangkrak". */
     public function scopeMangkrak($query, int $hari = self::HARI_MANGKRAK)
     {
         return $query->where('role', self::ROLE_EXTRAS)
+            ->where('asal_akun', 'mandiri')
             ->where('created_at', '<=', now()->subDays($hari))
             ->whereDoesntHave('extrasProfile.applications')
             ->where(fn ($q) => $q->whereDoesntHave('extrasProfile')

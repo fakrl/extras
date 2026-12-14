@@ -4,8 +4,9 @@
 
 @section('content')
 @php
-    $kelasRows = old('kelas') ?: ($editing ? $editing->classes->map(fn ($k) => $k->only(['nama_kelas', 'kuota_kelas', 'kriteria']))->all() : [[]]);
-    $tanggalRows = old('tanggal_shooting') ?: ($editing ? $editing->shootingDates->map(fn ($t) => ['tanggal' => $t->tanggal->format('Y-m-d'), 'lokasi' => $t->lokasi])->all() : [['tanggal' => '', 'lokasi' => '']]);
+    $source = $editing ?? $template;
+    $kelasRows = old('kelas') ?: ($source ? $source->classes->map(fn ($k) => $k->only(['nama_kelas', 'kuota_kelas', 'kriteria']))->all() : [[]]);
+    $tanggalRows = old('tanggal_shooting') ?: ($source ? $source->shootingDates->map(fn ($t) => ['tanggal' => $t->tanggal->format('Y-m-d'), 'lokasi' => $t->lokasi])->all() : [['tanggal' => '', 'lokasi' => '']]);
 @endphp
 
 <div class="card-header-row">
@@ -29,23 +30,23 @@
         @if ($editing) @method('PUT') @endif
         <p class="wajib-ket"><span class="wajib">*</span> wajib diisi</p>
         <label>Nama Produksi / Judul Film / Iklan <span class="wajib" aria-hidden="true">*</span></label>
-        <input type="text" name="nama_produksi" value="{{ old('nama_produksi', $editing->nama_produksi ?? '') }}" placeholder="Contoh: Kado Untuk Ibu / Iklan Bank Mandiri" required>
+        <input type="text" name="nama_produksi" value="{{ old('nama_produksi', $source?->nama_produksi ?? '') }}" placeholder="Contoh: Kado Untuk Ibu / Iklan Bank Mandiri" required>
 
         <p class="field-hint">Rumah Produksi: <strong>{{ auth()->user()->nama_perusahaan ?: auth()->user()->name }}</strong> (ubah di <a href="{{ route('client.profil') }}">Profil</a>).</p>
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
             <div>
                 <label>Estimasi Deadline Perekrutan <span class="wajib" aria-hidden="true">*</span></label>
-                <input type="date" id="deadline" name="deadline" value="{{ old('deadline', $editing?->deadline?->format('Y-m-d')) }}" min="{{ date('Y-m-d') }}" required>
+                <input type="date" id="deadline" name="deadline" value="{{ old('deadline', $source?->deadline?->format('Y-m-d')) }}" min="{{ date('Y-m-d') }}" required>
             </div>
             <div>
                 <label>Budget Proyek (Total, Rp) <span class="wajib" aria-hidden="true">*</span></label>
-                <input type="number" name="budget_total" min="1" step="1" value="{{ old('budget_total', $editing->budget_total ?? '') }}" required>
+                <input type="number" name="budget_total" min="1" step="1" value="{{ old('budget_total', $source->budget_total ?? '') }}" required>
             </div>
         </div>
 
         <label>Brief Kebutuhan Karakter & Catatan Tambahan <span class="wajib" aria-hidden="true">*</span></label>
-        <textarea name="brief_catatan" rows="3" placeholder="Jelaskan konsep produksi, gaya visual, atau catatan lain di luar rincian peran di bawah..." required>{{ old('brief_catatan', $editing->brief_catatan ?? '') }}</textarea>
+        <textarea name="brief_catatan" rows="3" placeholder="Jelaskan konsep produksi, gaya visual, atau catatan lain di luar rincian peran di bawah..." required>{{ old('brief_catatan', $source->brief_catatan ?? '') }}</textarea>
 
         <hr>
         <div style="font-size: 14px; font-weight: 500; margin-bottom: 8px;">

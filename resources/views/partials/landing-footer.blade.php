@@ -26,7 +26,7 @@
     .lp-footer-links a { display: inline-flex; align-items: center; min-height: 28px; font-size: 13.5px; color: var(--hp-fg); text-decoration: none; }
     .lp-footer-links a:hover { color: var(--hp-accent); }
     .lp-footer-bottom {
-        max-width: 1180px; margin: 40px auto 0; padding-top: 20px; border-top: 1px solid var(--hp-line);
+        max-width: 1180px; margin: 40px auto 0; padding-top: 20px; padding-right: 68px; border-top: 1px solid var(--hp-line);
         display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
         font-size: 12.5px; color: var(--hp-muted);
     }
@@ -58,7 +58,7 @@
         <div>
             <p class="lp-footer-label">Info</p>
             <ul class="lp-footer-links">
-                <li><a href="{{ route('tentang') }}">Tentang PT JBTB</a></li>
+                <li><a href="{{ route('tentang') }}">Tentang {{ config('brand.name') }}</a></li>
                 <li><a href="{{ route('privacy-policy') }}">Privasi</a></li>
                 <li><a href="{{ route('syarat-ketentuan') }}">Syarat dan ketentuan</a></li>
             </ul>
@@ -81,7 +81,7 @@
         <span>&copy; {{ date('Y') }} {{ config('brand.name') }}</span>
         <div class="lp-footer-bottom-legal">
             <span>PT. JBTB Casting Creative Group &middot; NIB terdaftar OSS</span>
-            <a href="{{ route('tentang') }}">Tentang PT JBTB</a>
+            <a href="{{ route('tentang') }}">Tentang {{ config('brand.name') }}</a>
             <a href="#atas">Kembali ke atas</a>
         </div>
     </div>

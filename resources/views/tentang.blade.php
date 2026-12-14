@@ -123,16 +123,40 @@
             </div>
 
             <div class="tentang-section">
-                <h2>Visi &amp; Misi</h2>
-                {{-- TODO(Fakrul): teks Visi (1 kalimat) & Misi (4 poin) verbatim dari dokumen proposal belum
-                     tersalin ke repo ini — isi manual supaya tidak ada teks karangan di halaman resmi. --}}
-                <p>Teks Visi &amp; Misi menyusul — lihat dokumen proposal resmi perusahaan.</p>
+                <h2>FAQ Penggunaan Sistem {{ config('brand.name') }}</h2>
+                <p>Panduan singkat memakai aplikasi untuk talenta extras, rumah produksi (client), dan tim operasional:</p>
+                <div class="fact-grid" style="margin-top:16px;">
+                    <div class="fact-item">
+                        <strong>Daftar &amp; Lengkapi Profil Extras</strong>
+                        <span>Buat akun gratis, isi data fisik, kategori talent, foto profil, dan portofolio agar tampil di daftar pencarian casting.</span>
+                    </div>
+                    <div class="fact-item">
+                        <strong>Lamar Lowongan &amp; Negosiasi Fee</strong>
+                        <span>Pilih lowongan yang sesuai, ajukan lamaran, lalu pantau status seleksi atau penawaran fee langsung dari dashboard.</span>
+                    </div>
+                    <div class="fact-item">
+                        <strong>Kontrak Digital &amp; Presensi Selfie</strong>
+                        <span>Tanda tangani kontrak kerja secara digital sebelum hari syuting dan lakukan presensi selfie di lokasi bersama koordinator lapangan.</span>
+                    </div>
+                    <div class="fact-item">
+                        <strong>Catatan Honor &amp; Kendala Teknis</strong>
+                        <span>Pantau status pembayaran dan konfirmasi penerimaan honor di dashboard. Jika ada kendala teknis atau bug, hubungi tim developer.</span>
+                    </div>
+                </div>
             </div>
 
             <div class="tentang-section">
-                <h2>Tautan Terkait</h2>
-                <p>Kebijakan privasi dan syarat &amp; ketentuan penggunaan sistem {{ config('brand.name') }}:</p>
+                <h2>Kontak Tim &amp; Developer {{ config('brand.name') }}</h2>
+                @php($kontakWa = config('app.kontak.wa'))
+                @php($kontakEmail = config('app.kontak.email'))
+                <p>Punya pertanyaan soal penggunaan sistem, laporan bug, atau masukan pengembangan? Hubungi tim {{ config('brand.name') }}:</p>
                 <div class="tentang-links">
+                    @if ($kontakWa)
+                        <a href="https://wa.me/{{ preg_replace('/^0/', '62', preg_replace('/\D/', '', $kontakWa)) }}" target="_blank" rel="noopener">WhatsApp Dukungan ({{ $kontakWa }})</a>
+                    @endif
+                    @if ($kontakEmail)
+                        <a href="mailto:{{ $kontakEmail }}">Email Tim ({{ $kontakEmail }})</a>
+                    @endif
                     <a href="{{ route('privacy-policy') }}">Kebijakan Privasi</a>
                     <a href="{{ route('syarat-ketentuan') }}">Syarat &amp; Ketentuan</a>
                 </div>

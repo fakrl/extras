@@ -47,12 +47,13 @@
             padding: 4px; gap: 2px; max-width: calc(100% - 24px);
         }
         .bottom-dock-item {
-            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-            min-width: 56px; min-height: 48px; padding: 4px 6px; border-radius: 999px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+            min-width: 48px; min-height: 48px; padding: 0; border-radius: 999px;
             color: var(--hp-muted, var(--text-muted)); text-decoration: none; font-size: 10.5px; font-weight: 600;
             border: none; background: none; font-family: inherit; cursor: pointer;
         }
-        .bottom-dock-item i { font-size: 19px; }
+        .bottom-dock-item span { display: none; }
+        .bottom-dock-item i { font-size: 21px; }
         .bottom-dock-item:hover, .bottom-dock-item.is-active { color: var(--hp-fg, var(--text-primary)); background: var(--hp-card, var(--bg-card-hover)); }
         .bottom-dock-item:focus-visible { outline: 2px solid var(--hp-accent, var(--accent)); outline-offset: -2px; }
     }

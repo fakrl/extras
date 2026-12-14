@@ -84,29 +84,30 @@
 
     .hp-hero-visual {
         position: relative; aspect-ratio: 4 / 5; border-radius: 28px; overflow: hidden;
-        background: var(--accent-soft); display: flex; align-items: center; justify-content: center; padding: 24px;
+        background: var(--accent-soft); display: flex; flex-direction: column; align-items: stretch; justify-content: center; padding: 24px;
     }
+    .lp-hero-grid-no-photos { grid-template-columns: minmax(0, 1fr); }
     .hp-hero-visual .orb { position: absolute; border-radius: 50%; background: var(--primary); opacity: .3; filter: blur(42px); }
     .hp-hero-visual .orb-a { width: 170px; height: 170px; top: -50px; right: -50px; }
     .hp-hero-visual .orb-b { width: 150px; height: 150px; bottom: -40px; left: -40px; }
-    .hp-mock-stack { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 260px; }
-    .hp-mock-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; }
-    .hp-mock-card-title { font-size: 13px; font-weight: 700; color: var(--fg); }
-    .hp-mock-card-sub { font-size: 11px; color: var(--muted-fg); margin-top: 2px; }
-    .hp-mock-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--on-accent-soft); font-size: 10.5px; font-weight: 700; margin-top: 8px; }
+    .hp-hero-visual .lp-hero-collage {
+        position: relative; z-index: 1; display: grid; flex: 1 1 auto; min-height: 0; width: 100%;
+        grid-template-columns: 1.15fr .85fr; grid-template-rows: repeat(2, minmax(0, 1fr));
+    }
+    .hp-hero-visual .lp-collage-item { aspect-ratio: auto; min-width: 0; min-height: 0; border-radius: 20px; }
+    .hp-hero-visual .lp-collage-item:first-child { grid-row: span 2; }
     .hp-hero-float {
-        position: absolute; left: 16px; bottom: 16px; z-index: 2; max-width: 220px;
+        position: static; z-index: 2; max-width: none; margin-top: 12px;
         background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 12px 16px;
         box-shadow: 0 16px 32px -8px rgba(15, 21, 17, .22);
     }
+    .lp-hero-grid-no-photos .hp-hero-float { position: static; margin-top: 20px; }
     .hp-hero-float strong { display: block; font-size: 14px; font-weight: 800; color: var(--fg); }
     .hp-hero-float span { font-size: 11px; color: var(--muted-fg); }
     @media (max-width: 960px) {
-        .hp-hero-visual { aspect-ratio: auto; height: 280px; }
-        /* MOBILE-2: .hp-hero-float (badge bottom:16px, absolute) nutupin kartu kedua .hp-mock-stack
-           tanpa ruang cadangan - margin-bottom di sini ikut dihitung flex centering (align-items:center),
-           geser stack ke atas menjauhi badge. */
-        .hp-mock-stack { margin-bottom: 72px; }
+        .hp-hero-visual { aspect-ratio: auto; height: auto; padding: 16px; }
+        .hp-hero-visual .lp-hero-collage { flex: none; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto; gap: 8px; }
+        .hp-hero-visual .lp-collage-item:first-child { grid-row: auto; }
     }
 
     /* ── Cara Kerja: kartu bernomor (01, 02, ...) via CSS counter, tanpa ubah markup ── */

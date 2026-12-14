@@ -138,7 +138,7 @@
             <div style="font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 600;">
                 <i class="ti ti-camera"></i> Antrean Validasi Selfie
             </div>
-            <div style="font-size: 22px; font-weight: 700; color: {{ $statKorlap['menunggu_count'] > 0 ? 'var(--warning, #D97706)' : 'var(--text-primary)' }}; margin: 4px 0 2px;">
+            <div data-motion-roll style="font-size: 22px; font-weight: 700; color: {{ $statKorlap['menunggu_count'] > 0 ? 'var(--warning, #D97706)' : 'var(--text-primary)' }}; margin: 4px 0 2px;">
                 {{ $statKorlap['menunggu_count'] }}
             </div>
             <div style="font-size: 12px; color: var(--text-secondary);">
@@ -152,7 +152,7 @@
             <div style="font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 600;">
                 <i class="ti ti-notes"></i> Catatan Lapangan
             </div>
-            <div style="font-size: 22px; font-weight: 700; color: var(--text-primary); margin: 4px 0 2px;">
+            <div data-motion-roll style="font-size: 22px; font-weight: 700; color: var(--text-primary); margin: 4px 0 2px;">
                 {{ $statKorlap['catatan_count'] }}
             </div>
             <div style="font-size: 12px; color: var(--text-secondary);">

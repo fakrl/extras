@@ -15,16 +15,16 @@
 
 {{-- Quick Filter Pills --}}
 <div class="quick-filter-bar" id="quick-filters" style="margin-bottom: 16px;">
-    <button type="button" class="quick-filter-chip is-active" data-filter="all">Semua Lowongan ({{ $aktif->count() }})</button>
-    <button type="button" class="quick-filter-chip" data-filter="urgent"><i class="ti ti-bolt"></i> Butuh Dadakan ({{ $aktif->filter->isUrgent()->count() }})</button>
-    <button type="button" class="quick-filter-chip" data-filter="kuota"><i class="ti ti-users"></i> Kuota Tersedia</button>
+    <button type="button" class="quick-filter-chip is-active" data-filter="all" aria-pressed="true">Semua Lowongan (<span data-filter-count="all">{{ $aktif->count() }}</span>)</button>
+    <button type="button" class="quick-filter-chip" data-filter="urgent" aria-pressed="false"><i class="ti ti-bolt"></i> Butuh Dadakan (<span data-filter-count="urgent">{{ $aktif->filter->isUrgent()->count() }}</span>)</button>
+    <button type="button" class="quick-filter-chip" data-filter="kuota" aria-pressed="false"><i class="ti ti-users"></i> Kuota Tersedia (<span data-filter-count="kuota">{{ $aktif->filter(fn ($p) => ! $p->kuotaPenuh())->count() }}</span>)</button>
 </div>
 
 <div id="no-casting-match" class="card" style="display: none; text-align: center; color: var(--text-muted); padding: 24px;">
     Tidak ada lowongan yang sesuai dengan filter atau pencarian saat ini.
 </div>
 
-<div id="casting-list" class="job-board-grid">
+<div id="casting-list" class="job-board-grid" @if ($aktif->isNotEmpty()) data-motion-stagger="lowongan" @endif>
 @forelse ($aktif as $project)
     @php
         $isFull = $project->classes->every(fn ($c) => $c->sisaKuota() === 0);
@@ -33,7 +33,7 @@
         $kuotaPeran = $project->classes->isNotEmpty() ? $project->classes->sum('kuota_kelas') : $project->kuota;
         $sisaPeran = $project->classes->isNotEmpty() ? $project->classes->sum(fn ($c) => $c->sisaKuota()) : max(0, $project->kuota - $project->terisi);
     @endphp
-    <div class="card casting-card-item" style="margin-bottom: 0; padding: 16px; display: flex; flex-direction: column; justify-content: space-between;"
+    <div class="card casting-card-item" data-motion-stagger-item style="margin-bottom: 0; padding: 16px; display: flex; flex-direction: column; justify-content: space-between;"
          data-search="{{ $searchTerms }}"
          data-urgent="{{ $project->isUrgent() ? '1' : '0' }}"
          data-full="{{ $isFull ? '1' : '0' }}">
@@ -140,6 +140,7 @@
     function filterCards() {
         var q = searchInput ? searchInput.value.toLowerCase().trim() : '';
         var visibleCount = 0;
+        var counts = { all: 0, urgent: 0, kuota: 0 };
 
         cards.forEach(function (card) {
             var text = card.dataset.search || card.textContent.toLowerCase();
@@ -147,6 +148,11 @@
             var isFull = card.dataset.full === '1';
 
             var matchSearch = !q || text.includes(q);
+            if (matchSearch) {
+                counts.all++;
+                if (isUrgent) counts.urgent++;
+                if (!isFull) counts.kuota++;
+            }
             var matchFilter = true;
 
             if (currentFilter === 'urgent') {
@@ -160,6 +166,11 @@
             if (visible) visibleCount++;
         });
 
+        Object.keys(counts).forEach(function (key) {
+            var count = document.querySelector('[data-filter-count="' + key + '"]');
+            if (count) count.textContent = counts[key];
+        });
+
         if (noMatch) {
             noMatch.style.display = (visibleCount === 0) ? 'block' : 'none';
         }
@@ -171,8 +182,12 @@
 
     filterButtons.forEach(function (btn) {
         btn.addEventListener('click', function () {
-            filterButtons.forEach(function (b) { b.classList.remove('is-active'); });
+            filterButtons.forEach(function (b) {
+                b.classList.remove('is-active');
+                b.setAttribute('aria-pressed', 'false');
+            });
             this.classList.add('is-active');
+            this.setAttribute('aria-pressed', 'true');
             currentFilter = this.dataset.filter;
             filterCards();
         });

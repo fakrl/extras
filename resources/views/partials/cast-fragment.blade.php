@@ -16,7 +16,9 @@
                 @endforeach
             </div>
         </details>
-        <button type="button" class="cast-shuffle" data-cast-shuffle><i class="ti ti-refresh" aria-hidden="true"></i> Acak lagi</button>
+        @if ($castBisaAcak ?? true)
+            <button type="button" class="cast-shuffle" data-cast-shuffle><i class="ti ti-refresh" aria-hidden="true"></i> Acak lagi</button>
+        @endif
     </div>
 
     @if ($castExtras->isEmpty())
@@ -24,7 +26,7 @@
     @else
         <div class="cast-grid">
             @foreach ($castExtras as $ex)
-                <a href="{{ route('public.extras.profile', $ex->share_token) }}" class="cast-card">
+                <a href="{{ route('public.extras.profile', $ex->share_token) }}" class="cast-card" data-cast-id="{{ $ex->id }}">
                     <div class="cast-photo-wrap">
                         <img src="{{ route('public.extras.foto', $ex->share_token) }}?thumb=1" alt="Foto {{ '@'.$ex->user->username }}" class="cast-photo" loading="lazy" width="300" height="400">
                     </div>

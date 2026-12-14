@@ -32,6 +32,8 @@ class LoginController extends Controller
             // (form lama, link lupa-password, dan pesan error ikut key ini).
             'email' => ['required', 'string'],
             'password' => ['required'],
+        ], [
+            'email.required' => 'Email atau username wajib diisi.',
         ]);
 
         $identifier = str_contains($data['email'], '@') ? 'email' : 'username';

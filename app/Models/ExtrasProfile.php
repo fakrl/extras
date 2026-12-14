@@ -251,6 +251,37 @@ class ExtrasProfile extends Model
     }
 
     /**
+     * URL embed video jika profil memiliki video YouTube (di video_profil_path atau tautan_tambahan).
+     */
+    public function videoEmbedUrl(): ?string
+    {
+        $candidate = null;
+
+        if ($this->video_profil_path && (str_contains($this->video_profil_path, 'youtube.com') || str_contains($this->video_profil_path, 'youtu.be'))) {
+            $candidate = $this->video_profil_path;
+        }
+
+        if (! $candidate && ! empty($this->tautan_tambahan)) {
+            foreach ($this->tautan_tambahan as $t) {
+                if (! empty($t['url']) && (str_contains($t['url'], 'youtube.com') || str_contains($t['url'], 'youtu.be'))) {
+                    $candidate = $t['url'];
+                    break;
+                }
+            }
+        }
+
+        if (! $candidate) {
+            return null;
+        }
+
+        if (preg_match('%(?:youtube(?:-nocookie)?\.com/(?:[^/]+/.+/|(?:v|e(?:mbed)?)/|.*[?&]v=)|youtu\.be/)([^"&?/ ]{11})%i', $candidate, $match)) {
+            return 'https://www.youtube-nocookie.com/embed/'.$match[1];
+        }
+
+        return null;
+    }
+
+    /**
      * RF-13/BK.4: pendaftaran lain (proses/pasti) yang tanggal shooting-nya beririsan
      * dengan $tanggal. Satu-satunya sumber deteksi bentrok jadwal.
      */

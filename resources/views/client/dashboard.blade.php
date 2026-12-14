@@ -2,6 +2,20 @@
 
 @section('title', 'Dashboard Client')
 
+@push('styles')
+<style>
+@media (max-width: 860px) {
+    .dashboard-grid-2col, .dash-tiga, .client-quota-banner,
+    .dashboard-grid-2col > *, .dash-tiga > * { min-width: 0; }
+}
+@media (max-width: 640px) {
+    .client-quota-banner { align-items: flex-start; }
+    .client-quota-banner > * { min-width: 0 !important; max-width: 100%; }
+    .card-header-row > * { min-width: 0; max-width: 100%; }
+}
+</style>
+@endpush
+
 @section('content')
 <div class="card-header-row" style="margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
     <div>
@@ -17,7 +31,7 @@
         <div style="display: flex; align-items: center; gap: 10px; font-size: 13.5px;">
             <i class="ti ti-sparkles" style="font-size: 20px; color: var(--accent-strong, #0A4F56);"></i>
             <div>
-                <strong>{{ $perluDireview }} Kandidat Menunggu Keputusan Pemilihan Anda</strong> · Tinjau lookbook portofolio kandidat yang telah dikurasi tim Admin JBTB.
+                <strong><span data-motion-roll>{{ $perluDireview }}</span> Kandidat Menunggu Keputusan Pemilihan Anda</strong> · Tinjau lookbook portofolio kandidat yang telah dikurasi tim Admin JBTB.
             </div>
         </div>
         <a href="{{ route('client.reviews.index') }}" class="btn btn-brand btn-sm">Buka Review Kandidat <i class="ti ti-arrow-right"></i></a>
@@ -94,7 +108,7 @@
                     @endif
                 </div>
                 @if ($req->client_request_status === 'ditolak')
-                    <a href="{{ route('client.projects.request') }}" class="btn btn-sm btn-tonal"><i class="ti ti-copy"></i> Ajukan Proyek Serupa</a>
+                    <a href="{{ route('client.projects.request', ['template' => $req->id]) }}" class="btn btn-sm btn-tonal"><i class="ti ti-copy"></i> Pakai sebagai template</a>
                 @elseif ($req->client_request_status === 'perlu_revisi')
                     <a href="{{ route('client.projects.request.edit', $req) }}" class="btn btn-sm btn-brand">Ubah Pengajuan</a>
                 @endif
@@ -184,7 +198,7 @@
                         <i class="ti ti-info-circle" title="Klik untuk rincian / kunci pop-up"></i>
                     </div>
                     <div style="font-size: 16px; font-weight: 700; margin: 4px 0 2px; color: var(--text-primary);">
-                        {{ $statBillingClient['total_invoice_count'] }} Dokumen Tagihan
+                        <span data-motion-roll>{{ $statBillingClient['total_invoice_count'] }}</span> Dokumen Tagihan
                     </div>
                     @php
                         $totNominalInv = max(1, $statBillingClient['lunas_nominal'] + $statBillingClient['belum_lunas_nominal']);

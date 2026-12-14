@@ -21,23 +21,37 @@
     @include('partials.theme-style')
     @include('partials.brand-tokens')
     <style>
-        body {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 24px;
+        body { display: block; min-height: 100vh; padding: 0; }
+        .auth-shell { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: 45fr 55fr; }
+        .auth-brand-panel {
+            display: flex; flex-direction: column; justify-content: space-between;
+            gap: 32px; padding: clamp(32px, 5vw, 72px);
+            background: var(--bg-sidebar); color: var(--text-primary);
+            border-right: 1px solid var(--border-color);
         }
+        .auth-brand-panel .auth-brand { color: inherit; margin: 0; min-height: 44px; }
+        .auth-brand-panel .logo { width: 40px; height: 40px; }
+        .auth-brand-panel .auth-brand span:last-child { font-size: 17px; }
+        .auth-brand-copy { max-width: 470px; margin-block: auto; padding-block: 48px; }
+        .auth-brand-copy h2 { max-width: 12ch; margin: 0 0 14px; font-size: clamp(30px, 4vw, 52px); line-height: 1.08; letter-spacing: -0.04em; }
+        .auth-brand-copy p { margin: 0; color: var(--text-secondary); font-size: 16px; line-height: 1.6; }
+        .auth-quote { margin-top: 30px !important; color: var(--text-primary) !important; font-size: 15px !important; font-weight: 600; }
+        .auth-trustbar { display: flex; flex-wrap: wrap; gap: 8px; }
+        .auth-trust-chip {
+            display: inline-flex; align-items: center; gap: 7px; min-height: 44px;
+            padding: 0 14px; border: 1px solid var(--border-color); border-radius: 999px;
+            color: var(--text-secondary); font-size: 13px; font-weight: 600; text-decoration: none;
+        }
+        .auth-trust-chip strong { color: var(--text-primary); }
+        .auth-form-panel { display: flex; align-items: center; justify-content: center; min-width: 0; padding: 32px; }
         a { color: var(--accent-strong); }
         .auth-card {
             width: 100%;
-            max-width: 420px;
+            max-width: 480px;
             background: var(--bg-card);
             border: 1px solid var(--border-color);
-            border-radius: 14px;
+            border-radius: 18px;
             padding: 32px;
-        }
-        .auth-brand {
-            display: flex; align-items: center; gap: 10px; margin-bottom: 24px;
         }
         .auth-brand .logo {
             width: 32px; height: 32px; flex-shrink: 0; display: block;
@@ -56,7 +70,7 @@
             width: 100%;
             background: var(--bg-page); color: var(--text-primary);
             border: 1px solid var(--border-color); border-radius: 8px;
-            padding: 10px 12px; font-size: var(--fs-md); min-height: 44px;
+            padding: 10px 12px; font-size: 16px; min-height: 44px;
             font-family: inherit; margin-bottom: 14px;
         }
         input:focus { border-color: var(--accent); }
@@ -91,31 +105,85 @@
         .auth-opsi label { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; font-weight: 400; cursor: pointer; }
         .auth-opsi a { display: inline-flex; align-items: center; min-height: 44px; }
         hr { border: none; border-top: 1px solid var(--border-color); margin: 20px 0; }
+        .auth-back {
+            display: inline-flex; align-items: center; gap: 6px;
+            min-height: 44px; padding: 0 4px; margin: -8px 0 8px -4px;
+            font-size: 13px; font-weight: 600; color: var(--text-secondary);
+            text-decoration: none;
+        }
+        .auth-back:hover { color: var(--accent); }
+        .auth-footer a { display: inline-flex; align-items: center; min-height: 44px; }
+        @media (max-width: 1023px) {
+            .auth-shell { grid-template-columns: 1fr; align-content: start; }
+            .auth-brand-panel { gap: 14px; padding: 22px 24px; border-right: 0; border-bottom: 1px solid var(--border-color); }
+            .auth-brand-copy { max-width: 760px; padding: 0; }
+            .auth-brand-copy h2 { max-width: none; margin-bottom: 6px; font-size: 24px; }
+            .auth-brand-copy p { font-size: 14px; }
+            .auth-quote { margin-top: 8px !important; }
+            .auth-trustbar { margin-top: 4px; }
+            .auth-form-panel { padding: 24px; align-items: flex-start; }
+        }
+        @media (max-width: 767px) {
+            .auth-brand-panel { gap: 16px; padding: 24px 24px 16px; }
+            .auth-brand-copy { padding: 8px 0 0; }
+            .auth-brand-copy h2 { font-size: 25px; }
+            .auth-trustbar { gap: 8px; }
+            .auth-trust-chip { flex: 1 1 140px; justify-content: center; }
+            .auth-form-panel { padding: 24px; }
+            .auth-card { padding: 24px; border-radius: 14px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+        }
     </style>
 </head>
 <body>
-    <main class="auth-card">
-        <a href="{{ route('home') }}" class="auth-brand" style="text-decoration: none; color: inherit;" aria-label="{{ config('brand.name') }}, ke beranda">
-            <span class="logo" role="img" aria-label="Logo {{ config('brand.name') }}"></span>
-            <span>{{ config('brand.name') }}</span>
-        </a>
-        @if (session('status'))
-            <div class="alert-success flash-banner" role="status" aria-live="polite">
-                <i class="ti ti-circle-check" aria-hidden="true"></i>
-                <span class="flash-msg">{{ session('status') }}</span>
-                <button type="button" class="flash-close" aria-label="Tutup" data-flash-close>&times;</button>
+    <div class="auth-shell">
+        <aside class="auth-brand-panel">
+            <a href="{{ route('home') }}" class="auth-brand" style="text-decoration: none;" aria-label="{{ config('brand.name') }}, ke beranda">
+                <span class="logo" role="img" aria-label="Logo {{ config('brand.name') }}"></span>
+                <span>{{ config('brand.name') }}</span>
+            </a>
+            <div class="auth-brand-copy">
+                <h2><span data-auth-greeting>Selamat datang</span> di dunia cerita.</h2>
+                <p>Temukan kesempatan casting, kelola perjalananmu, dan bersiap untuk cerita berikutnya.</p>
+                <p class="auth-quote">“{{ $authQuote }}”</p>
             </div>
-        @endif
-        @if (session('error'))
-            <div class="alert-danger flash-banner" role="alert">
-                <i class="ti ti-alert-circle" aria-hidden="true"></i>
-                <span class="flash-msg">{{ session('error') }}</span>
-                <button type="button" class="flash-close" aria-label="Tutup" data-flash-close>&times;</button>
+            <div class="auth-trustbar" aria-label="Ringkasan komunitas SiCasti">
+                <a class="auth-trust-chip" href="{{ route('home') }}#lowongan"><strong>{{ number_format($authStats['lowongan']) }}</strong> lowongan aktif</a>
+                <a class="auth-trust-chip" href="{{ route('home') }}#lowongan"><strong>{{ number_format($authStats['talent']) }}</strong> talent terdaftar</a>
             </div>
-        @endif
-        @yield('content')
-    </main>
+        </aside>
+        <main class="auth-form-panel">
+            <div class="auth-card">
+                <a href="{{ route('home') }}" class="auth-back"><i class="ti ti-arrow-left" aria-hidden="true"></i> Beranda</a>
+                @if (session('status'))
+                    <div class="alert-success flash-banner" role="status" aria-live="polite">
+                        <i class="ti ti-circle-check" aria-hidden="true"></i>
+                        <span class="flash-msg">{{ session('status') }}</span>
+                        <button type="button" class="flash-close" aria-label="Tutup" data-flash-close>&times;</button>
+                    </div>
+                @endif
+                @if (session('error'))
+                    <div class="alert-danger flash-banner" role="alert">
+                        <i class="ti ti-alert-circle" aria-hidden="true"></i>
+                        <span class="flash-msg">{{ session('error') }}</span>
+                        <button type="button" class="flash-close" aria-label="Tutup" data-flash-close>&times;</button>
+                    </div>
+                @endif
+                @yield('content')
+            </div>
+        </main>
+    </div>
     @stack('scripts')
+    @include('partials.motion-ui')
+    <script>
+        var authGreeting = document.querySelector('[data-auth-greeting]');
+        if (authGreeting) {
+            var authHour = new Date().getHours();
+            authGreeting.textContent = authHour < 11 ? 'Selamat pagi' : (authHour < 15 ? 'Selamat siang' : (authHour < 18 ? 'Selamat sore' : 'Selamat malam'));
+        }
+    </script>
     <script>
         if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
             navigator.serviceWorker.register('/sw.js');

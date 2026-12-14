@@ -13,6 +13,13 @@
 .sa-card + .sa-card { margin-top: 16px; }
 .sa-card + .dashboard-grid-2col { margin-top: 16px; }
 .dashboard-grid-2col .sa-card + .sa-card { margin-top: 0; }
+@media (max-width: 860px) {
+    .sa-command-grid, .dashboard-grid-2col { grid-template-columns: minmax(0, 1fr); }
+    .sa-command-grid > *, .dashboard-grid-2col > * { min-width: 0; }
+}
+@media (max-width: 640px) {
+    .sa-head-judul { font-size: 16px; margin-bottom: 12px; }
+}
 </style>
 @endpush
 
@@ -110,7 +117,7 @@
                 </div>
                 <div class="viz-legend">
                     <div style="font-size: 13px; font-weight: 700; color: var(--text-primary); margin-bottom: 2px;">
-                        {{ $statProyekKuota['total'] }} Proyek
+                        <span data-motion-roll>{{ $statProyekKuota['total'] }}</span> Proyek
                     </div>
                     <div class="viz-legend-row">
                         <span class="viz-legend-label"><span class="viz-dot" style="background: #15803D;"></span>Mendatang &amp; Berjalan</span>

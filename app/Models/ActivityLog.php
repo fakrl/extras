@@ -47,6 +47,8 @@ class ActivityLog extends Model
         'REVIEW_CANDIDATE_REJECT' => 'Tolak kandidat',
         'SET_EXTRAS_GRADE' => 'Atur grade Extras',
         'UPDATE_EXTRAS_KATEGORI' => 'Ubah kategori Extras',
+        'UPDATE_EXTRAS_PROFILE' => 'Isi profil Extras',
+        'REVIEW_USER_ORIGIN' => 'Tinjau asal akun',
         'TOGGLE_EXTRAS_BERANDA' => 'Atur Extras di beranda',
         'TOGGLE_EXTRAS_FAVORIT' => 'Atur Extras Favorit',
         'UPDATE_PORTOFOLIO' => 'Atur portofolio beranda',

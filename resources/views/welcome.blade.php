@@ -23,7 +23,6 @@
         'ogImage' => asset('images/og/default-1200x630.jpg'),
     ])
 
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@tabler/icons-webfont@3.48.0/dist/tabler-icons.min.css">
     @include('partials.theme-style')
     @include('partials.brand-tokens')
@@ -49,7 +48,7 @@
         }
 
         *, *::before, *::after { box-sizing: border-box; }
-        body { margin: 0; font-family: 'Inter', sans-serif; background: var(--hp-bg); color: var(--hp-fg); }
+        body { margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; background: var(--hp-bg); color: var(--hp-fg); overflow-x: clip; }
 
         a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--hp-accent); outline-offset: 2px; }
 
@@ -150,14 +149,14 @@
 
         /* ── Cast (BH.2/BH.4): grid 6 kartu acak + chip filter kategori, tanpa carousel ── */
         .cast-section { padding-block: 46px; border-top: 1px solid var(--hp-line); }
-        .cast-chips { display: flex; gap: 8px; align-items: center; margin-bottom: 18px; }
+        .cast-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 18px; }
         .cast-filter { position: relative; flex: 0 0 auto; }
         .cast-filter summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--fg); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
         .cast-filter summary::-webkit-details-marker { display: none; }
         .cast-filter[open] summary { border-color: var(--primary); color: var(--primary); }
         .cast-filter-menu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; display: flex; flex-direction: column; gap: 2px; padding: 6px; border-radius: 14px; border: 1px solid var(--border); background: var(--card); box-shadow: var(--md-shadow-ambient, 0 8px 24px rgba(0,0,0,.12)); min-width: 180px; max-height: 280px; overflow-y: auto; }
         .cast-filter-group-label { display: block; padding: 8px 12px 2px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-fg); }
-        .cast-chip { display: block; padding: 8px 12px; border-radius: 8px; border: none; background: none; color: var(--fg); font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+        .cast-chip { display: flex; align-items: center; min-height: 44px; padding: 8px 12px; border-radius: 8px; border: none; background: none; color: var(--fg); font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; }
         .cast-chip:hover { background: var(--accent-soft); }
         .cast-chip.is-active { background: var(--primary); color: var(--on-primary); }
         .cast-shuffle { flex: 0 0 auto; margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--fg); font-size: 13px; font-weight: 600; cursor: pointer; }
@@ -241,9 +240,9 @@
 
         /* ── Kontak (AK.10) ── */
         .contact-section { padding-block: 46px; border-top: 1px solid var(--hp-line); }
-        .contact-inner { max-width: 1080px; margin: 0 auto; padding-inline: 5%; display: grid; grid-template-columns: 1fr 2fr; gap: 56px; align-items: start; }
+        .contact-inner { max-width: 1080px; margin: 0 auto; padding-inline: 5%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 56px; align-items: start; }
         .contact-left-title { font-family: var(--font-editorial, 'Newsreader', Georgia, 'Times New Roman', serif); font-weight: 400; letter-spacing: -0.02em; margin: 8px 0 0; color: var(--hp-fg); }
-        .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 40px; }
+        .contact-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 40px; }
         .contact-block strong { display: block; font-size: var(--fs-xs); font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--hp-muted); margin-bottom: 8px; }
         .contact-block p { font-size: 14px; color: var(--hp-fg); margin: 0; line-height: 1.6; }
         .contact-block a { font-size: 14px; color: var(--hp-fg); text-decoration: none; border-bottom: 1px solid var(--hp-line); }
@@ -270,7 +269,6 @@
             .services-inner { grid-template-columns: 1fr; gap: 28px; }
             .contact-inner { grid-template-columns: 1fr; gap: 32px; }
             .contact-grid { grid-template-columns: 1fr; gap: 24px; }
-            .lowongan-detail { padding-left: 0; }
         }
     </style>
     @include('partials.landing-sections-style')
@@ -286,7 +284,7 @@
     {{-- Hero 2-Kolom (Faktual, Bahasa Sehari-hari, Foto Roster Nyata) --}}
     <div class="hero" id="beranda">
         <div class="hero-inner">
-            <div class="lp-hero-grid">
+            <div class="lp-hero-grid{{ $castExtras->isEmpty() ? ' lp-hero-grid-no-photos' : '' }}">
                 <div>
                     <span class="hp-eyebrow-pill"><span class="dot" aria-hidden="true"></span>Sistem casting</span>
                     @php
@@ -322,23 +320,7 @@
                             @endif
                         </div>
                     @endif
-                </div>
-
-                <div class="hp-hero-visual" aria-hidden="true">
-                    <span class="orb orb-a"></span>
-                    <span class="orb orb-b"></span>
-                    <div class="hp-mock-stack">
-                        <div class="hp-mock-card">
-                            <div class="hp-mock-card-title">Casting Iklan Minuman</div>
-                            <div class="hp-mock-card-sub">Contoh tampilan &middot; Kebutuhan: 8 orang</div>
-                            <span class="hp-mock-chip"><i class="ti ti-check"></i> Lolos</span>
-                        </div>
-                        <div class="hp-mock-card">
-                            <div class="hp-mock-card-title"><i class="ti ti-camera-selfie"></i> Presensi lokasi syuting</div>
-                            <div class="hp-mock-card-sub">Contoh tampilan &middot; Foto selfie di lokasi</div>
-                        </div>
-                    </div>
-                    @if ($totalCastingDibuka > 0)
+                    @if ($castExtras->isEmpty() && $totalCastingDibuka > 0)
                         <div class="hp-hero-float">
                             <strong>Sedang dibuka {{ $totalCastingDibuka }} peran</strong>
                             @if ($rentangDeadline)
@@ -347,6 +329,28 @@
                         </div>
                     @endif
                 </div>
+
+                @if ($castExtras->isNotEmpty())
+                    <div class="hp-hero-visual" aria-hidden="true">
+                        <span class="orb orb-a"></span>
+                        <span class="orb orb-b"></span>
+                        <div class="lp-hero-collage">
+                            @foreach ($castExtras->take(3) as $ex)
+                                <div class="lp-collage-item">
+                                    <img src="{{ route('public.extras.foto', $ex->share_token) . '?thumb=1' }}" alt="" class="lp-collage-img" loading="eager" width="300" height="400">
+                                </div>
+                            @endforeach
+                        </div>
+                        @if ($totalCastingDibuka > 0)
+                            <div class="hp-hero-float">
+                                <strong>Sedang dibuka {{ $totalCastingDibuka }} peran</strong>
+                                @if ($rentangDeadline)
+                                    <span>Batas daftar {{ $rentangDeadline }}</span>
+                                @endif
+                            </div>
+                        @endif
+                    </div>
+                @endif
             </div>
         </div>
     </div>
@@ -388,9 +392,9 @@
                 </div>
                 <div class="lp-lowongan-right">
                     <span class="lp-count-pill">{{ $proyekTerbuka->count() }} lowongan sedang menerima pendaftaran</span>
-                    <div class="lp-filter-pills" role="tablist">
-                        <button type="button" class="lp-filter-pill is-active" data-filter="all">Semua lowongan</button>
-                        <button type="button" class="lp-filter-pill" data-filter="urgent"><i class="ti ti-bolt"></i> Butuh mendadak</button>
+                    <div class="lp-filter-pills" role="group" aria-label="Filter lowongan">
+                        <button type="button" class="lp-filter-pill is-active" data-filter="all" aria-pressed="true">Semua lowongan</button>
+                        <button type="button" class="lp-filter-pill" data-filter="urgent" aria-pressed="false"><i class="ti ti-bolt"></i> Butuh mendadak</button>
                     </div>
                 </div>
             </div>
@@ -398,9 +402,9 @@
             @if ($proyekTerbuka->isEmpty())
                 <div class="lowongan-empty">Belum ada lowongan casting yang terbuka saat ini.</div>
             @else
-                <div class="lp-jobs-grid">
+                <div class="lp-jobs-grid" data-motion-stagger="lowongan">
                     @foreach ($proyekTerbuka as $proyek)
-                        <div class="lp-job-card" data-urgent="{{ $proyek->isUrgent() ? '1' : '0' }}">
+                        <div class="lp-job-card" data-motion-stagger-item data-urgent="{{ $proyek->isUrgent() ? '1' : '0' }}">
                             <div>
                                 <div class="lp-job-top">
                                     <div class="lp-job-meta-item">
@@ -534,7 +538,7 @@
                         <span style="flex: 1; font-size: 15px; font-weight: 600; color: var(--hp-fg);">Daftarnya bayar?</span>
                         <span class="lowongan-chevron" aria-hidden="true"><i class="ti ti-plus"></i></span>
                     </summary>
-                    <div class="lowongan-detail" style="padding-left: 0;">
+                    <div class="lowongan-detail">
                         <p class="section-body" style="margin: 0;">Gratis.</p>
                     </div>
                 </details>
@@ -543,7 +547,7 @@
                         <span style="flex: 1; font-size: 15px; font-weight: 600; color: var(--hp-fg);">Kapan honor dibayar?</span>
                         <span class="lowongan-chevron" aria-hidden="true"><i class="ti ti-plus"></i></span>
                     </summary>
-                    <div class="lowongan-detail" style="padding-left: 0;">
+                    <div class="lowongan-detail">
                         <p class="section-body" style="margin: 0;">Setelah kontrak ditandatangani dan produksi berjalan; status transfer bisa kamu cek dan konfirmasi di aplikasi.</p>
                     </div>
                 </details>
@@ -552,7 +556,7 @@
                         <span style="flex: 1; font-size: 15px; font-weight: 600; color: var(--hp-fg);">Kalau batal ikut gimana?</span>
                         <span class="lowongan-chevron" aria-hidden="true"><i class="ti ti-plus"></i></span>
                     </summary>
-                    <div class="lowongan-detail" style="padding-left: 0;">
+                    <div class="lowongan-detail">
                         <p class="section-body" style="margin: 0;">Batal kurang dari 2 hari sebelum shooting dihitung batal mendadak; 3 kali batal mendadak membuat akun dinonaktifkan.</p>
                     </div>
                 </details>
@@ -561,7 +565,7 @@
                         <span style="flex: 1; font-size: 15px; font-weight: 600; color: var(--hp-fg);">Data KTP dan rekening aman?</span>
                         <span class="lowongan-chevron" aria-hidden="true"><i class="ti ti-plus"></i></span>
                     </summary>
-                    <div class="lowongan-detail" style="padding-left: 0;">
+                    <div class="lowongan-detail">
                         <p class="section-body" style="margin: 0;">Disimpan terenkripsi dan hanya dipakai untuk kontrak dan pembayaran; tidak terlihat oleh Client.</p>
                     </div>
                 </details>
@@ -570,7 +574,7 @@
     </div>
 
     {{-- Kolaborasi (Dua Jalur Inquiries) --}}
-    <div class="lp-dual-section" style="padding: 0 32px 56px;">
+    <div class="lp-dual-section" style="padding: 0 5% 56px;">
         <div style="max-width: 1100px; margin: 0 auto;">
             <div class="lp-inquiry-box">
                 <div class="lp-inquiry-grid">
@@ -605,7 +609,7 @@
                                 Kebutuhan extras untuk produksi film?
                             </h3>
                             <p class="lp-inquiry-desc">
-                                Dapatkan data talent dengan spesifikasi fisik jelas, koordinasi lapangan oleh korlap di lokasi set, presensi kehadiran berbasis foto selfie, serta administrasi kontrak kerja terpusat.
+                                Dapatkan data talent dengan spesifikasi fisik jelas, koordinasi oleh koordinator lapangan di lokasi set, presensi kehadiran berbasis foto selfie, serta administrasi kontrak kerja terpusat.
                             </p>
                         </div>
                         <div style="display: flex; gap: 12px; flex-wrap: wrap;">
@@ -764,7 +768,12 @@
             }
             if (e.target.closest('[data-cast-shuffle]')) {
                 e.preventDefault();
-                muat(location.pathname + location.search, function (root) { return root.querySelector('[data-cast-shuffle]'); });
+                var ids = Array.prototype.map.call(document.querySelectorAll('#cast-fragment [data-cast-id]'), function (el) {
+                    return el.getAttribute('data-cast-id');
+                }).filter(Boolean).join(',');
+                var sep = location.search ? '&' : '?';
+                var url = location.pathname + location.search + (ids ? sep + 'exclude=' + encodeURIComponent(ids) : '');
+                muat(url, function (root) { return root.querySelector('[data-cast-shuffle]'); });
             }
         });
     })();
@@ -793,8 +802,9 @@
         if (filterPills.length > 0) {
             filterPills.forEach(function (btn) {
                 btn.addEventListener('click', function () {
-                    filterPills.forEach(function (b) { b.classList.remove('is-active'); });
+                    filterPills.forEach(function (b) { b.classList.remove('is-active'); b.setAttribute('aria-pressed', 'false'); });
                     btn.classList.add('is-active');
+                    btn.setAttribute('aria-pressed', 'true');
                     var filter = btn.getAttribute('data-filter');
                     var tampil = 0;
                     document.querySelectorAll('.lp-job-card').forEach(function (card) {
@@ -808,6 +818,7 @@
         }
     })();
     </script>
+    @include('partials.motion-ui')
     <script>
         if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
             navigator.serviceWorker.register('/sw.js');

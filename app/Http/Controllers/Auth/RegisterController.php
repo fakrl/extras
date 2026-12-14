@@ -35,8 +35,10 @@ class RegisterController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'unique:users,email'],
             'password' => ['required', 'confirmed', 'min:8'],
+            'password_confirmation' => ['required'],
             'setuju_privasi' => ['accepted'],
         ], [
+            'password_confirmation.required' => 'Konfirmasi kata sandi wajib diisi.',
             'setuju_privasi.accepted' => 'Centang persetujuan Kebijakan Privasi dan Syarat & Ketentuan dulu.',
         ]);
 
@@ -48,6 +50,7 @@ class RegisterController extends Controller
             'status' => 'aktif',
             'privasi_disetujui_at' => now(),
         ]);
+        $user->forceFill(['asal_akun' => 'mandiri'])->save();
 
         // RF-06: profil dibuat kosong dulu, extras lengkapi rate card/foto/dst
         // di langkah berikutnya, bukan wajib penuh saat registrasi awal.

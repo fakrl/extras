@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Profil')
+@section('title', ! empty($adminEditing) ? 'Isi Profil Extras' : 'Profil')
 
 @push('styles')
 <style>
@@ -85,10 +85,18 @@
 
 @section('content')
 @php
+    $adminEditing = $adminEditing ?? false;
     $bukaBagian = old('bagian') ?: ($dataDiriBelumLengkap ? 'data_diri' : null);
     $belum = fn ($v) => $v === null || $v === '' || $v === [];
+    $updateAction = $adminEditing ? route('admin.extras.profil.update', $profile->user) : route('extras.profile.update');
+    $fotoAction = $adminEditing ? route('admin.extras.profil.foto.ajax', $profile->user) : route('extras.profile.foto.ajax');
+    $videoAction = $adminEditing ? route('admin.extras.profil.video.ajax', $profile->user) : route('extras.profile.video.ajax');
 @endphp
 <div class="card" style="max-width: 560px; margin: 0 auto;">
+    @if ($adminEditing)
+        <p style="margin: 0 0 14px;"><a href="{{ route('admin.extras.profil', $profile->user) }}" class="btn btn-tonal"><i class="ti ti-arrow-left"></i> Kembali ke profil Extras</a></p>
+        <h1 style="font-size: 20px; margin: 0 0 16px;">Isi profil Extras {{ '@'.$profile->user->username }}</h1>
+    @endif
     <div class="profil-head">
         <div class="profil-head-id">
             @if ($profile->exists && $profile->foto_profil_path)
@@ -114,7 +122,9 @@
                 @endif
             </div>
         </div>
-        <a href="{{ route('extras.profile.show') }}" class="btn btn-tonal" title="Pratinjau tampilan portofoliomu saat dilihat oleh Client"><i class="ti ti-eye"></i> Pratinjau Portofolio Publik <span style="display:none;">Lihat seperti Client</span></a>
+        @unless ($adminEditing)
+            <a href="{{ route('extras.profile.show') }}" class="btn btn-tonal" title="Pratinjau tampilan portofoliomu saat dilihat oleh Client"><i class="ti ti-eye"></i> Pratinjau Portofolio Publik <span style="display:none;">Lihat seperti Client</span></a>
+        @endunless
     </div>
 
     {{-- ===== 1. Foto & Video (upload AJAX, tidak lewat tombol Ubah) ===== --}}
@@ -140,7 +150,7 @@
                     <label for="upload-slot-{{ $slot }}" class="foto-box" aria-label="Ganti foto galeri {{ $slot }}">
                         <img id="preview-slot-{{ $slot }}" src="{{ $foto ? route('extras.media.foto-tambahan', [$profile, $slot]) : '' }}" alt="Foto galeri {{ $slot }}">
                     </label>
-                    <x-confirm-form action="{{ route('extras.profile.foto-tambahan.hapus', $slot) }}" method="DELETE" class="foto-hapus" message="Hapus foto galeri ini? Foto yang sudah dihapus tidak bisa dikembalikan.">
+                    <x-confirm-form action="{{ $adminEditing ? route('admin.extras.profil.foto-tambahan.hapus', [$profile->user, $slot]) : route('extras.profile.foto-tambahan.hapus', $slot) }}" method="DELETE" class="foto-hapus" message="Hapus foto galeri ini? Foto yang sudah dihapus tidak bisa dikembalikan.">
                         <button type="submit" aria-label="Hapus foto galeri {{ $slot }}"><i class="ti ti-trash" aria-hidden="true"></i></button>
                     </x-confirm-form>
                 </div>
@@ -153,13 +163,13 @@
         </div>
 
         <input type="file" name="foto" id="upload-foto" accept="image/jpeg,image/png" hidden
-               data-endpoint="{{ route('extras.profile.foto.ajax') }}" data-progress="progress-foto" data-max="5120"
+               data-endpoint="{{ $fotoAction }}" data-progress="progress-foto" data-max="5120"
                data-preview="preview-foto" data-error="err-foto" data-empty="empty-foto">
         <progress id="progress-foto" class="upload-progress" max="100" value="0"></progress>
         <span id="err-foto" class="upload-error-msg"></span>
         @foreach ($fotoTambahan as $slot => $foto)
             <input type="file" name="foto" id="upload-slot-{{ $slot }}" accept="image/jpeg,image/png" hidden
-                   data-endpoint="{{ route('extras.profile.foto-tambahan.ajax', $slot) }}" data-progress="progress-slot-{{ $slot }}" data-max="5120"
+                   data-endpoint="{{ $adminEditing ? route('admin.extras.profil.foto-tambahan.ajax', [$profile->user, $slot]) : route('extras.profile.foto-tambahan.ajax', $slot) }}" data-progress="progress-slot-{{ $slot }}" data-max="5120"
                    data-preview="preview-slot-{{ $slot }}" data-error="err-slot-{{ $slot }}" data-tile="tile-slot-{{ $slot }}">
             <progress id="progress-slot-{{ $slot }}" class="upload-progress" max="100" value="0"></progress>
             <span id="err-slot-{{ $slot }}" class="upload-error-msg"></span>
@@ -199,7 +209,7 @@
             @endif
         </label>
         <input type="file" name="video" id="upload-video" accept="video/mp4,video/quicktime,video/webm" style="display: none;"
-               data-endpoint="{{ route('extras.profile.video.ajax') }}"
+               data-endpoint="{{ $videoAction }}"
                data-progress="progress-video"
                data-max="51200"
                data-preview="preview-video"
@@ -217,10 +227,12 @@
     <details id="bagian-data_diri" class="bagian-card" @if ($bukaBagian === 'data_diri') open @endif>
         <summary class="bagian-head"><span class="bagian-title">Data Diri</span><span class="bagian-aksi"></span></summary>
         <div class="bagian-baca">
-            <div class="baca-item">
-                <div class="baca-label">Nama Asli</div>
-                <div class="baca-value @if ($belum($profile->nama_asli)) is-kosong @endif">{{ $profile->nama_asli ?: '–' }}@if ($belum($profile->nama_asli))<span class="baca-wajib">Wajib</span>@endif</div>
-            </div>
+            @unless ($adminEditing)
+                <div class="baca-item">
+                    <div class="baca-label">Nama Asli</div>
+                    <div class="baca-value @if ($belum($profile->nama_asli)) is-kosong @endif">{{ $profile->nama_asli ?: '–' }}@if ($belum($profile->nama_asli))<span class="baca-wajib">Wajib</span>@endif</div>
+                </div>
+            @endunless
             <div class="baca-item">
                 <div class="baca-label">Nama Panggung</div>
                 <div class="baca-value @if ($belum($profile->user->username)) is-kosong @endif">{{ $profile->user->username ? '@'.$profile->user->username : '–' }}@if ($belum($profile->user->username))<span class="baca-wajib">Wajib</span>@endif</div>
@@ -246,18 +258,20 @@
                 <div class="baca-value @if ($belum($profile->ukuran_baju)) is-kosong @endif">{{ $profile->ukuran_baju ?: '–' }}</div>
             </div>
         </div>
-        <form method="POST" action="{{ route('extras.profile.update') }}" id="form-data_diri" class="bagian-form" novalidate>
+        <form method="POST" action="{{ $updateAction }}" id="form-data_diri" class="bagian-form" novalidate>
             @csrf
             @method('PUT')
             <input type="hidden" name="bagian" value="data_diri">
 
-            <label for="nama_asli">Nama Asli (sesuai KTP) <span class="wajib" aria-hidden="true">*</span></label>
-            <input type="text" name="nama_asli" id="nama_asli" value="{{ old('nama_asli', $profile->nama_asli) }}" required
-                   autocomplete="name" placeholder="Contoh: Rina Wulandari"
-                   @class(['input-error' => $errors->has('nama_asli')])>
-            @error('nama_asli')<span class="field-error">{{ $message }}</span>@enderror
-            <p class="field-hint">NIK dan data rekening diperlukan saat kontrak kerja dibuat, bukan saat melamar.</p>
-            <p class="field-hint">Dipakai di kontrak, tidak tampil ke publik</p>
+            @unless ($adminEditing)
+                <label for="nama_asli">Nama Asli (sesuai KTP) <span class="wajib" aria-hidden="true">*</span></label>
+                <input type="text" name="nama_asli" id="nama_asli" value="{{ old('nama_asli', $profile->nama_asli) }}" required
+                       autocomplete="name" placeholder="Contoh: Rina Wulandari"
+                       @class(['input-error' => $errors->has('nama_asli')])>
+                @error('nama_asli')<span class="field-error">{{ $message }}</span>@enderror
+                <p class="field-hint">NIK dan data rekening diperlukan saat kontrak kerja dibuat, bukan saat melamar.</p>
+                <p class="field-hint">Dipakai di kontrak, tidak tampil ke publik</p>
+            @endunless
 
             <label for="username">Nama Panggung / Username <span class="wajib" aria-hidden="true">*</span></label>
             <input type="text" name="username" id="username" value="{{ old('username', $profile->user->username) }}" required
@@ -320,14 +334,14 @@
                 <div class="baca-label">Nomor WhatsApp</div>
                 <div class="baca-value @if ($belum($profile->user->nomor_wa)) is-kosong @endif">{{ $profile->user->nomor_wa ?: '–' }}</div>
             </div>
-            @if ($profile->rekeningTersamar())
+            @if (! $adminEditing && $profile->rekeningTersamar())
                 <div class="baca-item">
                     <div class="baca-label">Rekening</div>
                     <div class="baca-value">{{ $profile->rekeningTersamar() }}</div>
                 </div>
             @endif
         </div>
-        <form method="POST" action="{{ route('extras.profile.update') }}" id="form-kontak" class="bagian-form" novalidate>
+        <form method="POST" action="{{ $updateAction }}" id="form-kontak" class="bagian-form" novalidate>
             @csrf
             @method('PUT')
             <input type="hidden" name="bagian" value="kontak">
@@ -339,7 +353,7 @@
             @error('nomor_wa')<span class="field-error">{{ $message }}</span>@enderror
             <p class="field-hint">Untuk notifikasi WhatsApp</p>
 
-            @if ($profile->rekeningTersamar())
+            @if (! $adminEditing && $profile->rekeningTersamar())
                 <p class="field-hint">Rekening {{ $profile->rekeningTersamar() }}. Untuk mengganti, kamu akan diminta lagi saat lolos di proyek berikutnya.</p>
             @endif
 
@@ -359,7 +373,7 @@
                 <div class="baca-value @if ($belum($profile->bahasa)) is-kosong @endif">{{ $profile->bahasa ?: '–' }}</div>
             </div>
         </div>
-        <form method="POST" action="{{ route('extras.profile.update') }}" id="form-tentang" class="bagian-form" novalidate>
+        <form method="POST" action="{{ $updateAction }}" id="form-tentang" class="bagian-form" novalidate>
             @csrf
             @method('PUT')
             <input type="hidden" name="bagian" value="tentang">
@@ -412,7 +426,7 @@
                 @endif
             </div>
         </div>
-        <form method="POST" action="{{ route('extras.profile.update') }}" id="form-pengalaman" class="bagian-form" novalidate>
+        <form method="POST" action="{{ $updateAction }}" id="form-pengalaman" class="bagian-form" novalidate>
             @csrf
             @method('PUT')
             <input type="hidden" name="bagian" value="pengalaman">
@@ -490,7 +504,7 @@
                 <div class="baca-value @if ($belum($profile->rate_card)) is-kosong @endif">{{ $profile->rate_card ? 'Rp '.number_format($profile->rate_card, 0, ',', '.') : '–' }}</div>
             </div>
         </div>
-        <form method="POST" action="{{ route('extras.profile.update') }}" id="form-tautan" class="bagian-form" novalidate>
+        <form method="POST" action="{{ $updateAction }}" id="form-tautan" class="bagian-form" novalidate>
             @csrf
             @method('PUT')
             <input type="hidden" name="bagian" value="tautan">
@@ -545,6 +559,7 @@
     </details>
 
     {{-- ===== 7. Privasi ===== --}}
+    @unless ($adminEditing)
     <details id="bagian-privasi" class="bagian-card" @if ($bukaBagian === 'privasi') open @endif>
         <summary class="bagian-head"><span class="bagian-title">Privasi</span><span class="bagian-aksi"></span></summary>
         <div class="bagian-baca">
@@ -553,7 +568,7 @@
                 <div class="baca-value">{{ $profile->izin_tampil_publik ? 'Diizinkan' : 'Tidak diizinkan' }}</div>
             </div>
         </div>
-        <form method="POST" action="{{ route('extras.profile.update') }}" id="form-privasi" class="bagian-form" novalidate>
+        <form method="POST" action="{{ $updateAction }}" id="form-privasi" class="bagian-form" novalidate>
             @csrf
             @method('PUT')
             <input type="hidden" name="bagian" value="privasi">
@@ -567,6 +582,7 @@
 
         </form>
     </details>
+    @endunless
 
     <div id="bagian-save-bar">
         <button type="submit" id="bagian-save-btn" class="btn btn-brand">Simpan</button>

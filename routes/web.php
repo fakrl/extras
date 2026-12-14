@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\AttendanceController;
 use App\Http\Controllers\Admin\CallsheetController;
 use App\Http\Controllers\Admin\CastingProjectController as AdminCastingProjectController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\ExtrasProfileController as AdminExtrasProfileController;
 use App\Http\Controllers\Admin\FeeNegotiationController as AdminFeeNegotiationController;
 use App\Http\Controllers\Admin\KeuanganProyekController;
 use App\Http\Controllers\Admin\TagController;
@@ -194,6 +195,9 @@ Route::middleware(['auth', 'role:admin,korlap,super_admin'])
         // Operasional Proyek: Admin & Super Admin (Godmode)
         Route::middleware('role:admin,super_admin')->group(function () {
             Route::get('/akun/extras', [UserManagementController::class, 'extras'])->name('admin.akun.extras');
+            Route::get('/akun/extras/asal', [UserManagementController::class, 'asalUsulExtras'])->name('admin.akun.extras.asal');
+            Route::patch('/akun/extras/{user}/asal', [UserManagementController::class, 'updateAsalUsulExtras'])
+                ->name('admin.akun.extras.asal.update');
             Route::get('/akun/extras/export', [UserManagementController::class, 'export'])->name('admin.akun.extras.export');
             // DA.1: Admin & SA (sa_mode aktif, gerbang CheckRole non-GET) bikin akun Extras manual.
             Route::post('/akun/extras', [UserManagementController::class, 'storeExtras'])->name('admin.akun.extras.store');
@@ -202,6 +206,17 @@ Route::middleware(['auth', 'role:admin,korlap,super_admin'])
             Route::get('/recap', [UserManagementController::class, 'keExtras'])->name('admin.recap.index');
             Route::get('/recap/export', [UserManagementController::class, 'keExtras'])->name('admin.recap.export');
             Route::get('/extras/{user}/profil', [UserManagementController::class, 'showProfile'])->name('admin.extras.profil');
+            Route::get('/extras/{user}/profil/edit', [AdminExtrasProfileController::class, 'edit'])->name('admin.extras.profil.edit');
+            Route::put('/extras/{user}/profil', [AdminExtrasProfileController::class, 'update'])->name('admin.extras.profil.update');
+            Route::post('/extras/{user}/profil/foto', [AdminExtrasProfileController::class, 'uploadFoto'])->name('admin.extras.profil.foto');
+            Route::post('/extras/{user}/profil/foto/ajax', [AdminExtrasProfileController::class, 'uploadFotoJson'])->name('admin.extras.profil.foto.ajax');
+            Route::post('/extras/{user}/profil/video/ajax', [AdminExtrasProfileController::class, 'uploadVideoJson'])->name('admin.extras.profil.video.ajax');
+            Route::post('/extras/{user}/profil/foto-tambahan/{slot}', [AdminExtrasProfileController::class, 'uploadFotoTambahan'])
+                ->whereNumber('slot')->name('admin.extras.profil.foto-tambahan');
+            Route::post('/extras/{user}/profil/foto-tambahan/{slot}/ajax', [AdminExtrasProfileController::class, 'uploadFotoTambahanJson'])
+                ->whereNumber('slot')->name('admin.extras.profil.foto-tambahan.ajax');
+            Route::delete('/extras/{user}/profil/foto-tambahan/{slot}', [AdminExtrasProfileController::class, 'hapusFotoTambahan'])
+                ->whereNumber('slot')->name('admin.extras.profil.foto-tambahan.hapus');
             Route::patch('/users/{user}/toggle-status', [UserManagementController::class, 'toggleStatus'])
                 ->name('admin.users.toggle-status');
             Route::patch('/users/{user}/kategori', [UserManagementController::class, 'updateKategori'])

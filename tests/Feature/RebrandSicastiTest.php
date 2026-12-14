@@ -132,12 +132,12 @@ class RebrandSicastiTest extends TestCase
         foreach (['Lowongan', 'Cara Kerja', 'FAQ'] as $teks) {
             $this->assertStringContainsString($teks, $nav);
         }
-        foreach (['Tentang PT JBTB', 'Privasi', 'Syarat dan ketentuan'] as $teks) {
+        foreach (['Tentang '.config('brand.name'), 'Privasi', 'Syarat dan ketentuan'] as $teks) {
             $this->assertStringNotContainsString($teks, $nav);
         }
 
         $footer = substr($html, strpos($html, '<footer'));
-        foreach (['Tentang PT JBTB', 'Privasi', 'Syarat dan ketentuan'] as $teks) {
+        foreach (['Tentang '.config('brand.name'), 'Privasi', 'Syarat dan ketentuan'] as $teks) {
             $this->assertStringContainsString($teks, $footer);
         }
     }
@@ -170,7 +170,7 @@ class RebrandSicastiTest extends TestCase
         $this->assertStringContainsString('Keluar', $html);
     }
 
-    public function test_dropdown_mobile_tidak_berisi_form_logout(): void
+    public function test_dropdown_mobile_berisi_dashboard_dan_logout_untuk_user_login(): void
     {
         $user = User::factory()->create(['role' => 'extras']);
         $html = $this->actingAs($user)->get('/')->assertOk()->getContent();
@@ -178,7 +178,8 @@ class RebrandSicastiTest extends TestCase
         $start = strpos($html, 'id="pill-mobile-menu"');
         $menu = substr($html, $start, strpos($html, '</div>', $start) - $start);
 
-        $this->assertStringNotContainsString('action="'.route('logout').'"', $menu);
+        $this->assertStringContainsString('/dashboard', $menu);
+        $this->assertStringContainsString('action="'.route('logout').'"', $menu);
     }
 
     public function test_landing_render_200_untuk_semua_role(): void

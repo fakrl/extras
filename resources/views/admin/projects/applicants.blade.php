@@ -344,13 +344,17 @@
                 @endforeach
             @endif
 
-            @if ($ex->fotoTambahan()->isNotEmpty() || $ex->video_profil_path || ! empty($ex->tautan_tambahan))
-                <div class="xsec">Galeri &amp; tautan</div>
+            @if ($ex->fotoTambahan()->isNotEmpty() || $ex->video_profil_path || $ex->videoEmbedUrl() || ! empty($ex->tautan_tambahan))
+                <div class="xsec">Galeri &amp; video</div>
+                @if ($embedUrl = $ex->videoEmbedUrl())
+                    <div style="margin: 8px 0; border-radius: 8px; overflow: hidden; background: #000;">
+                        <iframe style="width: 100%; aspect-ratio: 16/9; border: 0; display: block;" src="{{ $embedUrl }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+                    </div>
+                @elseif ($ex->video_profil_path)
+                    <a href="{{ route('extras.media.video', $ex) }}" target="_blank" class="btn btn-sm" style="margin-top: 8px;"><i class="ti ti-player-play"></i> Video</a>
+                @endif
                 @if ($ex->fotoTambahan()->isNotEmpty())
                     @include('partials.foto-lightbox', ['fotos' => $ex->fotoTambahan()->keys()->map(fn ($slot) => ['url' => route('extras.media.foto-tambahan', [$ex, $slot]), 'alt' => 'Foto '.$slot])->values()->all(), 'lightboxId' => 'lb-'.$app->id])
-                @endif
-                @if ($ex->video_profil_path)
-                    <a href="{{ route('extras.media.video', $ex) }}" target="_blank" class="btn btn-sm" style="margin-top: 8px;"><i class="ti ti-player-play"></i> Video</a>
                 @endif
                 @if (! empty($ex->tautan_tambahan))
                     <div style="margin-top: 8px; font-size: var(--fs-sm);">

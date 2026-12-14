@@ -164,7 +164,7 @@
         .priv-updated {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 6px 16px;
             flex-wrap: wrap;
             font-size: 13px;
             color: var(--priv-muted);
@@ -365,7 +365,6 @@
             <h1>Kebijakan Privasi &amp; Perlindungan Data</h1>
             <div class="priv-updated">
                 <span><strong>Pengendali Data:</strong> PT. JBTB Casting Creative Group (NIB terdaftar OSS)</span>
-                <span>&bull;</span>
                 <span>Terakhir diperbarui: 31 Oktober 2026 &middot; Berlaku efektif sejak 12 Oktober 2026</span>
             </div>
         </div>

@@ -98,6 +98,7 @@ class GoogleController extends Controller
             'status' => 'aktif',
             'privasi_disetujui_at' => now(),
         ]);
+        $user->forceFill(['asal_akun' => 'mandiri'])->save();
         $user->forceFill(['google_id' => $g['id'], 'email_verified_at' => now()])->save();
         ExtrasProfile::create(['user_id' => $user->id]);
 

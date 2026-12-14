@@ -4,6 +4,19 @@
 
 @include('super-admin.monitoring._gaya')
 
+@push('styles')
+<style>
+@media (max-width: 860px) {
+    .dash-tiga, .dashboard-grid-2col { min-width: 0; }
+    .dash-tiga > *, .dashboard-grid-2col > * { min-width: 0; }
+}
+@media (max-width: 640px) {
+    .dash-metrik { grid-template-columns: minmax(0, 1fr) !important; }
+    .dash-metrik > .admin-wide-metric { grid-column: auto !important; min-width: 0; }
+}
+</style>
+@endpush
+
 @section('content')
 @php $tampilAdmin = auth()->user()->bisaSebagaiAdmin() && auth()->user()->modeSa() !== 'korlap'; @endphp
 @if ($tampilAdmin)
@@ -181,7 +194,7 @@
                     </div>
                 </div>
 
-                <a href="{{ route('admin.projects.index', ['peserta' => 'nego_fee']) }}" class="metric-card" style="grid-column: span 2;">
+                <a href="{{ route('admin.projects.index', ['peserta' => 'nego_fee']) }}" class="metric-card admin-wide-metric" style="grid-column: span 2;">
                     <div class="metric-label">Sedang nego</div>
                     <div class="metric-value">{{ $perluDinego }}</div>
                 </a>

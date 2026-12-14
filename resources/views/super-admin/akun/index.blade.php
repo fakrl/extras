@@ -227,17 +227,19 @@
 <p style="font-size: var(--fs-xs); color: var(--text-muted); margin: 0 0 8px;">Akun Anda tidak ditampilkan di tabel ini.</p>
 
 @if ($modeExtras)
-    <div class="xgrid">
+    <div class="xgrid" data-motion-stagger="accounts">
         @forelse ($users as $u)
             @php $bisaProfil = $u->extrasProfile && ! $u->trashed(); @endphp
             @include('partials.extras-card', [
                 'profile' => $u->extrasProfile,
                 'user' => $u,
+                'secondaryBadge' => $u->last_login_at ? null : 'Belum pernah login',
                 'badge' => $statusBadge($u),
                 'sub' => $u->name.' · '.$sejak($u),
                 'lihat' => $bisaProfil ? ['href' => route('admin.extras.profil', $u), 'data-profil-modal' => true, 'data-aksi-dialog' => 'kelola-'.$u->id, 'data-aksi-label' => 'Kelola'] : ['onclick' => "document.getElementById('kelola-{$u->id}').showModal()"],
                 'aksi' => ['label' => 'Kelola', 'onclick' => "document.getElementById('kelola-{$u->id}').showModal()"],
                 'favorit' => ! $u->trashed(),
+                'attrs' => ['data-motion-stagger-item' => true],
             ])
         @empty
             <div style="grid-column: 1 / -1; text-align: center; color: var(--text-muted); padding: 24px 0;">Tidak ada akun yang cocok.</div>
@@ -281,9 +283,9 @@
         @include('super-admin.akun.aksi-dialogs', ['u' => $u])
     @endforeach
 @else
-    <div class="card" style="padding-top: 4px; padding-bottom: 4px;">
+    <div class="card" data-motion-stagger="accounts" style="padding-top: 4px; padding-bottom: 4px;">
         @forelse ($users as $u)
-            <div class="akun-row" style="cursor: pointer;" onclick="document.getElementById('modal-akun-preview-{{ $u->id }}').showModal()">
+            <div class="akun-row" data-motion-stagger-item style="cursor: pointer;" onclick="document.getElementById('modal-akun-preview-{{ $u->id }}').showModal()">
                 @if (! $u->is_protected && ! $u->trashed())
                     <label class="akun-avatar-wrap" onclick="event.stopPropagation()" title="Pilih {{ $u->name }}">
                         <input type="checkbox" name="user_ids[]" value="{{ $u->id }}" class="bulk-cb" form="bulk-form" aria-label="Pilih {{ $u->name }}">

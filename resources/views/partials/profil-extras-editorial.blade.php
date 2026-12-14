@@ -53,7 +53,7 @@
 .pe-foto > i { font-size: 40px; color: var(--pe-muted); }
 .pe-badge { position: absolute; left: 14px; bottom: 14px; padding: 8px 12px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; background: var(--pe-accent-bg); color: var(--pe-accent-on); }
 .pe-badge.is-off { background: var(--pe-soft); color: var(--pe-muted); }
-.pe-name { font-size: clamp(3rem, 9cqi, 7.5rem); line-height: .85; letter-spacing: -.06em; margin: 0; word-break: break-word; }
+.pe-name { font-size: clamp(2.2rem, 8.5cqi, 7.5rem); line-height: .9; letter-spacing: -.06em; margin: 0; overflow-wrap: anywhere; word-break: normal; }
 .pe-name span { color: var(--pe-accent); }
 .pe-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
 .pe-chip { border: 1px solid var(--pe-line); padding: 7px 12px; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--pe-muted); }
@@ -210,6 +210,8 @@ a.pe-exp { display: block; color: inherit; text-decoration: none; }
             <p class="pe-num">03 / Video</p>
             @if ($publik)
                 <div class="pe-box"><i class="ti ti-lock" aria-hidden="true"></i><p class="pe-serif" style="font-size: 24px; margin: 0;">Video profil</p><p class="pe-label">Tersedia untuk Client &amp; Admin</p></div>
+            @elseif ($embedUrl = $profile->videoEmbedUrl())
+                <iframe class="pe-video" src="{{ $embedUrl }}" style="border: 0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
             @elseif ($videoUrl)
                 <video class="pe-video" src="{{ $videoUrl }}" controls preload="metadata"></video>
             @else

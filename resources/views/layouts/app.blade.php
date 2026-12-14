@@ -951,6 +951,16 @@
 
         .topbar-kiri { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
         .topbar-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .portal-back { display: none; }
+        @media (max-width: 860px) {
+            .portal-back {
+                display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+                min-height: 44px; padding: 0 10px; border-radius: 999px;
+                color: var(--text-secondary); font-size: 13px; font-weight: 600;
+                white-space: nowrap;
+            }
+            .portal-back:hover { background: var(--bg-card-hover); color: var(--text-primary); }
+        }
         .topbar-actions { flex-shrink: 0; }
         .nav-burger { display: none; width: 44px; height: 44px; margin-left: -10px; flex-shrink: 0; border: 0; border-radius: 10px; background: none; color: var(--text-primary); font-size: 22px; cursor: pointer; align-items: center; justify-content: center; }
         .nav-burger:hover { background: var(--bg-card-hover); }
@@ -1141,10 +1151,38 @@
     </style>
     @stack('styles')
 </head>
-@php($navRole = auth()->user()?->modeSa() ?? auth()->user()?->role ?? 'guest')
-@php($laci = ! in_array($navRole, ['extras', 'guest'], true))
-@php($isCompact = in_array($navRole, ['admin', 'super_admin'], true))
-@php($appDock = in_array($navRole, ['extras', 'korlap'], true) ? config('app-dock.'.$navRole) : null)
+@php
+    $navRole = auth()->user()?->modeSa() ?? auth()->user()?->role ?? 'guest';
+    $laci = ! in_array($navRole, ['extras', 'guest'], true);
+    $isCompact = in_array($navRole, ['admin', 'super_admin'], true);
+    $appDock = in_array($navRole, ['extras', 'korlap'], true) ? config('app-dock.'.$navRole) : null;
+    $portalBack = null;
+    if (auth()->check()) {
+        $dashboardPath = parse_url(auth()->user()->dashboardUrl(), PHP_URL_PATH) ?: '/dashboard';
+        $currentPath = '/'.ltrim(request()->path(), '/');
+        if ($currentPath !== $dashboardPath) {
+            $refererParts = parse_url((string) request()->headers->get('referer'));
+            $refererPath = $refererParts['path'] ?? '';
+            $refererHost = strtolower($refererParts['host'] ?? request()->getHost());
+            $sameOrigin = $refererHost === strtolower(request()->getHost())
+                && (! isset($refererParts['port']) || (int) $refererParts['port'] === (int) request()->getPort())
+                && (! isset($refererParts['scheme']) || strtolower($refererParts['scheme']) === strtolower(request()->getScheme()));
+            $portalRoot = match ($navRole) {
+                'extras' => '/extras',
+                'client' => '/client',
+                'korlap', 'admin' => '/admin',
+                'super_admin' => '/super-admin',
+                default => '',
+            };
+            $samePortal = $portalRoot !== ''
+                && ($refererPath === $portalRoot || str_starts_with($refererPath, $portalRoot.'/'));
+            $backPath = $refererPath && $refererPath !== $currentPath
+                ? $refererPath.(! empty($refererParts['query']) ? '?'.$refererParts['query'] : '')
+                : null;
+            $portalBack = $sameOrigin && $samePortal && $backPath ? $backPath : $dashboardPath;
+        }
+    }
+@endphp
 <body @if($isCompact) data-density="compact" @endif @if($navRole === 'korlap') data-role="korlap" @endif @if($appDock) data-dock="1" @endif>
     <div class="app-shell {{ $laci ? 'nav-laci' : 'nav-bawah' }}">
         <aside class="sidebar" id="app-sidebar" aria-label="Menu utama">
@@ -1167,6 +1205,9 @@
                 <div class="topbar-kiri">
                     @if ($laci)
                         <button type="button" class="nav-burger" id="nav-burger" aria-controls="app-sidebar" aria-expanded="false" aria-label="Buka menu"><i class="ti ti-menu-2"></i></button>
+                    @endif
+                    @if ($portalBack)
+                        <a href="{{ $portalBack }}" class="portal-back"><i class="ti ti-arrow-left" aria-hidden="true"></i> Kembali</a>
                     @endif
                     <div class="topbar-title">@yield('title', config('brand.name'))</div>
                 </div>
@@ -1226,6 +1267,11 @@
                                 </div>
                                 @if (auth()->user()->role === 'extras')
                                     <a href="{{ route('extras.profile.edit') }}"><i class="ti ti-user"></i> Edit Profil</a>
+                                @endif
+                                @if ($appDock && count($appDock['menu_extra']))
+                                    @foreach ($appDock['menu_extra'] as $item)
+                                        <a href="{{ route($item['route']) }}"><i class="ti {{ $item['icon'] }}" aria-hidden="true"></i> {{ $item['label'] }}</a>
+                                    @endforeach
                                 @endif
                                 @unless (isset($saMonitoring) && $saMonitoring['target'])
                                     <a href="{{ route('ubah-password') }}"><i class="ti ti-lock"></i> Ubah Kata Sandi</a>
@@ -1301,79 +1347,11 @@
     @if ($appDock)
         <nav class="bottom-dock" aria-label="Navigasi bawah">
             @foreach ($appDock['items'] as $item)
-                <a href="{{ route($item['route']) }}" class="bottom-dock-item {{ request()->routeIs(...$item['active']) ? 'is-active' : '' }}">
+                <a href="{{ route($item['route']) }}" class="bottom-dock-item {{ request()->routeIs(...$item['active']) ? 'is-active' : '' }}" aria-label="{{ $item['label'] }}" title="{{ $item['label'] }}">
                     <i class="ti {{ $item['icon'] }}" aria-hidden="true"></i><span>{{ $item['label'] }}</span>
                 </a>
             @endforeach
-            <button type="button" class="bottom-dock-item" id="app-dock-menu-btn" aria-haspopup="dialog" aria-controls="app-dock-menu"><i class="ti ti-menu-2" aria-hidden="true"></i><span>Menu</span></button>
         </nav>
-
-        <dialog id="app-dock-menu" class="nav-sheet-dlg" aria-label="Menu">
-            <div class="nav-sheet-head">
-                <span class="nav-sheet-title">Menu</span>
-                <button type="button" class="nav-sheet-close" id="app-dock-menu-close" aria-label="Tutup menu"><i class="ti ti-x" aria-hidden="true"></i></button>
-            </div>
-            <div class="nav-sheet-body">
-                <div class="list-group">
-                    <a href="{{ route($appDock['account_route']) }}" class="list-row nav-sheet-account">
-                        @if (auth()->user()->isExtras() && auth()->user()->extrasProfile?->foto_profil_path)
-                            <img src="{{ route('extras.media.foto', auth()->user()->extrasProfile) }}" class="avatar-badge avatar-badge-img" alt="Foto profil">
-                        @else
-                            <div class="avatar-badge">{{ strtoupper(substr(auth()->user()->name, 0, 2)) }}</div>
-                        @endif
-                        <span>
-                            <span class="t">{{ auth()->user()->name }}</span>
-                            <span class="s">{{ auth()->user()->label() }}</span>
-                        </span>
-                        <i class="ti ti-chevron-right chev" aria-hidden="true"></i>
-                    </a>
-                </div>
-
-                @if (count($appDock['menu_extra']))
-                    <div class="list-group">
-                        @foreach ($appDock['menu_extra'] as $item)
-                            <a href="{{ route($item['route']) }}" class="list-row">
-                                <i class="ti {{ $item['icon'] }}" aria-hidden="true"></i>
-                                <span class="label">{{ $item['label'] }}</span>
-                                <i class="ti ti-chevron-right chev" aria-hidden="true"></i>
-                            </a>
-                        @endforeach
-                    </div>
-                @endif
-
-                <div class="list-group">
-                    <div class="list-row">
-                        <i class="ti ti-moon" aria-hidden="true"></i>
-                        <span class="label">Tema gelap</span>
-                        <button type="button" class="switch" role="switch" aria-checked="false" aria-label="Tema gelap" data-theme-toggle>
-                            <span class="switch-thumb"></span>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="list-group">
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="list-row list-row--danger">
-                            <i class="ti ti-logout" aria-hidden="true"></i>
-                            <span class="label">Keluar</span>
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </dialog>
-
-        <script>
-        (function () {
-            var sheet = document.getElementById('app-dock-menu');
-            var menuBtn = document.getElementById('app-dock-menu-btn');
-            var closeBtn = document.getElementById('app-dock-menu-close');
-            if (!sheet || !menuBtn) return;
-            menuBtn.addEventListener('click', function () { sheet.showModal(); });
-            sheet.addEventListener('click', function (e) { if (e.target === sheet) sheet.close(); });
-            if (closeBtn) closeBtn.addEventListener('click', function () { sheet.close(); });
-        })();
-        </script>
     @endif
 
     <script>
@@ -1887,7 +1865,10 @@
             if (closeBtn) {
                 e.stopPropagation();
                 var card = closeBtn.closest('.dash-stat-card');
-                if (card) card.classList.remove('is-open');
+                if (card) {
+                    card.classList.remove('is-open');
+                    card.classList.add('is-closed');
+                }
                 return;
             }
 
@@ -1905,11 +1886,16 @@
             if (card && card.querySelector('.dash-hover-popover')) {
                 var isOpen = card.classList.contains('is-open');
                 document.querySelectorAll('.dash-stat-card.is-open').forEach(function (c) {
-                    if (c !== card) c.classList.remove('is-open');
+                    if (c !== card) {
+                        c.classList.remove('is-open');
+                        c.classList.add('is-closed');
+                    }
                 });
                 if (isOpen) {
                     card.classList.remove('is-open');
+                    card.classList.add('is-closed');
                 } else {
+                    card.classList.remove('is-closed');
                     card.classList.add('is-open');
                 }
                 return;
@@ -1918,6 +1904,7 @@
             // Klik di luar kartu menutup semua popover yang sedang terkunci/terbuka
             document.querySelectorAll('.dash-stat-card.is-open').forEach(function (c) {
                 c.classList.remove('is-open');
+                c.classList.add('is-closed');
             });
         });
 
@@ -1931,6 +1918,7 @@
     }());
     </script>
     @stack('scripts')
+    @include('partials.motion-ui')
     <script>
         if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
             navigator.serviceWorker.register('/sw.js');

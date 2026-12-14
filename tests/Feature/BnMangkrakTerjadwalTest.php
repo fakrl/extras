@@ -18,7 +18,7 @@ class BnMangkrakTerjadwalTest extends TestCase
     private function extras(int $umurHari, bool $lengkap = false): User
     {
         $u = User::factory()->create(['role' => 'extras']);
-        $u->forceFill(['created_at' => now()->subDays($umurHari)])->save();
+        $u->forceFill(['asal_akun' => 'mandiri', 'created_at' => now()->subDays($umurHari)])->save();
         if ($lengkap) {
             ExtrasProfile::create(['user_id' => $u->id, 'foto_profil_path' => 'x.jpg', 'nik' => '3201234567890011']);
         }

@@ -17,13 +17,19 @@ class ProjectRequestController extends Controller
     /**
      * Tampilkan form pengajuan brief proyek baru oleh Client (Pintu 1).
      */
-    public function create()
+    public function create(Request $request)
     {
         $myRequests = CastingProject::query()->milikClient(auth()->user())->whereNotNull('brief_catatan')
             ->latest()
             ->get();
 
-        return view('client.projects.request', ['myRequests' => $myRequests, 'editing' => null]);
+        $template = $request->integer('template')
+            ? CastingProject::query()->milikClient($request->user())
+                ->with(['classes', 'shootingDates'])
+                ->find($request->integer('template'))
+            : null;
+
+        return view('client.projects.request', ['myRequests' => $myRequests, 'editing' => null, 'template' => $template]);
     }
 
     /**
@@ -35,7 +41,7 @@ class ProjectRequestController extends Controller
 
         $castingProject->load('classes', 'shootingDates');
 
-        return view('client.projects.request', ['myRequests' => collect(), 'editing' => $castingProject]);
+        return view('client.projects.request', ['myRequests' => collect(), 'editing' => $castingProject, 'template' => null]);
     }
 
     /**

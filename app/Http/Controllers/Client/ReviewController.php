@@ -124,6 +124,7 @@ class ReviewController extends Controller
         $genderFilter = $request->query('gender');
         $usiaMin = $request->query('usia_min');
         $usiaMax = $request->query('usia_max');
+        $cari = trim((string) $request->query('q', ''));
 
         $query = ProjectApplication::where('casting_project_id', $castingProject->id)
             ->terlihatClient()
@@ -142,6 +143,12 @@ class ReviewController extends Controller
             $query->whereIn('status_partisipasi', ['lolos', 'kontrak_ditandatangani', 'selesai_produksi']);
         } elseif ($statusFilter === 'rejected') {
             $query->where('status_partisipasi', 'ditolak');
+        }
+
+        if ($cari !== '') {
+            $query->where(fn ($q) => $q
+                ->whereHas('extras.user', fn ($u) => $u->where('username', 'like', "%{$cari}%"))
+                ->orWhereHas('castingProjectClass', fn ($k) => $k->where('nama_kelas', 'like', "%{$cari}%")));
         }
 
         if ($genderFilter) {
@@ -169,7 +176,7 @@ class ReviewController extends Controller
                 ->orWhereHas('clientReviews', fn ($r) => $r->where('client_id', $request->user()->id)->where('keputusan', 'approve')))
             ->count();
 
-        return response()->view('client.reviews.show', compact('applications', 'castingProject', 'statusFilter', 'genderFilter', 'usiaMin', 'usiaMax', 'tagDicari', 'terpilihCount'));
+        return response()->view('client.reviews.show', compact('applications', 'castingProject', 'statusFilter', 'genderFilter', 'usiaMin', 'usiaMax', 'tagDicari', 'terpilihCount', 'cari'));
     }
 
     /** BI.1: profil Extras versi Client, cuma kandidat yang sudah diajukan di proyek Client ini (D3 sementara). */

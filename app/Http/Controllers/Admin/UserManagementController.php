@@ -16,6 +16,8 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Maatwebsite\Excel\Facades\Excel;
 
 class UserManagementController extends Controller
@@ -33,8 +35,77 @@ class UserManagementController extends Controller
         $tagGroups = ExtrasCategory::perGrup();
         $mangkrakDaftar = User::mangkrak()->orderBy('created_at')->get(['id', 'name', 'username', 'email', 'created_at']);
         $mangkrakCount = $mangkrakDaftar->count();
+        $asalBelumDiperiksaCount = User::query()
+            ->where('role', User::ROLE_EXTRAS)
+            ->where('asal_akun', 'belum_diperiksa')
+            ->count();
 
-        return view('admin.akun.extras', compact('extras', 'f', 'daftar', 'perPilihan', 'tagGroups', 'mangkrakCount', 'mangkrakDaftar') + ['tagRapikan' => ExtrasCategory::perluDirapikan()->withCount('extrasProfiles')->orderBy('nama')->get()]);
+        return view('admin.akun.extras', compact('extras', 'f', 'daftar', 'perPilihan', 'tagGroups', 'mangkrakCount', 'mangkrakDaftar', 'asalBelumDiperiksaCount') + ['tagRapikan' => ExtrasCategory::perluDirapikan()->withCount('extrasProfiles')->orderBy('nama')->get()]);
+    }
+
+    public function asalUsulExtras(Request $request): View
+    {
+        $extras = User::query()
+            ->where('role', User::ROLE_EXTRAS)
+            ->where('asal_akun', 'belum_diperiksa')
+            ->orderBy('created_at')
+            ->paginate(PerHalaman::dari($request, PerHalaman::TABEL))
+            ->withQueryString();
+        $creators = User::query()
+            ->whereIn('role', [User::ROLE_ADMIN, User::ROLE_SUPER_ADMIN])
+            ->orderBy('name')
+            ->get(['id', 'name', 'username', 'role']);
+
+        return view('admin.akun.extras-asal', compact('extras', 'creators'));
+    }
+
+    public function updateAsalUsulExtras(Request $request, User $user): RedirectResponse
+    {
+        abort_unless($user->role === User::ROLE_EXTRAS, 403);
+        abort_unless($user->asal_akun === 'belum_diperiksa', 404);
+
+        $data = $request->validate([
+            'asal_akun' => ['required', Rule::in(['mandiri', 'admin'])],
+            'dibuat_oleh' => [
+                'nullable',
+                'integer',
+                Rule::exists('users', 'id')->where(fn ($query) => $query
+                    ->whereIn('role', [User::ROLE_ADMIN, User::ROLE_SUPER_ADMIN])
+                    ->whereNull('deleted_at')),
+            ],
+        ], [
+            'asal_akun.required' => 'Pilih asal akun Extras.',
+            'asal_akun.in' => 'Asal akun harus mandiri atau dibuat Admin.',
+            'dibuat_oleh.integer' => 'Pilih pembuat akun yang valid.',
+            'dibuat_oleh.exists' => 'Pembuat akun harus Admin atau Super Admin.',
+        ]);
+
+        $creatorId = $data['asal_akun'] === 'admin' ? ($data['dibuat_oleh'] ?? null) : null;
+
+        DB::transaction(function () use ($request, $data, $user, $creatorId) {
+            $updated = User::query()
+                ->whereKey($user->getKey())
+                ->where('role', User::ROLE_EXTRAS)
+                ->where('asal_akun', 'belum_diperiksa')
+                ->update([
+                    'asal_akun' => $data['asal_akun'],
+                    'dibuat_oleh' => $creatorId,
+                    'updated_at' => now(),
+                ]);
+
+            abort_unless($updated === 1, 409);
+
+            $user->refresh();
+
+            ActivityLog::record(
+                'REVIEW_USER_ORIGIN',
+                "{$request->user()->label()} {$request->user()->name} meninjau asal akun Extras @{$user->username} sebagai {$data['asal_akun']}.",
+                $user,
+                ['asal_akun' => $data['asal_akun'], 'dibuat_oleh' => $creatorId]
+            );
+        });
+
+        return redirect()->route('admin.akun.extras.asal')->with('status', "Asal akun Extras @{$user->username} berhasil ditinjau.");
     }
 
     /**
@@ -59,6 +130,10 @@ class UserManagementController extends Controller
             'role' => User::ROLE_EXTRAS,
             'status' => 'aktif',
         ]);
+        $user->forceFill([
+            'asal_akun' => 'admin',
+            'dibuat_oleh' => $request->user()->id,
+        ])->save();
 
         ExtrasProfile::create(['user_id' => $user->id]);
 

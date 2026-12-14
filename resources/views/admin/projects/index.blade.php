@@ -129,7 +129,7 @@
         <thead>
             <tr><th>Proyek</th><th class="tp-c-shoot">Shooting</th><th class="tp-c-daftar">Pendaftar</th><th class="tp-aksi" aria-label="Tindakan"></th></tr>
         </thead>
-        <tbody>
+        <tbody data-motion-stagger="lowongan">
         @foreach ($projects as $project)
             @php
                 $tahapProyek = $project->tahap();
@@ -144,7 +144,7 @@
                 $adaPerlu = $perluTindakan && ! $pudar;
                 $pernahDibuka = $project->applications_count > 0;
             @endphp
-            <tr @class(['tp-pudar' => $pudar])>
+            <tr data-motion-stagger-item @class(['tp-pudar' => $pudar])>
                 <td class="tp-c-proyek">
                     <a href="{{ route('admin.projects.show', $project) }}" class="tp-link" onclick="event.preventDefault(); document.getElementById('modal-proyek-{{ $project->id }}').showModal()" title="Klik untuk ringkasan proyek">{{ $project->nama_produksi }}</a>
                     <div class="tp-kode">

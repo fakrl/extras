@@ -37,6 +37,17 @@
 @push('styles')
 <style>
 .exd-kanan { display: contents; }
+.exd-grid .dash-stat-card.is-closed .dash-hover-popover {
+    display: none !important; opacity: 0 !important; visibility: hidden !important;
+    transform: translateY(6px) !important; pointer-events: none !important;
+}
+.exd-grid .dash-popover-close { min-width: 44px; min-height: 44px; }
+@media (max-width: 640px) {
+    .exd-grid .dash-stat-card.is-closed .dash-hover-popover { display: none !important; }
+}
+@media (max-width: 860px) {
+    .exd-grid, .exd-grid > *, .exd-grid .card { min-width: 0; max-width: 100%; }
+}
 @media (min-width: 1100px) {
     .dash-kolom.exd-grid { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
     .exd-grid > p, .exd-grid > .dash-perlu { grid-column: 1 / -1; }
@@ -72,7 +83,7 @@
     <div class="dash-pulse-strip" style="margin-bottom: 16px;">
         <div class="dash-stat-card" tabindex="0">
             <div>
-                <div style="font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 600;">
+                <div style="font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 600; padding-right: 30px;">
                     <i class="ti ti-movie"></i> Aktivitas &amp; Proyek
                 </div>
                 @php
@@ -123,11 +134,11 @@
 
         <div class="dash-stat-card" tabindex="0">
             <div>
-                <div style="font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 600;">
+                <div style="font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 600; padding-right: 30px;">
                     <i class="ti ti-wallet"></i> Dompet Honor Saya
                 </div>
                 <div style="font-size: 19px; font-weight: 700; color: var(--text-primary); margin: 3px 0 2px;">
-                    Rp {{ number_format($statKarirExtras['honor_cair'], 0, ',', '.') }}
+                    Rp <span data-motion-roll>{{ number_format($statKarirExtras['honor_cair'], 0, ',', '.') }}</span>
                 </div>
                 @php
                     $pendingHonor = $statKarirExtras['honor_konfirmasi'] + $statKarirExtras['honor_proses'];
@@ -172,7 +183,7 @@
 
         <div class="dash-stat-card" tabindex="0">
             <div>
-                <div style="font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 600;">
+                <div style="font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 600; padding-right: 30px;">
                     <i class="ti ti-award"></i> Skor Kehadiran
                 </div>
                 @if ($statKarirExtras['skor_kehadiran'] === null)

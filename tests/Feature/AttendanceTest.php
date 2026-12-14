@@ -61,6 +61,28 @@ class AttendanceTest extends TestCase
         $response->assertOk();
     }
 
+    public function test_hari_ini_timeline_does_not_expand_to_selected_shooting_date(): void
+    {
+        $application = $this->buatAplikasi();
+        $project = $application->castingProject;
+        $admin = User::findOrFail($project->admin_id);
+        $hariIni = $project->shootingDates->first();
+        $besok = $project->shootingDates()->create(['tanggal' => today()->addDay()]);
+
+        $response = $this->actingAs($admin)->get(route('admin.attendance.index', [
+            'project' => $project->id,
+            'tanggal' => $besok->id,
+            'skala' => 'hari',
+            'mulai' => today()->toDateString(),
+        ]));
+
+        $response->assertOk();
+        $this->assertSame(
+            [$hariIni->id],
+            $response->viewData('agendaEvents')->pluck('id')->all(),
+        );
+    }
+
     public function test_korlap_bisa_tandai_hadir(): void
     {
         $korlap = User::factory()->create(['role' => 'korlap']);

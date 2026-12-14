@@ -71,6 +71,7 @@
 
     @media (max-width: 768px) {
         .pill-links { display: none; }
+        .pill-actions .navbar-user-menu { display: none; }
         .pill-burger { display: flex; }
         main { padding-top: 72px; }
     }
@@ -123,9 +124,17 @@
         @foreach ($navItems as $item)
             <li><a href="{{ $item['href'] }}" data-section="{{ $item['section'] }}">{{ $item['label'] }}</a></li>
         @endforeach
-        @guest
+        @auth
+            <li><a href="/dashboard">Dashboard</a></li>
+            <li>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" style="width:100%; min-height:44px; border:none; background:none; color:var(--hp-fg); font:inherit; font-size:14px; font-weight:600; cursor:pointer; border-radius:12px;">Keluar</button>
+                </form>
+            </li>
+        @else
             <li><a href="{{ route('login') }}" class="pill-mobile-masuk">Masuk</a></li>
-        @endguest
+        @endauth
     </ul>
 </div>
 
