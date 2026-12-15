@@ -3,10 +3,40 @@
 @section('title', 'Ubah Kata Sandi')
 
 @section('content')
-<div style="max-width:480px;">
-    <h2 style="margin-bottom:20px; font-size:18px; font-weight:600;">Ubah Kata Sandi</h2>
+<div style="max-width:480px; margin-inline:auto;">
+    <h2 style="margin-bottom:20px; font-size:18px; font-weight:600;">Pengaturan Akun</h2>
+
+    <div class="card" style="padding:24px; margin-bottom:18px;">
+        <h3 style="margin:0 0 16px; font-size:16px;">Profil dan tampilan</h3>
+        <form method="POST" action="{{ route('ubah-password.update') }}" enctype="multipart/form-data">
+            @csrf
+            <input type="hidden" name="account_settings" value="1">
+            <div style="margin-bottom:16px;">
+                @if (auth()->user()->profile_photo_path)
+                    <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url(auth()->user()->profile_photo_path) }}" alt="Foto profil" width="72" height="72" style="object-fit:cover; border-radius:50%; margin-bottom:10px;">
+                @endif
+                <label for="profile-photo">Foto profil</label>
+                <input type="file" name="profile_photo" id="profile-photo" accept="image/*">
+                @error('profile_photo')<span style="color:var(--danger); font-size:12px;">{{ $message }}</span>@enderror
+            </div>
+            <div style="margin-bottom:16px;">
+                <label for="display-name">Nama tampil</label>
+                <input type="text" name="name" id="display-name" value="{{ old('name', auth()->user()->name) }}" required maxlength="120">
+                @error('name')<span style="color:var(--danger); font-size:12px;">{{ $message }}</span>@enderror
+            </div>
+            <div style="margin-bottom:20px;">
+                <label for="theme-preference">Tema</label>
+                <select name="theme_preference" id="theme-preference" required>
+                    <option value="light" @selected(old('theme_preference', auth()->user()->theme_preference ?? 'light') === 'light')>Terang</option>
+                    <option value="dark" @selected(old('theme_preference', auth()->user()->theme_preference ?? 'light') === 'dark')>Gelap</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-brand" style="width:100%;">Simpan Pengaturan</button>
+        </form>
+    </div>
 
     <div class="card" style="padding:24px;">
+        <h3 style="margin:0 0 16px; font-size:16px;">Ubah Kata Sandi</h3>
         <form method="POST" action="{{ route('ubah-password.update') }}" novalidate>
             @csrf
 

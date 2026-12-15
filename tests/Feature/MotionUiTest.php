@@ -80,9 +80,23 @@ class MotionUiTest extends TestCase
     {
         $authContent = $this->get('/login')->assertOk()->getContent();
         $this->assertStringContainsString('id="sicasti-motion-ui"', $authContent);
+        $this->assertStringContainsString('<svg class="auth-wave"', $authContent);
+        $this->assertStringContainsString('transition: d 600ms cubic-bezier', $authContent);
+        $this->assertStringContainsString('transition: transform 600ms cubic-bezier(.4, 0, .2, 1)', $authContent);
+        $this->assertStringContainsString('overflow: clip', $authContent);
+        $this->assertStringContainsString('transform: translateX(122.2222%)', $authContent);
+        $this->assertStringContainsString('transform: translateX(-81.8182%)', $authContent);
+        $this->assertStringNotContainsString('transition: left 600ms', $authContent);
+        $this->assertStringNotContainsString('transition: width 600ms', $authContent);
+        $this->assertStringContainsString('prefers-reduced-motion: reduce', $authContent);
+        $this->assertStringContainsString('auth-mobile-leave', $authContent);
         $this->assertStringContainsString('transition: opacity 150ms ease-out', $authContent);
         $this->assertStringContainsString('transition-duration: 220ms, 220ms, 220ms, 220ms, 220ms;', $authContent);
         $this->assertStringContainsString('(timestamp - startedAt) / 220', $authContent);
+
+        $registerContent = $this->get('/register')->assertOk()->getContent();
+        $this->assertStringContainsString('auth-shell--register', $registerContent);
+        $this->assertStringContainsString('<svg class="auth-wave"', $registerContent);
 
         $extras = User::factory()->create(['role' => 'extras']);
         ExtrasProfile::create(['user_id' => $extras->id]);
@@ -93,5 +107,15 @@ class MotionUiTest extends TestCase
             ->getContent();
 
         $this->assertStringContainsString('id="sicasti-motion-ui"', $appContent);
+        $this->assertStringContainsString('theme-circle-reveal', $appContent);
+        $this->assertStringContainsString('window.sicastiThemeTransition', $appContent);
+        $this->assertStringContainsString('startViewTransition', $appContent);
+        $this->assertStringContainsString('theme-fade-out', $appContent);
+        $this->assertStringContainsString('prefers-reduced-motion: reduce', $appContent);
+        $this->assertStringContainsString('(hover: hover) and (pointer: fine)', $appContent);
+        $this->assertStringContainsString('transform: translateY(-4px) scale(1.01)', $appContent);
+        $this->assertStringContainsString('transform: scale(.985)', $appContent);
+        $this->assertStringContainsString('index * 40', $appContent);
+        $this->assertStringContainsString('.dash-stat-card strong', $appContent);
     }
 }

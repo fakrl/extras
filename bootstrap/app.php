@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Middleware\AuditDevSuperAdmin;
 use App\Http\Middleware\CekAkunAktif;
 use App\Http\Middleware\CekPersetujuanPrivasi;
 use App\Http\Middleware\CheckRole;
+use App\Http\Middleware\DevUserContext;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\ViewAs;
 use App\Http\Middleware\WajibGantiPassword;
@@ -28,6 +30,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToGroup('web', CekPersetujuanPrivasi::class);
         // BD.6: setelah WajibGantiPassword (cek pakai SA asli), sebelum CheckRole route (role dicek pakai akun target).
         $middleware->appendToGroup('web', ViewAs::class);
+        $middleware->appendToGroup('web', DevUserContext::class);
+        $middleware->appendToGroup('web', AuditDevSuperAdmin::class);
 
         // Trusted proxy diatur di config/trustedproxy.php (bukan di sini -
         // env() di bootstrap tidak kebaca kalau config:cache dipakai).

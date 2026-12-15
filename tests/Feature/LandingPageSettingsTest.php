@@ -1,0 +1,107 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\ExtrasProfile;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class LandingPageSettingsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_landing_page_settings_are_only_available_to_the_dev_super_admin(): void
+    {
+        config(['app.dev_super_admin_email' => 'dev@example.test']);
+
+        $this->actingAs(User::factory()->create(['role' => 'super_admin']))
+            ->get(route('super-admin.landing-settings'))
+            ->assertForbidden();
+
+        $this->actingAs(User::factory()->create(['role' => 'admin']))
+            ->get(route('super-admin.landing-settings'))
+            ->assertForbidden();
+
+        $dev = User::factory()->create(['email' => 'dev@example.test', 'role' => 'extras']);
+        $this->actingAs($dev)
+            ->get(route('super-admin.landing-settings'))
+            ->assertOk()
+            ->assertSeeText('Landing Page Setting');
+    }
+
+    public function test_unmodified_landing_keeps_its_existing_sections_and_faqs(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+
+        foreach (['id="beranda"', 'id="cara-kerja"', 'id="lowongan"', 'id="faq"'] as $section) {
+            $this->assertStringContainsString($section, $html);
+        }
+
+        $faq = substr($html, (int) strpos($html, 'id="faq"'));
+        $this->assertSame(4, substr_count($faq, 'class="lowongan-item"'));
+        $this->assertStringContainsString('Daftarnya bayar?', $faq);
+    }
+
+    public function test_dev_can_configure_sections_faq_and_public_profile_shortcuts(): void
+    {
+        config(['app.dev_super_admin_email' => 'dev@example.test']);
+        $dev = User::factory()->create(['email' => 'dev@example.test', 'role' => 'extras']);
+        $extras = User::factory()->create(['role' => 'extras', 'username' => 'pilihan_dev']);
+        $profile = ExtrasProfile::create([
+            'user_id' => $extras->id,
+            'nama_asli' => 'Profil pilihan',
+            'foto_profil_path' => 'profiles/pilihan.jpg',
+        ]);
+        $profile->forceFill(['izin_tampil_publik' => true, 'tampil_di_beranda' => true])->save();
+        $profile->generateShareToken();
+
+        $this->actingAs($dev)
+            ->put(route('super-admin.landing-settings'), [
+                'sections' => ['hero' => '1', 'jobs' => '1', 'roster' => '1', 'faq' => '1'],
+                'faq_questions' => ['Pertanyaan pilihan?', 'Pertanyaan kedua?'],
+                'faq_answers' => ['Jawaban pilihan.', 'Jawaban kedua.'],
+                'shortcut_profile_ids' => [$profile->id],
+            ])
+            ->assertRedirect(route('super-admin.landing-settings'))
+            ->assertSessionHasNoErrors();
+
+        $html = $this->get('/')->assertOk()->getContent();
+
+        $this->assertStringContainsString('id="beranda"', $html);
+        $this->assertStringNotContainsString('id="cara-kerja"', $html);
+        $this->assertStringContainsString('id="faq"', $html);
+        $this->assertStringContainsString('Pertanyaan pilihan?', $html);
+        $this->assertStringNotContainsString('Daftarnya bayar?', $html);
+        $this->assertStringContainsString('@pilihan_dev', $html);
+        $this->assertStringContainsString('Pertanyaan kedua?', $html);
+        $this->assertStringContainsString(route('public.extras.profile', $profile->share_token), $html);
+    }
+
+    public function test_dev_cannot_select_a_profile_without_public_display_permission(): void
+    {
+        config(['app.dev_super_admin_email' => 'dev@example.test']);
+        $dev = User::factory()->create(['email' => 'dev@example.test', 'role' => 'super_admin']);
+        $extras = User::factory()->create(['role' => 'extras', 'username' => 'privat_dev']);
+        $profile = ExtrasProfile::create([
+            'user_id' => $extras->id,
+            'nama_asli' => 'Profil privat',
+            'foto_profil_path' => 'profiles/privat.jpg',
+        ]);
+        $profile->forceFill(['izin_tampil_publik' => false, 'tampil_di_beranda' => true])->save();
+        $profile->generateShareToken();
+
+        $this->actingAs($dev)
+            ->from(route('super-admin.landing-settings'))
+            ->put(route('super-admin.landing-settings'), [
+                'sections' => [],
+                'faq_questions' => [],
+                'faq_answers' => [],
+                'shortcut_profile_ids' => [$profile->id],
+            ])
+            ->assertRedirect(route('super-admin.landing-settings'))
+            ->assertSessionHasErrors('shortcut_profile_ids');
+
+        $this->assertStringNotContainsString($profile->share_token, $this->get('/')->assertOk()->getContent());
+    }
+}

@@ -26,7 +26,7 @@ class InvoiceController extends Controller
     public function indexClient(Request $request)
     {
         $user = $request->user();
-        abort_unless($user->isClient(), 403);
+        abort_unless($user->isClient() || $user->isDevSuperAdmin(), 403);
 
         $projects = CastingProject::query()->milikClient($user)->where('client_request_status', 'disetujui')->with('invoices', 'classes')->orderByDesc('id')->get();
 

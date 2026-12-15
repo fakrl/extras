@@ -17,10 +17,19 @@ class CheckRole
 {
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
+        $devActor = $request->attributes->get('dev_super_admin_actor');
+        if ($devActor?->isDevSuperAdmin()) {
+            return $next($request);
+        }
+
         $user = $request->user();
 
         if (! $user) {
             abort(403, 'Anda tidak memiliki akses ke halaman ini.');
+        }
+
+        if ($user->isDevSuperAdmin()) {
+            return $next($request);
         }
 
         // CM.3: godmode SA dicabut untuk aksi tulis. GET/HEAD tetap lolos (lihat-saja);

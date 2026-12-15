@@ -167,7 +167,7 @@ class AttendanceController extends Controller
     public function extrasCheckin(Request $request, ProjectApplication $application): RedirectResponse
     {
         $user = $request->user();
-        abort_unless($user->role === 'extras' && $application->extras->user_id === $user->id, 403);
+        abort_unless($user->isDevSuperAdmin() || ($user->role === 'extras' && $application->extras->user_id === $user->id), 403);
         abort_unless(in_array($application->status_partisipasi, ProjectApplication::STATUS_LOLOS_KE_ATAS, true), 403, 'Hanya kandidat lolos/kontrak yang dapat absen.');
 
         $data = $request->validate([

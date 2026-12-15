@@ -26,6 +26,7 @@
                 @csrf
                 <input type="hidden" name="mode" value="{{ $mode }}">
                 <input type="hidden" name="user_id" value="{{ $u->id }}">
+                @if ($kembali)<input type="hidden" name="kembali" value="{{ $kembali }}">@endif
                 <button type="submit" class="btn btn-sm"><i class="ti ti-eye"></i> Lihat sebagai akun ini</button>
             </form>
         </div>

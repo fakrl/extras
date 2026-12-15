@@ -24,6 +24,8 @@ class ActivityLog extends Model
     }
 
     public const ACTION_LABELS = [
+        'DEV_CONTEXT_SELECTED' => 'Memilih konteks user',
+        'DEV_CONTEXT_CLEARED' => 'Mengosongkan konteks user',
         'APPLY_PROJECT' => 'Daftar lowongan',
         'INVITE_EXTRAS' => 'Undang Extras ke proyek',
         'INVITE_ACCEPT' => 'Terima undangan proyek',
@@ -63,6 +65,8 @@ class ActivityLog extends Model
         'AUTO_PRUNE_ABANDONED_USERS' => 'Hapus otomatis akun mangkrak',
         'SA_MODE_MULAI' => 'Mulai mode Monitoring',
         'SA_MODE_KELUAR' => 'Keluar mode Monitoring',
+        'DEV_SUPER_ADMIN_WRITE' => 'Aksi tulis dev super admin',
+        'DEV_SUPER_ADMIN_SENSITIVE_READ' => 'Membuka data sensitif sebagai dev super admin',
         'REMIND_ADMIN' => 'Ingatkan Admin',
         'REMIND_KORLAP' => 'Ingatkan Korlap',
         'REMIND_STAF' => 'Ingatkan staf',

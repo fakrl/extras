@@ -4,6 +4,7 @@
     $hrefLowongan = $isHome ? '#lowongan' : route('home').'#lowongan';
     $hrefCaraKerja = $isHome ? '#cara-kerja' : route('home').'#cara-kerja';
     $hrefFaq = $isHome ? '#faq' : route('home').'#faq';
+    $landingSectionVisible = fn (string $section): bool => ! $isHome || ! isset($landingSections) || ($landingSections[$section] ?? true);
     $kontakWa = config('app.kontak.wa');
     $kontakEmail = config('app.kontak.email');
 @endphp
@@ -50,9 +51,9 @@
         <div>
             <p class="lp-footer-label">Navigasi</p>
             <ul class="lp-footer-links">
-                <li><a href="{{ $hrefLowongan }}">Lowongan</a></li>
-                <li><a href="{{ $hrefCaraKerja }}">Cara Kerja</a></li>
-                <li><a href="{{ $hrefFaq }}">FAQ</a></li>
+                @if ($landingSectionVisible('jobs'))<li><a href="{{ $hrefLowongan }}">Lowongan</a></li>@endif
+                @if ($landingSectionVisible('how_it_works'))<li><a href="{{ $hrefCaraKerja }}">Cara Kerja</a></li>@endif
+                @if ($landingSectionVisible('faq'))<li><a href="{{ $hrefFaq }}">FAQ</a></li>@endif
             </ul>
         </div>
         <div>

@@ -18,7 +18,7 @@ class AkunClientController extends Controller
     public function index(Request $request): View
     {
         $q = trim((string) $request->query('q'));
-        $clients = User::query()
+        $clients = User::query()->bukanDevSuperAdmin()
             ->where('role', User::ROLE_CLIENT)
             ->when($q !== '', fn ($w) => $w->where(fn ($s) => $s->where('name', 'like', "%{$q}%")
                 ->orWhere('nama_perusahaan', 'like', "%{$q}%")

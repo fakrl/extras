@@ -274,7 +274,7 @@
     @include('partials.landing-sections-style')
 </head>
 <body id="atas">
-    @include('partials.pill-nav', ['page' => 'home'])
+    @include('partials.pill-nav', ['page' => 'home', 'landingSections' => $landingSections])
 
     <button type="button" class="theme-toggle-btn theme-toggle-float" id="theme-toggle" aria-label="Ganti tema" aria-pressed="false">
         <i class="ti ti-moon" id="theme-icon"></i>
@@ -282,6 +282,7 @@
 
     <main>
     {{-- Hero 2-Kolom (Faktual, Bahasa Sehari-hari, Foto Roster Nyata) --}}
+    @if ($landingSections['hero'] ?? true)
     <div class="hero" id="beranda">
         <div class="hero-inner">
             <div class="lp-hero-grid{{ $castExtras->isEmpty() ? ' lp-hero-grid-no-photos' : '' }}">
@@ -298,10 +299,10 @@
                     <div class="cta-row">
                         @guest
                             <a href="{{ route('register') }}" class="btn-brand">Daftar jadi extras <i class="ti ti-arrow-right"></i></a>
-                            <a href="#lowongan" class="btn-outline">Lihat lowongan <i class="ti ti-arrow-down"></i></a>
+                            <a href="{{ ($landingSections['jobs'] ?? true) ? '#lowongan' : route('register') }}" class="btn-outline">Lihat lowongan <i class="ti ti-arrow-down"></i></a>
                         @else
                             @if (auth()->user()->role === 'extras')
-                                <a href="#lowongan" class="btn-brand">Lihat lowongan <i class="ti ti-arrow-right"></i></a>
+                                <a href="{{ ($landingSections['jobs'] ?? true) ? '#lowongan' : route('extras.projects.index') }}" class="btn-brand">Lihat lowongan <i class="ti ti-arrow-right"></i></a>
                             @else
                                 <a href="/dashboard" class="btn-brand">Buka dashboard <i class="ti ti-arrow-right"></i></a>
                             @endif
@@ -354,8 +355,10 @@
             </div>
         </div>
     </div>
+    @endif
 
     {{-- Cara Kerja (3 Kolom Faktual) --}}
+    @if ($landingSections['how_it_works'] ?? true)
     <div class="services-section" id="cara-kerja">
         <div class="services-inner">
             <div class="services-split-head">
@@ -382,8 +385,10 @@
             </div>
         </div>
     </div>
+    @endif
 
     {{-- Lowongan Casting --}}
+    @if ($landingSections['jobs'] ?? true)
     <div class="lowongan-section" id="lowongan">
         <div class="lowongan-inner">
             <div class="lp-lowongan-header">
@@ -470,15 +475,23 @@
             @endif
         </div>
     </div>
+    @endif
 
     {{-- Cast (Roster Talent Extras) --}}
-    @if ($castTampil)
+    @if (($landingSections['roster'] ?? true) && $castTampil)
     <section class="cast-section" id="cast" aria-labelledby="cast-judul">
         <div class="hp-sec-head">
             <div>
                 <h2 class="hp-sec-title font-editorial" id="cast-judul">Roster talent extras</h2>
             </div>
         </div>
+        @if ($landingShortcutProfiles->isNotEmpty())
+            <nav class="cast-selected-shortcuts" aria-label="Shortcut profil extras pilihan" style="display: flex; flex-wrap: wrap; gap: 8px; margin: 0 5% 18px;">
+                @foreach ($landingShortcutProfiles as $profile)
+                    <a href="{{ route('public.extras.profile', $profile->share_token) }}" class="cast-chip">{{ '@'.$profile->user->username }}</a>
+                @endforeach
+            </nav>
+        @endif
         @include('partials.cast-fragment')
         @if ($castAdaLebih)
             <div style="text-align: center; margin-top: 24px;">
@@ -491,7 +504,7 @@
     @endif
 
     {{-- Portofolio --}}
-    @if ($portofolio->isNotEmpty())
+    @if (($landingSections['portfolio'] ?? true) && $portofolio->isNotEmpty())
     <section class="porto-section" id="portofolio" aria-labelledby="porto-judul">
         <div class="hp-sec-head">
             <div>
@@ -505,7 +518,7 @@
             <div class="marquee" data-carousel tabindex="0" aria-label="Daftar portofolio, geser untuk lihat semua">
                 <div class="marquee-track">
                     @foreach ($portofolio as $p)
-                        @php $gambar = $p->poster_path; @endphp
+                        @php $gambar = $landingPortfolioPoster ?: $p->poster_path; @endphp
                         <article class="porto-card">
                             <div class="porto-img">
                                 @if ($gambar)
@@ -527,53 +540,31 @@
     @endif
 
     {{-- FAQ (4 Accordion Bersih) --}}
+    @if ($landingSections['faq'] ?? true)
     <div class="lowongan-section" id="faq" aria-label="Pertanyaan umum">
         <div class="lowongan-inner" style="max-width: 780px;">
             <div style="text-align: center; margin-bottom: 28px;">
                 <h2 class="section-title font-editorial">Pertanyaan yang sering ditanyakan</h2>
             </div>
             <div class="lowongan-list">
-                <details class="lowongan-item">
-                    <summary class="lowongan-summary">
-                        <span style="flex: 1; font-size: 15px; font-weight: 600; color: var(--hp-fg);">Daftarnya bayar?</span>
-                        <span class="lowongan-chevron" aria-hidden="true"><i class="ti ti-plus"></i></span>
-                    </summary>
-                    <div class="lowongan-detail">
-                        <p class="section-body" style="margin: 0;">Gratis.</p>
-                    </div>
-                </details>
-                <details class="lowongan-item">
-                    <summary class="lowongan-summary">
-                        <span style="flex: 1; font-size: 15px; font-weight: 600; color: var(--hp-fg);">Kapan honor dibayar?</span>
-                        <span class="lowongan-chevron" aria-hidden="true"><i class="ti ti-plus"></i></span>
-                    </summary>
-                    <div class="lowongan-detail">
-                        <p class="section-body" style="margin: 0;">Setelah kontrak ditandatangani dan produksi berjalan; status transfer bisa kamu cek dan konfirmasi di aplikasi.</p>
-                    </div>
-                </details>
-                <details class="lowongan-item">
-                    <summary class="lowongan-summary">
-                        <span style="flex: 1; font-size: 15px; font-weight: 600; color: var(--hp-fg);">Kalau batal ikut gimana?</span>
-                        <span class="lowongan-chevron" aria-hidden="true"><i class="ti ti-plus"></i></span>
-                    </summary>
-                    <div class="lowongan-detail">
-                        <p class="section-body" style="margin: 0;">Batal kurang dari 2 hari sebelum shooting dihitung batal mendadak; 3 kali batal mendadak membuat akun dinonaktifkan.</p>
-                    </div>
-                </details>
-                <details class="lowongan-item">
-                    <summary class="lowongan-summary">
-                        <span style="flex: 1; font-size: 15px; font-weight: 600; color: var(--hp-fg);">Data KTP dan rekening aman?</span>
-                        <span class="lowongan-chevron" aria-hidden="true"><i class="ti ti-plus"></i></span>
-                    </summary>
-                    <div class="lowongan-detail">
-                        <p class="section-body" style="margin: 0;">Disimpan terenkripsi dan hanya dipakai untuk kontrak dan pembayaran; tidak terlihat oleh Client.</p>
-                    </div>
-                </details>
+                @foreach ($landingFaqs as $faq)
+                    <details class="lowongan-item">
+                        <summary class="lowongan-summary">
+                            <span style="flex: 1; font-size: 15px; font-weight: 600; color: var(--hp-fg);">{{ $faq['question'] }}</span>
+                            <span class="lowongan-chevron" aria-hidden="true"><i class="ti ti-plus"></i></span>
+                        </summary>
+                        <div class="lowongan-detail">
+                            <p class="section-body" style="margin: 0;">{{ $faq['answer'] }}</p>
+                        </div>
+                    </details>
+                @endforeach
             </div>
         </div>
     </div>
+    @endif
 
     {{-- Kolaborasi (Dua Jalur Inquiries) --}}
+    @if ($landingSections['collaboration'] ?? true)
     <div class="lp-dual-section" style="padding: 0 5% 56px;">
         <div style="max-width: 1100px; margin: 0 auto;">
             <div class="lp-inquiry-box">
@@ -595,7 +586,7 @@
                                 </a>
                                 <p style="margin: 10px 0 0; font-size: 12.5px; color: rgba(244, 243, 238, 0.72);">Data KTP dan rekening disimpan terenkripsi, tidak terlihat oleh Client.</p>
                             @else
-                                <a href="#lowongan" class="btn-brand" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none;">
+                                <a href="{{ ($landingSections['jobs'] ?? true) ? '#lowongan' : route('extras.projects.index') }}" class="btn-brand" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none;">
                                     Lihat lowongan casting <i class="ti ti-arrow-right"></i>
                                 </a>
                             @endguest
@@ -618,17 +609,19 @@
                                     <i class="ti ti-user-check"></i> Masuk
                                 </a>
                             @endguest
-                            <a href="#kontak" class="btn-outline" style="color: #F4F3EE; border-color: rgba(255,255,255,0.25); text-decoration: none;">
-                                Hubungi agensi
-                            </a>
+                            @if ($landingSections['contact'] ?? true)
+                                <a href="#kontak" class="btn-outline" style="color: #F4F3EE; border-color: rgba(255,255,255,0.25); text-decoration: none;">Hubungi agensi</a>
+                            @endif
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+    @endif
 
     {{-- Contact Section --}}
+    @if ($landingSections['contact'] ?? true)
     @php
         $kontakWa = config('app.kontak.wa');
         $kontakEmail = config('app.kontak.email');
@@ -662,9 +655,10 @@
             </div>
         </div>
     </section>
+    @endif
     </main>
 
-    @include('partials.landing-footer', ['page' => 'home'])
+    @include('partials.landing-footer', ['page' => 'home', 'landingSections' => $landingSections])
 
     <script>
     // Carousel geser manual: drag mouse/trackpad, swipe native di touch.
@@ -787,9 +781,13 @@
 
         tema.addEventListener('click', function () {
             var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-            document.documentElement.setAttribute('data-theme', next);
-            try { localStorage.setItem('jbtb-theme-v2', next); } catch (e) {}
-            ikon(next);
+            var updateTheme = function () {
+                document.documentElement.setAttribute('data-theme', next);
+                try { localStorage.setItem('jbtb-theme-v2', next); } catch (e) {}
+                ikon(next);
+            };
+            if (window.sicastiThemeTransition) window.sicastiThemeTransition(next, tema, updateTheme);
+            else updateTheme();
         });
 
         var userMenu = document.getElementById('navbar-user-menu');

@@ -96,8 +96,10 @@ class PaymentController extends Controller
      */
     public function konfirmasi(Request $request, ProjectApplication $application): RedirectResponse
     {
+        $user = $request->user();
         abort_unless(
-            $request->user()->role === 'extras' && $application->extras_id === $request->user()->extrasProfile->id,
+            $user->isDevSuperAdmin()
+                || ($user->role === 'extras' && $application->extras_id === $user->extrasProfile?->id),
             403
         );
         $this->guardStatusLolos($application);
@@ -159,10 +161,10 @@ class PaymentController extends Controller
 
     public function sengketa(Request $request, ProjectApplication $application): RedirectResponse
     {
-        $isExtrasOwner = $request->user()->role === 'extras'
-            && $application->extras_id === $request->user()->extrasProfile?->id;
-
         $user = $request->user();
+        $isExtrasOwner = $user->isDevSuperAdmin()
+            || ($user->role === 'extras' && $application->extras_id === $user->extrasProfile?->id);
+
         $isAdminPengelola = $user->bisaSebagaiAdmin() && $user->modeSa() !== 'korlap' && $application->castingProject->dikelolaOleh($user);
         abort_unless($isExtrasOwner || $isAdminPengelola, 403, 'Proyek ini bukan tanggung jawab Anda.');
         $this->guardStatusLolos($application);

@@ -25,6 +25,14 @@ class ViewAs
     {
         View::share('saMonitoring', null);
 
+        if ($request->user()?->isDevSuperAdmin()) {
+            if ($request->hasSession()) {
+                $request->session()->forget(['sa_mode', 'sa_view_user_id', 'sa_kembali']);
+            }
+
+            return $next($request);
+        }
+
         if (! $request->hasSession() || ! $request->session()->has('sa_mode')) {
             return $next($request);
         }

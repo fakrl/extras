@@ -27,7 +27,7 @@ class AdminManagementController extends Controller
     {
         $f = FilterAkun::dari($request);
 
-        $users = FilterAkun::terapkan(User::query()->where('id', '!=', auth()->id()), $f)
+        $users = FilterAkun::terapkan(User::query()->bukanDevSuperAdmin()->where('id', '!=', auth()->id()), $f)
             ->with(['extrasProfile.categories', 'aktivitasTerakhir'])
             ->paginate($f['role'] === User::ROLE_EXTRAS ? PerHalaman::dari($request, PerHalaman::KARTU) : PerHalaman::dari($request, PerHalaman::TABEL))
             ->withQueryString();
@@ -332,7 +332,7 @@ class AdminManagementController extends Controller
      */
     public function restore(int $id): RedirectResponse
     {
-        $user = User::withTrashed()->findOrFail($id);
+        $user = User::withTrashed()->bukanDevSuperAdmin()->findOrFail($id);
         $this->guardTarget($user);
 
         $user->restore();
@@ -352,7 +352,7 @@ class AdminManagementController extends Controller
             'action' => ['required', 'in:aktifkan,nonaktifkan'],
         ]);
 
-        $users = User::whereIn('id', $data['user_ids'])
+        $users = User::bukanDevSuperAdmin()->whereIn('id', $data['user_ids'])
             ->where('id', '!=', auth()->id())
             ->get()
             ->filter(fn ($u) => ! $u->is_protected);
@@ -383,6 +383,6 @@ class AdminManagementController extends Controller
 
     private function guardTarget(User $user): void
     {
-        abort_if($user->is_protected || $user->id === auth()->id(), 403);
+        abort_if($user->isDevSuperAdmin() || $user->is_protected || $user->id === auth()->id(), 403);
     }
 }

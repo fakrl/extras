@@ -13,6 +13,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -32,6 +33,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Gate::before(fn (?User $user): ?bool => $user?->isDevSuperAdmin() ? true : null);
+
         Event::listen(Login::class, RecordUserLogin::class);
 
         // View pagination default Laravel butuh Tailwind (nggak dipakai di sini) -> ikon panah
@@ -42,7 +45,7 @@ class AppServiceProvider extends ServiceProvider
         View::composer('layouts.auth', function ($view) {
             $view->with([
                 'authStats' => [
-                    'talent' => User::query()->where('role', User::ROLE_EXTRAS)->where('status', 'aktif')->count(),
+                    'talent' => User::query()->bukanDevSuperAdmin()->where('role', User::ROLE_EXTRAS)->where('status', 'aktif')->count(),
                     'lowongan' => CastingProject::lowonganTerbuka()->count(),
                 ],
                 'authQuote' => Arr::random(config('brand.quotes', ['Tiap cerita dimulai dari satu kesempatan.'])),

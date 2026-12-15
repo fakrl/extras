@@ -17,8 +17,9 @@ class GlobalSearchController extends Controller
         $proyek = CastingProject::where('nama_produksi', 'like', "%$q%")
             ->limit(5)->get(['id', 'nama_produksi', 'status']);
 
-        $akun = User::where('name', 'like', "%$q%")
-            ->orWhere('email', 'like', "%$q%")
+        $akun = User::bukanDevSuperAdmin()
+            ->where(fn ($users) => $users->where('name', 'like', "%$q%")
+                ->orWhere('email', 'like', "%$q%"))
             ->limit(5)->get(['id', 'name', 'email', 'role']);
 
         return response()->json([

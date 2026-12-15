@@ -189,12 +189,12 @@ class CastingProject extends Model
     /** BM.1: 1 proyek = 1 akun Client; satu-satunya cek akses Client ke proyek. */
     public function milikClient(User $user): bool
     {
-        return $user->isClient() && (int) $this->client_id === $user->id;
+        return $user->isDevSuperAdmin() || ($user->isClient() && (int) $this->client_id === $user->id);
     }
 
     public function scopeMilikClient($query, User $user)
     {
-        return $query->where('casting_projects.client_id', $user->id);
+        return $user->isDevSuperAdmin() ? $query : $query->where('casting_projects.client_id', $user->id);
     }
 
     /**
@@ -204,6 +204,10 @@ class CastingProject extends Model
      */
     public function dikelolaOleh(User $user): bool
     {
+        if ($user->isDevSuperAdmin()) {
+            return true;
+        }
+
         if ($user->isSuperAdmin()) {
             return $user->modeSa() !== null;
         }
@@ -214,6 +218,10 @@ class CastingProject extends Model
 
     public function scopeDikelolaOleh($query, User $user)
     {
+        if ($user->isDevSuperAdmin()) {
+            return $query;
+        }
+
         if ($user->isSuperAdmin()) {
             return $user->modeSa() !== null ? $query : $query->whereRaw('1 = 0');
         }

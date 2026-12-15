@@ -28,14 +28,14 @@ class UserManagementController extends Controller
         $f = self::filterExtras($request);
         $daftar = $request->query('tampil') === 'daftar';
         $perPilihan = $daftar ? PerHalaman::TABEL : PerHalaman::KARTU;
-        $extras = FilterAkun::terapkan(User::query(), $f)
+        $extras = FilterAkun::terapkan(User::query()->bukanDevSuperAdmin(), $f)
             ->with(['extrasProfile' => fn ($q) => $q->withProyekSelesai()->withBatalMendadak()->withTerpilih(), 'extrasProfile.user:id,username', 'extrasProfile.categories'])
             ->paginate(PerHalaman::dari($request, $perPilihan))
             ->withQueryString();
         $tagGroups = ExtrasCategory::perGrup();
         $mangkrakDaftar = User::mangkrak()->orderBy('created_at')->get(['id', 'name', 'username', 'email', 'created_at']);
         $mangkrakCount = $mangkrakDaftar->count();
-        $asalBelumDiperiksaCount = User::query()
+        $asalBelumDiperiksaCount = User::query()->bukanDevSuperAdmin()
             ->where('role', User::ROLE_EXTRAS)
             ->where('asal_akun', 'belum_diperiksa')
             ->count();
@@ -45,13 +45,13 @@ class UserManagementController extends Controller
 
     public function asalUsulExtras(Request $request): View
     {
-        $extras = User::query()
+        $extras = User::query()->bukanDevSuperAdmin()
             ->where('role', User::ROLE_EXTRAS)
             ->where('asal_akun', 'belum_diperiksa')
             ->orderBy('created_at')
             ->paginate(PerHalaman::dari($request, PerHalaman::TABEL))
             ->withQueryString();
-        $creators = User::query()
+        $creators = User::query()->bukanDevSuperAdmin()
             ->whereIn('role', [User::ROLE_ADMIN, User::ROLE_SUPER_ADMIN])
             ->orderBy('name')
             ->get(['id', 'name', 'username', 'role']);
@@ -197,6 +197,8 @@ class UserManagementController extends Controller
 
     public function toggleStatus(User $user): RedirectResponse
     {
+        abort_if($user->isDevSuperAdmin(), 403);
+
         abort_unless(
             in_array($user->role, ['client', 'extras'], true),
             403,

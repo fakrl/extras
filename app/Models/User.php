@@ -25,7 +25,7 @@ use Illuminate\Support\Str;
 // tapi karena tidak ada route/controller yang nerima 'role'/'status' mentah
 // dari $request->all(); RegisterController & AdminManagementController
 // selalu set literal/hasil validasi enum, bukan pass-through raw input.
-#[Fillable(['name', 'nama_perusahaan', 'email', 'username', 'password', 'wajib_ganti_password', 'role', 'status', 'nomor_wa', 'honor_nominal', 'privasi_disetujui_at'])]
+#[Fillable(['name', 'nama_perusahaan', 'email', 'username', 'password', 'wajib_ganti_password', 'role', 'status', 'nomor_wa', 'honor_nominal', 'privasi_disetujui_at', 'profile_photo_path', 'theme_preference'])]
 // nomor_wa masuk Hidden, bukan super rahasia (bukan NIK/rekening), tapi
 // Kebijakan privasi: kontak Extras tidak ditampilkan untuk
 // Client; defense-in-depth kalau nanti ada endpoint yang serialize
@@ -36,6 +36,21 @@ class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, SoftDeletes;
+
+    protected static function booted(): void
+    {
+        static::updating(function (self $user): void {
+            if ($user->isDevSuperAdmin() && $user->isDirty('status') && $user->status !== 'aktif') {
+                abort(403, 'Akun dev super admin tidak dapat dinonaktifkan.');
+            }
+        });
+
+        static::deleting(function (self $user): void {
+            if ($user->isDevSuperAdmin()) {
+                abort(403, 'Akun dev super admin tidak dapat dihapus.');
+            }
+        });
+    }
 
     /**
      * Get the attributes that should be cast.
@@ -147,10 +162,29 @@ class User extends Authenticatable
 
     public const HARI_MANGKRAK = 30;
 
+    public function scopeBukanDevSuperAdmin($query)
+    {
+        $email = mb_strtolower(trim((string) config('app.dev_super_admin_email')));
+        if ($email === '') {
+            return $query;
+        }
+
+        $column = $query->getModel()->qualifyColumn('email');
+
+        return $query->where(fn ($q) => $q->whereNull($column)->orWhereRaw("LOWER({$column}) <> ?", [$email]));
+    }
+
+    public function isDevSuperAdmin(): bool
+    {
+        $email = trim((string) config('app.dev_super_admin_email'));
+
+        return $email !== '' && strcasecmp(trim((string) $this->email), $email) === 0;
+    }
+
     /** Rule Prune: Extras >30 hari, profil tidak lengkap, 0 pendaftaran. BN.2: $hari lebih kecil = "akan mangkrak". */
     public function scopeMangkrak($query, int $hari = self::HARI_MANGKRAK)
     {
-        return $query->where('role', self::ROLE_EXTRAS)
+        return $query->bukanDevSuperAdmin()->where('role', self::ROLE_EXTRAS)
             ->where('asal_akun', 'mandiri')
             ->where('created_at', '<=', now()->subDays($hari))
             ->whereDoesntHave('extrasProfile.applications')
@@ -176,6 +210,10 @@ class User extends Authenticatable
     {
         $n = 0;
         foreach ($users as $u) {
+            if ($u->isDevSuperAdmin()) {
+                continue;
+            }
+
             $u->extrasProfile?->categories()->detach();
             $u->extrasProfile?->forceDelete();
             $u->forceDelete();
@@ -244,7 +282,7 @@ class User extends Authenticatable
 
     public function isSuperAdmin(): bool
     {
-        return $this->role === self::ROLE_SUPER_ADMIN;
+        return $this->role === self::ROLE_SUPER_ADMIN || $this->isDevSuperAdmin();
     }
 
     public function isAdmin(): bool
@@ -264,7 +302,7 @@ class User extends Authenticatable
 
     public function isAnyAdmin(): bool
     {
-        return in_array($this->role, [
+        return $this->isDevSuperAdmin() || in_array($this->role, [
             self::ROLE_SUPER_ADMIN,
             self::ROLE_ADMIN,
             self::ROLE_KORLAP,
@@ -274,17 +312,21 @@ class User extends Authenticatable
     // SPEC BD.6 / D10: godmode Super Admin untuk aksi Admin & Korlap. isAdmin()/isKorlap() tetap murni.
     public function bisaSebagaiAdmin(): bool
     {
-        return $this->isAdmin() || $this->isSuperAdmin();
+        return $this->isDevSuperAdmin() || $this->isAdmin() || $this->isSuperAdmin();
     }
 
     public function bisaSebagaiKorlap(): bool
     {
-        return $this->isKorlap() || $this->isSuperAdmin();
+        return $this->isDevSuperAdmin() || $this->isKorlap() || $this->isSuperAdmin();
     }
 
     // Mode Monitoring aktif (admin|korlap) kalau user ini Super Admin; null selain itu.
     public function modeSa(): ?string
     {
+        if ($this->isDevSuperAdmin()) {
+            return null;
+        }
+
         $mode = request()->hasSession() ? request()->session()->get('sa_mode') : null;
 
         return $this->isSuperAdmin() && in_array($mode, [self::ROLE_ADMIN, self::ROLE_KORLAP], true) ? $mode : null;

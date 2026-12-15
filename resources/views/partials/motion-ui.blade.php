@@ -1,4 +1,61 @@
 <style>
+    .dash-stat-card,
+    .metric-card,
+    .lp-job-card {
+        transform: translateY(0) scale(1);
+        box-shadow: var(--motion-card-shadow, none);
+        transition: transform 180ms ease-out, box-shadow 180ms ease-out;
+        transform-origin: center;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .dash-stat-card:hover,
+        .metric-card:hover,
+        .lp-job-card:hover {
+            transform: translateY(-4px) scale(1.01);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, .14);
+        }
+
+        .dash-stat-card:hover .ti,
+        .metric-card:hover .ti,
+        .lp-job-card:hover .ti {
+            transform: translateY(-1px);
+        }
+
+        .dash-stat-card:hover .ti-arrow-right,
+        .metric-card:hover .ti-arrow-right,
+        .lp-job-card:hover .ti-arrow-right {
+            transform: translateX(3px);
+        }
+    }
+
+    .dash-stat-card:active,
+    .metric-card:active,
+    .lp-job-card:active {
+        transform: scale(.985);
+    }
+
+    .dash-stat-card .ti,
+    .metric-card .ti,
+    .lp-job-card .ti {
+        transition: transform 180ms ease-out;
+    }
+
+    html.theme-fade,
+    html.theme-fade body {
+        transition: opacity 140ms ease-out;
+    }
+
+    html.theme-fade.theme-fade-out { opacity: .72; }
+
+    @keyframes theme-circle-reveal {
+        from { clip-path: circle(0 at var(--theme-origin-x, 50%) var(--theme-origin-y, 50%)); }
+        to { clip-path: circle(150vmax at var(--theme-origin-x, 50%) var(--theme-origin-y, 50%)); }
+    }
+
+    ::view-transition-old(root) { animation: none; }
+    ::view-transition-new(root) { animation: theme-circle-reveal 520ms ease-out both; }
+
     @keyframes sicasti-stagger-enter {
         from { opacity: 0; translate: 0 8px; }
         to { opacity: 1; translate: 0 0; }
@@ -47,6 +104,12 @@
 
     @media (prefers-reduced-motion: reduce) {
         [data-motion-stagger-item].motion-stagger-entered { animation: none !important; }
+        .dash-stat-card, .metric-card, .lp-job-card,
+        .dash-stat-card .ti, .metric-card .ti, .lp-job-card .ti,
+        html.theme-fade, html.theme-fade body,
+        ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; transition: none !important; }
+        .dash-stat-card:hover, .metric-card:hover, .lp-job-card:hover,
+        .dash-stat-card:active, .metric-card:active, .lp-job-card:active { transform: none !important; box-shadow: none !important; }
         dialog { opacity: 1; translate: none; scale: 1; transition: none !important; }
         dialog::backdrop { transition: none !important; }
     }
@@ -57,7 +120,7 @@
         var reducedMotion = window.matchMedia
             ? window.matchMedia('(prefers-reduced-motion: reduce)')
             : { matches: false };
-        var rollTargets = '.auth-trust-chip strong, .kpi-angka, .metric-value, .viz-center-num, .viz-legend-val, [data-motion-roll]';
+        var rollTargets = '.auth-trust-chip strong, .dash-stat-card strong, .kpi-angka, .metric-value, .viz-center-num, .viz-legend-val, [data-motion-roll]';
         var initializedRolls = new WeakSet();
         var activeRolls = new Set();
         var staggerObservers = new WeakMap();
@@ -166,6 +229,14 @@
         function initializeMotion(root) {
             if (!root || (root.nodeType !== 1 && root.nodeType !== 9)) return;
 
+            var motionCards = root.matches && root.matches('.dash-stat-card, .metric-card, .lp-job-card')
+                ? [root]
+                : root.querySelectorAll ? root.querySelectorAll('.dash-stat-card, .metric-card, .lp-job-card') : [];
+            motionCards.forEach(function (item) {
+                item.setAttribute('data-motion-stagger-item', '');
+                if (item.parentElement) item.parentElement.setAttribute('data-motion-stagger', 'dashboard-cards');
+            });
+
             if (root.nodeType === 1 && root.matches('[data-motion-stagger]')) {
                 watchStaggerContainer(root);
             }
@@ -182,6 +253,29 @@
         }
 
         initializeMotion(document);
+
+        window.sicastiThemeTransition = function (nextTheme, button, update) {
+            var root = document.documentElement;
+            var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var rect = button && button.getBoundingClientRect ? button.getBoundingClientRect() : null;
+            if (rect) {
+                root.style.setProperty('--theme-origin-x', (rect.left + rect.width / 2) + 'px');
+                root.style.setProperty('--theme-origin-y', (rect.top + rect.height / 2) + 'px');
+            }
+            if (reduced || !document.startViewTransition) {
+                if (reduced) { update(); return; }
+                root.classList.add('theme-fade', 'theme-fade-out');
+                window.setTimeout(function () {
+                    update();
+                    window.requestAnimationFrame(function () {
+                        root.classList.remove('theme-fade-out');
+                        window.setTimeout(function () { root.classList.remove('theme-fade'); }, 160);
+                    });
+                }, 100);
+                return;
+            }
+            document.startViewTransition(update);
+        };
 
         var contentObserver = new MutationObserver(function (records) {
             records.forEach(function (record) {

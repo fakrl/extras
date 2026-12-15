@@ -41,6 +41,7 @@ use App\Http\Controllers\SuperAdmin\ActivityLogController;
 use App\Http\Controllers\SuperAdmin\AdminManagementController;
 use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboardController;
 use App\Http\Controllers\SuperAdmin\GlobalSearchController;
+use App\Http\Controllers\SuperAdmin\LandingPageSettingController;
 use App\Http\Controllers\SuperAdmin\ModeRoleController;
 use App\Http\Controllers\SuperAdmin\MonitoringController;
 use App\Http\Controllers\SuperAdmin\ProjectAssignmentController;
@@ -331,6 +332,8 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('super-admin')->group(fu
 // ==================== SUPER ADMIN ====================
 
 Route::middleware(['auth', 'role:super_admin'])->prefix('super-admin')->group(function () {
+    Route::get('/landing-settings', [LandingPageSettingController::class, 'edit'])->name('super-admin.landing-settings');
+    Route::put('/landing-settings', [LandingPageSettingController::class, 'update'])->name('super-admin.landing-settings.update');
     Route::get('/dashboard', [SuperAdminDashboardController::class, 'index'])->name('super-admin.dashboard');
 
     // CX.2: rute persetujuan diarahkan ke tab Menunggu Keputusan di Proyek (dengan query param jika ada).

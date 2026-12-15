@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\CastingProject;
 use App\Models\ExtrasCategory;
 use App\Models\ExtrasProfile;
+use App\Support\LandingPageSettings;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
@@ -15,7 +16,8 @@ class HomeController extends Controller
 
     public function index(Request $request)
     {
-        $cast = $this->dataCast($request);
+        $landingSettings = LandingPageSettings::current();
+        $cast = $this->dataCast($request, $landingSettings['shortcut_profile_ids']);
 
         if ($request->ajax() || $request->query('fragmen') === 'cast') {
             return response()->view('partials.cast-fragment', $cast)
@@ -35,7 +37,7 @@ class HomeController extends Controller
 
         $totalCastingDibuka = $allTerbuka->count();
         $totalPeranDibuka = $allTerbuka->sum(fn ($p) => $p->totalKuota());
-        $totalTalentTerdaftar = ExtrasProfile::count();
+        $totalTalentTerdaftar = ExtrasProfile::whereHas('user', fn ($q) => $q->bukanDevSuperAdmin())->count();
         $rentangDeadline = $allTerbuka->isEmpty() ? null : $this->rentangDeadline($allTerbuka->min('deadline'), $allTerbuka->max('deadline'));
 
         $portofolio = CastingProject::where('tampil_portofolio', true)
@@ -46,10 +48,23 @@ class HomeController extends Controller
             ->take(self::PORTO_MAKS)
             ->get();
 
+        $landingShortcutProfiles = ExtrasProfile::tampilDiBeranda()
+            ->whereIn('id', $landingSettings['shortcut_profile_ids'])
+            ->with('user:id,username')
+            ->get(['id', 'user_id', 'share_token'])
+            ->sortBy(fn (ExtrasProfile $profile) => array_search($profile->id, $landingSettings['shortcut_profile_ids'], true))
+            ->values();
+        $landingSections = $landingSettings['sections'];
+        $landingSections['faq'] = $landingSections['faq'] && $landingSettings['faqs'] !== [];
+
         return view('welcome', array_merge(compact(
             'proyekTerbuka', 'adaLebih', 'portofolio',
-            'totalCastingDibuka', 'totalPeranDibuka', 'totalTalentTerdaftar', 'rentangDeadline'
-        ), $cast));
+            'totalCastingDibuka', 'totalPeranDibuka', 'totalTalentTerdaftar', 'rentangDeadline', 'landingShortcutProfiles'
+        ), $cast, [
+            'landingSections' => $landingSections,
+            'landingFaqs' => $landingSettings['faqs'],
+            'landingPortfolioPoster' => $landingSettings['portfolio_poster'],
+        ]));
     }
 
     /**
@@ -57,18 +72,29 @@ class HomeController extends Controller
      * diperlakukan persis sama seperti tanpa filter, tanpa bocor info lewat beda perilaku).
      * Dipakai render halaman penuh maupun respons fragmen AJAX (?fragmen=cast), satu sumber markup.
      */
-    private function dataCast(Request $request): array
+    private function dataCast(Request $request, array $shortcutProfileIds = []): array
     {
         $grupPublik = array_values(array_diff(array_keys(ExtrasCategory::GRUP), ExtrasCategory::GRUP_PRIVAT));
         $totalPool = ExtrasProfile::tampilDiBeranda()->count();
 
-        if ($totalPool < 4) {
-            return ['castTampil' => false, 'castExtras' => collect(), 'castChips' => collect(), 'castKategoriAktif' => null, 'castAdaLebih' => false];
-        }
-
         $kategori = $request->query('kategori');
         $kategoriAktif = is_string($kategori) && ExtrasCategory::where('nama', $kategori)->whereIn('grup', $grupPublik)->exists()
             ? $kategori : null;
+
+        $selectedQuery = ExtrasProfile::tampilDiBeranda()
+            ->whereIn('id', $shortcutProfileIds)
+            ->with(['user:id,username', 'categories' => fn ($q) => $q->whereIn('grup', $grupPublik)]);
+        if ($kategoriAktif) {
+            $selectedQuery->whereHas('categories', fn ($q) => $q->where('nama', $kategoriAktif)->whereIn('grup', $grupPublik));
+        }
+        $selectedExtras = $selectedQuery->get(['id', 'user_id', 'share_token'])
+            ->sortBy(fn (ExtrasProfile $profile) => array_search($profile->id, $shortcutProfileIds, true))
+            ->take(self::CAST_TAMPIL)
+            ->values();
+
+        if ($totalPool < 4 && $selectedExtras->isEmpty()) {
+            return ['castTampil' => false, 'castExtras' => collect(), 'castChips' => collect(), 'castKategoriAktif' => null, 'castAdaLebih' => false];
+        }
 
         $query = ExtrasProfile::tampilDiBeranda()
             ->with(['user:id,username', 'categories' => fn ($q) => $q->whereIn('grup', $grupPublik)]);
@@ -84,16 +110,37 @@ class HomeController extends Controller
             ->values()
             ->all();
 
-        if ($excludeIds !== [] && $totalMatching > self::CAST_TAMPIL) {
-            $fresh = (clone $query)->whereNotIn('id', $excludeIds)->inRandomOrder()->limit(self::CAST_TAMPIL)->get(['id', 'user_id', 'share_token']);
-            if ($fresh->count() < self::CAST_TAMPIL) {
-                $sisa = (clone $query)->whereIn('id', $excludeIds)->inRandomOrder()->limit(self::CAST_TAMPIL - $fresh->count())->get(['id', 'user_id', 'share_token']);
-                $castExtras = $fresh->concat($sisa);
+        if ($selectedExtras->isEmpty()) {
+            if ($excludeIds !== [] && $totalMatching > self::CAST_TAMPIL) {
+                $fresh = (clone $query)->whereNotIn('id', $excludeIds)->inRandomOrder()->limit(self::CAST_TAMPIL)->get(['id', 'user_id', 'share_token']);
+                if ($fresh->count() < self::CAST_TAMPIL) {
+                    $sisa = (clone $query)->whereIn('id', $excludeIds)->inRandomOrder()->limit(self::CAST_TAMPIL - $fresh->count())->get(['id', 'user_id', 'share_token']);
+                    $castExtras = $fresh->concat($sisa);
+                } else {
+                    $castExtras = $fresh;
+                }
             } else {
-                $castExtras = $fresh;
+                $castExtras = $query->inRandomOrder()->limit(self::CAST_TAMPIL)->get(['id', 'user_id', 'share_token']);
             }
         } else {
-            $castExtras = $query->inRandomOrder()->limit(self::CAST_TAMPIL)->get(['id', 'user_id', 'share_token']);
+            $availableSlots = self::CAST_TAMPIL - $selectedExtras->count();
+            $randomQuery = (clone $query)->whereNotIn('id', $selectedExtras->pluck('id'));
+            if ($excludeIds !== []) {
+                $randomQuery->whereNotIn('id', $excludeIds);
+            }
+            $randomExtras = $availableSlots > 0
+                ? $randomQuery->inRandomOrder()->limit($availableSlots)->get(['id', 'user_id', 'share_token'])
+                : collect();
+            if ($randomExtras->count() < $availableSlots && $excludeIds !== [] && $totalMatching > self::CAST_TAMPIL) {
+                $sisa = (clone $query)
+                    ->whereNotIn('id', $selectedExtras->pluck('id'))
+                    ->whereIn('id', $excludeIds)
+                    ->inRandomOrder()
+                    ->limit($availableSlots - $randomExtras->count())
+                    ->get(['id', 'user_id', 'share_token']);
+                $randomExtras = $randomExtras->concat($sisa);
+            }
+            $castExtras = $selectedExtras->concat($randomExtras)->take(self::CAST_TAMPIL)->values();
         }
 
         $urutanGrup = array_keys(ExtrasCategory::GRUP);
@@ -106,7 +153,7 @@ class HomeController extends Controller
             ->take(8);
 
         return [
-            'castTampil' => true,
+            'castTampil' => $totalPool >= 4 || $selectedExtras->isNotEmpty(),
             'castExtras' => $castExtras,
             'castChips' => $castChips,
             'castKategoriAktif' => $kategoriAktif,

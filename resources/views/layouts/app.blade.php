@@ -14,7 +14,7 @@
     <link rel="icon" sizes="32x32" href="{{ asset('images/brand/favicon-32.png') }}" type="image/png">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <script>document.documentElement.classList.add('no-anim'); try { document.documentElement.setAttribute('data-theme', localStorage.getItem('jbtb-theme-v2') || 'light'); if (localStorage.getItem('jbtb-sidebar') === 'ringkas') document.documentElement.classList.add('sb-ringkas'); } catch (e) {}</script>
+    <script>document.documentElement.classList.add('no-anim'); try { document.documentElement.setAttribute('data-theme', localStorage.getItem('jbtb-theme-v2') || @json(auth()->user()?->theme_preference ?? 'light')); if (localStorage.getItem('jbtb-sidebar') === 'ringkas') document.documentElement.classList.add('sb-ringkas'); } catch (e) {}</script>
     <title>@yield('title', config('brand.name'))</title>
     <link rel="icon" href="{{ asset('images/brand/favicon.png') }}" type="image/png">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -27,14 +27,23 @@
         .no-anim, .no-anim * { transition: none !important; }
         a { color: inherit; text-decoration: none; }
 
-        .app-shell { display: flex; min-height: 100vh; }
+        .app-shell { display: flex; min-height: 100vh; gap: 16px; }
 
         /* CT.3: Sidebar M3 Navigation Drawer */
         .sidebar {
             width: 240px;
+            align-self: flex-start;
+            position: sticky;
+            top: 16px;
+            height: calc(100vh - 32px);
+            max-height: calc(100dvh - 32px);
+            margin: 16px 0 16px 16px;
             flex-shrink: 0;
             background-color: var(--md-surface-container-low, var(--bg-sidebar));
-            border-right: 1px solid var(--md-outline-variant, var(--border-color));
+            border: 1px solid var(--md-outline-variant, var(--border-color));
+            border-radius: var(--md-shape-xl, 28px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.14);
+            overflow-y: auto;
             padding: 16px 12px;
             display: flex;
             flex-direction: column;
@@ -201,6 +210,12 @@
         .navbar-user-menu-info span { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 4px; }
 
         .content { padding: 24px 28px; flex: 1; }
+        .content:has(> .card):not(:has(> .card ~ .card)) > .card {
+            width: min(100%, 900px);
+            margin-inline: auto;
+        }
+        .content > .row:has(> .col:only-child) { justify-content: center; }
+        .content > .row:has(> .col:only-child) > .col { flex: 0 1 900px; max-width: 100%; }
 
         .card {
             background: var(--md-surface-container-low, var(--bg-card));
@@ -1007,10 +1022,11 @@
 
         /* CT.3.2: HP ≤ 860 px — Extras & Korlap bottom navigation bar M3; SA/Admin/Client modal drawer M3 */
         @media (max-width: 860px) {
-            .app-shell { flex-direction: column; }
+            .app-shell { flex-direction: column; gap: 0; }
             .nav-bawah .sidebar,
             body[data-role="korlap"] .sidebar {
                 position: fixed; bottom: 0; left: 0; right: 0; top: auto;
+                margin: 0;
                 width: 100%; height: 68px;
                 min-height: calc(68px + env(safe-area-inset-bottom));
                 flex-direction: row; align-items: center;
@@ -1076,6 +1092,7 @@
 
             .nav-laci .sidebar {
                 position: fixed; top: 0; bottom: 0; left: 0; z-index: 400;
+                margin: 0;
                 width: min(300px, 86vw); overflow-y: auto; overscroll-behavior: contain;
                 transform: translateX(-100%); visibility: hidden;
                 transition: transform .2s ease, visibility 0s .2s;
@@ -1152,7 +1169,8 @@
     @stack('styles')
 </head>
 @php
-    $navRole = auth()->user()?->modeSa() ?? auth()->user()?->role ?? 'guest';
+    $devSuperAdminActor = request()->attributes->get('dev_super_admin_actor');
+    $navRole = ($devSuperAdminActor?->isDevSuperAdmin() || auth()->user()?->isDevSuperAdmin()) ? 'dev' : (auth()->user()?->modeSa() ?? auth()->user()?->role ?? 'guest');
     $laci = ! in_array($navRole, ['extras', 'guest'], true);
     $isCompact = in_array($navRole, ['admin', 'super_admin'], true);
     $appDock = in_array($navRole, ['extras', 'korlap'], true) ? config('app-dock.'.$navRole) : null;
@@ -1191,7 +1209,11 @@
                 <span>SiCasti</span>
                 <button type="button" class="sidebar-toggle" id="sidebar-toggle" aria-controls="app-sidebar" aria-pressed="false" aria-label="Ringkas sidebar" title="Ringkas sidebar"><i class="ti ti-layout-sidebar-left-collapse"></i></button>
             </div>
-            @include('partials.sidebar-' . $navRole)
+            @if ($navRole === 'dev')
+                @include('partials.sidebar-dev')
+            @else
+                @include('partials.sidebar-' . $navRole)
+            @endif
             @if ($laci)
                 <button type="button" class="sidebar-link sidebar-tema" data-theme-toggle><i class="ti ti-moon"></i> Ganti tema</button>
             @endif
@@ -1287,6 +1309,7 @@
             </div>
 
             <main class="content">
+                @include('partials.dev-context-picker')
                 @isset($saMonitoring)
                     <div class="sa-mode-banner" role="status">
                         <span>
@@ -1357,6 +1380,8 @@
     <script>
         (function () {
             document.addEventListener('DOMContentLoaded', function () {
+                var themePreference = document.getElementById('theme-preference');
+                if (themePreference) themePreference.addEventListener('change', function () { try { localStorage.setItem('jbtb-theme-v2', this.value); } catch (e) {} });
                 requestAnimationFrame(function () { requestAnimationFrame(function () { document.documentElement.classList.remove('no-anim'); }); });
                 var ikon = function (t) {
                     document.querySelectorAll('[data-theme-toggle]').forEach(function (b) { b.setAttribute('aria-pressed', t === 'dark'); });
@@ -1367,9 +1392,13 @@
                 document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
                     btn.addEventListener('click', function () {
                         var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-                        document.documentElement.setAttribute('data-theme', next);
-                        try { localStorage.setItem('jbtb-theme-v2', next); } catch (e) {}
-                        ikon(next);
+                        var updateTheme = function () {
+                            document.documentElement.setAttribute('data-theme', next);
+                            try { localStorage.setItem('jbtb-theme-v2', next); } catch (e) {}
+                            ikon(next);
+                        };
+                        if (window.sicastiThemeTransition) window.sicastiThemeTransition(next, btn, updateTheme);
+                        else updateTheme();
                     });
                 });
             });

@@ -22,12 +22,22 @@
     @include('partials.brand-tokens')
     <style>
         body { display: block; min-height: 100vh; padding: 0; }
-        .auth-shell { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: 45fr 55fr; }
+        .auth-theme-toggle { position: fixed; z-index: 5; top: 20px; right: 20px; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border-color); border-radius: 50%; background: var(--bg-card); color: var(--text-primary); box-shadow: 0 4px 16px rgba(0,0,0,.12); cursor: pointer; }
+        .auth-theme-toggle:hover { background: var(--bg-card-hover); }
+        @media (prefers-reduced-motion: reduce) { .auth-theme-toggle { transition: none; } }
+        .auth-shell {
+            height: 100vh; height: 100dvh; min-height: 100vh; min-height: 100dvh; position: relative; overflow: clip;
+        }
+        .auth-shell--register .auth-brand-panel { transform: translateX(122.2222%); }
+        .auth-shell--register .auth-form-panel { transform: translateX(-81.8182%); }
         .auth-brand-panel {
+            position: absolute; inset-block: 0; left: 0; width: 45%; z-index: 1; overflow-y: auto;
             display: flex; flex-direction: column; justify-content: space-between;
             gap: 32px; padding: clamp(32px, 5vw, 72px);
             background: var(--bg-sidebar); color: var(--text-primary);
-            border-right: 1px solid var(--border-color);
+            border-inline: 1px solid var(--border-color);
+            transition: transform 600ms cubic-bezier(.4, 0, .2, 1);
+            will-change: transform;
         }
         .auth-brand-panel .auth-brand { color: inherit; margin: 0; min-height: 44px; }
         .auth-brand-panel .logo { width: 40px; height: 40px; }
@@ -43,11 +53,20 @@
             color: var(--text-secondary); font-size: 13px; font-weight: 600; text-decoration: none;
         }
         .auth-trust-chip strong { color: var(--text-primary); }
-        .auth-form-panel { display: flex; align-items: center; justify-content: center; min-width: 0; padding: 32px; }
+        .auth-form-panel { position: absolute; inset-block: 0; left: 45%; width: 55%; display: flex; align-items: center; justify-content: center; min-width: 0; padding: 32px; overflow-y: auto; transition: transform 600ms cubic-bezier(.4, 0, .2, 1); will-change: transform; }
+        .auth-wave { position: absolute; z-index: 2; top: 0; left: 45%; width: 48px; height: 100%; transform: translateX(-1px); pointer-events: none; transition: transform 600ms cubic-bezier(.4, 0, .2, 1); }
+        .auth-wave path {
+            fill: var(--bg-sidebar);
+            d: path('M0 0 C34 120 14 230 31 350 C47 470 14 560 30 690 C42 790 20 900 0 1000 L0 0 Z');
+            transition: d 600ms cubic-bezier(.4, 0, .2, 1);
+        }
+        .auth-shell--register .auth-wave path { d: path('M0 0 C20 120 38 230 18 350 C6 470 37 560 17 690 C8 790 34 900 0 1000 L0 0 Z'); }
+        .auth-shell--register .auth-wave { transform: translateX(calc(10vw - 1px)) scaleX(-1); }
         a { color: var(--accent-strong); }
         .auth-card {
             width: 100%;
             max-width: 480px;
+            margin-block: auto;
             background: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: 18px;
@@ -114,8 +133,10 @@
         .auth-back:hover { color: var(--accent); }
         .auth-footer a { display: inline-flex; align-items: center; min-height: 44px; }
         @media (max-width: 1023px) {
-            .auth-shell { grid-template-columns: 1fr; align-content: start; }
-            .auth-brand-panel { gap: 14px; padding: 22px 24px; border-right: 0; border-bottom: 1px solid var(--border-color); }
+            .auth-shell { height: auto; min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: 1fr; align-content: start; overflow: visible; }
+            .auth-wave { display: none; }
+            .auth-brand-panel, .auth-form-panel { position: static; width: auto; transform: none; transition: none; will-change: auto; }
+            .auth-brand-panel { gap: 14px; padding: 22px 24px; border-inline: 0; border-bottom: 1px solid var(--border-color); }
             .auth-brand-copy { max-width: 760px; padding: 0; }
             .auth-brand-copy h2 { max-width: none; margin-bottom: 6px; font-size: 24px; }
             .auth-brand-copy p { font-size: 14px; }
@@ -132,13 +153,20 @@
             .auth-form-panel { padding: 24px; }
             .auth-card { padding: 24px; border-radius: 14px; }
         }
+        @media (max-width: 1023px) {
+            .auth-shell.auth-mobile-leave { opacity: 0; transition: opacity 200ms ease-out; }
+        }
+        @media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+            .auth-brand-panel, .auth-form-panel, .auth-wave, .auth-wave path { transition-duration: 0.01ms; }
+        }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
         }
     </style>
 </head>
 <body>
-    <div class="auth-shell">
+    <button type="button" class="auth-theme-toggle" data-theme-toggle aria-label="Ganti tema" aria-pressed="false" title="Ganti tema"><i class="ti ti-moon" aria-hidden="true"></i></button>
+    <div class="auth-shell @if (request()->routeIs('register')) auth-shell--register @endif">
         <aside class="auth-brand-panel">
             <a href="{{ route('home') }}" class="auth-brand" style="text-decoration: none;" aria-label="{{ config('brand.name') }}, ke beranda">
                 <span class="logo" role="img" aria-label="Logo {{ config('brand.name') }}"></span>
@@ -154,6 +182,9 @@
                 <a class="auth-trust-chip" href="{{ route('home') }}#lowongan"><strong>{{ number_format($authStats['talent']) }}</strong> talent terdaftar</a>
             </div>
         </aside>
+        <svg class="auth-wave" viewBox="0 0 48 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path d="M0 0 C34 120 14 230 31 350 C47 470 14 560 30 690 C42 790 20 900 0 1000 L0 0 Z"></path>
+        </svg>
         <main class="auth-form-panel">
             <div class="auth-card">
                 <a href="{{ route('home') }}" class="auth-back"><i class="ti ti-arrow-left" aria-hidden="true"></i> Beranda</a>
@@ -177,6 +208,44 @@
     </div>
     @stack('scripts')
     @include('partials.motion-ui')
+    <script>
+        (function () {
+            var button = document.querySelector('[data-theme-toggle]');
+            if (!button) return;
+            var syncThemeToggle = function (theme) {
+                button.setAttribute('aria-pressed', theme === 'dark');
+                button.querySelector('i').className = theme === 'dark' ? 'ti ti-sun' : 'ti ti-moon';
+            };
+            syncThemeToggle(document.documentElement.getAttribute('data-theme'));
+            button.addEventListener('click', function () {
+                var theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-theme', theme);
+                try { localStorage.setItem('jbtb-theme-v2', theme); } catch (e) {}
+                syncThemeToggle(theme);
+            });
+        }());
+    </script>
+    <script>
+        (function () {
+            var shell = document.querySelector('.auth-shell');
+            var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+            var target = shell.classList.contains('auth-shell--register') ? @json(route('login')) : @json(route('register'));
+            document.querySelectorAll('a[href="' + target + '"]').forEach(function (link) {
+                link.addEventListener('click', function (event) {
+                    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || reducedMotion.matches) return;
+                    event.preventDefault();
+                    var mobile = window.matchMedia('(max-width: 1023px)').matches;
+                    if (mobile) {
+                        shell.classList.add('auth-mobile-leave');
+                        window.setTimeout(function () { window.location.assign(target); }, 200);
+                        return;
+                    }
+                    shell.classList.toggle('auth-shell--register');
+                    window.setTimeout(function () { window.location.assign(target); }, 600);
+                });
+            });
+        }());
+    </script>
     <script>
         var authGreeting = document.querySelector('[data-auth-greeting]');
         if (authGreeting) {

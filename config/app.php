@@ -28,6 +28,8 @@ return [
 
     'env' => env('APP_ENV', 'production'),
 
+    'dev_super_admin_email' => env('DEV_SUPER_ADMIN_EMAIL', ''),
+
     /*
     |--------------------------------------------------------------------------
     | Application Debug Mode

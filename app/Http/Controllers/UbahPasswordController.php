@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 class UbahPasswordController extends Controller
 {
@@ -22,6 +23,33 @@ class UbahPasswordController extends Controller
     public function update(Request $request)
     {
         $user = $request->user();
+
+        if ($request->boolean('account_settings')) {
+            $data = $request->validate([
+                'name' => ['required', 'string', 'max:120'],
+                'profile_photo' => ['nullable', 'image', 'max:2048'],
+                'theme_preference' => ['required', 'in:light,dark'],
+            ], [
+                'name.required' => 'Nama tampilan wajib diisi.',
+                'name.max' => 'Nama tampilan maksimal 120 karakter.',
+                'profile_photo.image' => 'Foto profil harus berupa gambar.',
+                'profile_photo.max' => 'Ukuran foto maksimal 2 MB.',
+                'theme_preference.in' => 'Tema yang dipilih tidak tersedia.',
+            ]);
+
+            $changes = ['name' => $data['name'], 'theme_preference' => $data['theme_preference']];
+            if ($request->hasFile('profile_photo')) {
+                $oldPhoto = $user->profile_photo_path;
+                $changes['profile_photo_path'] = $request->file('profile_photo')->store('profile-photos', 'public');
+                if ($oldPhoto) {
+                    Storage::disk('public')->delete($oldPhoto);
+                }
+            }
+
+            $user->update($changes);
+
+            return back()->with('status', 'Pengaturan akun berhasil disimpan.');
+        }
 
         // BO.2: akun daftar via Google belum punya password → boleh set pertama tanpa password lama.
         $request->validate([

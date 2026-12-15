@@ -4,12 +4,15 @@
     $hrefLowongan = $isHome ? '#lowongan' : route('home').'#lowongan';
     $hrefCaraKerja = $isHome ? '#cara-kerja' : route('home').'#cara-kerja';
     $hrefFaq = $isHome ? '#faq' : route('home').'#faq';
+    $landingSections = $landingSections ?? null;
+    $landingSectionVisible = fn (string $section): bool => ! is_array($landingSections) || ($landingSections[$section] ?? true);
     $navItems = [
-        ['href' => route('home'), 'section' => 'beranda', 'label' => 'Beranda'],
-        ['href' => $hrefLowongan, 'section' => 'lowongan', 'label' => 'Lowongan'],
-        ['href' => $hrefCaraKerja, 'section' => 'cara-kerja', 'label' => 'Cara Kerja'],
-        ['href' => $hrefFaq, 'section' => 'faq', 'label' => 'FAQ'],
+        ['href' => route('home'), 'section' => 'beranda', 'label' => 'Beranda', 'visible' => $landingSectionVisible('hero')],
+        ['href' => $hrefLowongan, 'section' => 'lowongan', 'label' => 'Lowongan', 'visible' => $landingSectionVisible('jobs')],
+        ['href' => $hrefCaraKerja, 'section' => 'cara-kerja', 'label' => 'Cara Kerja', 'visible' => $landingSectionVisible('how_it_works')],
+        ['href' => $hrefFaq, 'section' => 'faq', 'label' => 'FAQ', 'visible' => $landingSectionVisible('faq')],
     ];
+    $navItems = array_values(array_filter($navItems, fn ($item) => $item['visible']));
 @endphp
 <style>
     main { padding-top: 84px; }
@@ -82,7 +85,7 @@
 
 <nav class="pill-nav" aria-label="Menu utama">
     <div class="pill-nav-inner">
-        <a href="{{ route('home') }}" class="pill-brand">
+            <a href="{{ route('home') }}" class="pill-brand">
             <span class="pill-logo" role="img" aria-label="SiCasti"></span>
             <span>{{ config('brand.name') }}</span>
         </a>
