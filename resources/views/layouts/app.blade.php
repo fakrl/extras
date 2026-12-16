@@ -2033,7 +2033,22 @@
     @include('partials.motion-ui')
     <script>
         if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-            navigator.serviceWorker.register('/sw.js');
+            navigator.serviceWorker.register('/sw.js').then(function () {
+                var userId = @json(auth()->id());
+                if (userId && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: 'IDENTIFY', userId: userId });
+                navigator.serviceWorker.addEventListener('controllerchange', function () {
+                    if (userId && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: 'IDENTIFY', userId: userId });
+                });
+                document.addEventListener('click', function (event) {
+                    var link = event.target.closest('a[href]');
+                    if (link && /\/logout\/?$/.test(new URL(link.href, location.href).pathname) && userId && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: 'LOGOUT', userId: userId });
+                }, true);
+                document.querySelectorAll('form').forEach(function (form) {
+                    form.addEventListener('submit', function () {
+                        if (form.method === 'post' && userId && /\/logout\/?$/.test(new URL(form.action, location.href).pathname) && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: 'LOGOUT', userId: userId });
+                    }, true);
+                });
+            });
         }
     </script>
 </body>

@@ -98,7 +98,7 @@ class HomeController extends Controller
             ->values();
 
         if ($totalPool < 4 && $selectedExtras->isEmpty()) {
-            return ['castTampil' => false, 'castExtras' => collect(), 'castChips' => collect(), 'castKategoriAktif' => null, 'castAdaLebih' => false];
+            return ['castTampil' => false, 'castExtras' => collect(), 'castChips' => collect(), 'castKategoriAktif' => null, 'castAdaLebih' => false, 'castFeaturedIds' => []];
         }
 
         $query = ExtrasProfile::tampilDiBeranda()
@@ -164,6 +164,7 @@ class HomeController extends Controller
             'castKategoriAktif' => $kategoriAktif,
             'castAdaLebih' => $totalPool > self::CAST_TAMPIL,
             'castBisaAcak' => $totalMatching > self::CAST_TAMPIL,
+            'castFeaturedIds' => $selectedExtras->pluck('id')->all(),
         ];
     }
 

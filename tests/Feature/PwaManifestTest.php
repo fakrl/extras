@@ -84,4 +84,28 @@ class PwaManifestTest extends TestCase
             $this->assertStringContainsString($rute, $neverCache);
         }
     }
+
+    public function test_sw_mengizinkan_cache_network_first_hanya_untuk_halaman_baca(): void
+    {
+        $sw = file_get_contents(public_path('sw.js'));
+
+        $this->assertStringContainsString('/^\\/extras\\/dashboard\\/?$/', $sw);
+        $this->assertStringContainsString('/^\\/extras\\/profil\\/?$/', $sw);
+        $this->assertStringContainsString('/^\\/extras\\/lowongan', $sw);
+        $this->assertStringContainsString('/^\\/client\\/jadwal', $sw);
+        $this->assertStringContainsString('/^\\/admin\\/projects', $sw);
+        $this->assertStringContainsString('PAGE_CACHE_PREFIX + userId', $sw);
+        $this->assertStringContainsString('fetch(request).then((response)', $sw);
+        $this->assertStringContainsString('cache.match(request)', $sw);
+    }
+
+    public function test_form_absensi_menyediakan_status_antrean_dan_uuid_idempotensi(): void
+    {
+        $view = file_get_contents(resource_path('views/extras/dashboard.blade.php'));
+
+        $this->assertStringContainsString('data-offline-selfie', $view);
+        $this->assertStringContainsString('name="submission_uuid"', $view);
+        $this->assertStringContainsString('data-selfie-status role="status"', $view);
+        $this->assertStringContainsString('Belum terkirim.', $view);
+    }
 }

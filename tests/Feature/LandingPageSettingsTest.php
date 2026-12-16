@@ -5,7 +5,10 @@ namespace Tests\Feature;
 use App\Models\CastingProject;
 use App\Models\ExtrasProfile;
 use App\Models\User;
+use App\Support\LandingPageSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class LandingPageSettingsTest extends TestCase
@@ -78,11 +81,13 @@ class LandingPageSettingsTest extends TestCase
         $this->assertStringContainsString('Pertanyaan kedua?', $html);
         $this->assertStringContainsString('Pertanyaan kelima?', $html);
         $this->assertStringContainsString(route('public.extras.profile', $profile->share_token), $html);
+        $this->assertStringContainsString('class="cast-featured-label">Pilihan</span>', $html);
     }
 
     public function test_dev_selects_at_most_six_portfolio_posters_and_the_landing_uses_only_selected_ones(): void
     {
         config(['app.dev_super_admin_email' => 'dev@example.test']);
+        Storage::fake('public');
         $dev = User::factory()->create(['email' => 'dev@example.test', 'role' => 'super_admin']);
         $client = User::factory()->create(['role' => 'client']);
         $projects = collect(range(1, 7))->map(fn ($number) => CastingProject::factory()->create([
@@ -95,13 +100,27 @@ class LandingPageSettingsTest extends TestCase
         $this->actingAs($dev)->put(route('super-admin.landing-settings'), [
             'sections' => ['portfolio' => '1'],
             'portfolio_project_ids' => $projects->take(6)->pluck('id')->all(),
+            'portfolio_poster' => UploadedFile::fake()->image('poster-pilihan.jpg'),
             'faq_questions' => [],
             'faq_answers' => [],
         ])->assertSessionHasNoErrors();
 
         $html = $this->get('/')->assertOk()->getContent();
+        $posterPath = LandingPageSettings::current()['portfolio_poster'];
         $this->assertStringContainsString('Judul Film 1', $html);
         $this->assertStringNotContainsString('Judul Film 7', $html);
+        $this->assertStringContainsString(asset('storage/'.$posterPath), $html);
+
+        $this->actingAs($dev)->put(route('super-admin.landing-settings'), [
+            'sections' => ['portfolio' => '1'],
+            'portfolio_project_ids' => [$projects->first()->id],
+            'faq_questions' => [],
+            'faq_answers' => [],
+        ])->assertSessionHasNoErrors();
+
+        $html = $this->get('/')->assertOk()->getContent();
+        $this->assertStringContainsString('class="porto-static-grid"', $html);
+        $this->assertStringNotContainsString('class="marquee"', $html);
 
         $this->from(route('super-admin.landing-settings'))->put(route('super-admin.landing-settings'), [
             'sections' => ['portfolio' => '1'],

@@ -120,6 +120,14 @@
         .hero-h-indent { display: inline-block; margin-left: 10vw; }
         .hero-h-italic { font-style: italic; color: var(--hp-muted); }
         .hero-h-accent { color: var(--hp-accent); }
+        .lp-hero-jobs { max-width: 560px; margin-top: 24px; border-top: 1px solid var(--hp-line); }
+        .lp-hero-jobs-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 0 4px; }
+        .lp-hero-jobs-head strong { color: var(--hp-fg); font-size: 13px; }
+        .lp-hero-jobs-head a { color: var(--hp-accent); font-size: 13px; font-weight: 700; text-decoration: none; }
+        .lp-hero-job { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 54px; border-bottom: 1px solid var(--hp-line); color: var(--hp-fg); text-decoration: none; }
+        .lp-hero-job span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .lp-hero-job i { flex: 0 0 auto; color: var(--hp-accent); }
+        .lp-hero-job:hover span { text-decoration: underline; text-underline-offset: 3px; }
         @media (max-width: 767px) {
             .hero { min-height: 480px; }
             .hero-inner { padding: 48px 20px 40px; }
@@ -167,6 +175,7 @@
         .cast-card:focus-visible { outline: 2px solid var(--hp-accent); outline-offset: 4px; }
         .cast-photo-wrap { aspect-ratio: 3 / 4; overflow: hidden; background: var(--hp-card); position: relative; border-radius: 24px; }
         .cast-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .cast-featured-label { position: absolute; top: 10px; left: 10px; z-index: 1; display: inline-flex; align-items: center; min-height: 30px; padding: 0 10px; border-radius: 999px; background: var(--hp-accent); color: var(--hp-accent-on); font-size: 12px; font-weight: 700; }
         .cast-name { font-family: var(--font-editorial, 'Newsreader', Georgia, 'Times New Roman', serif); font-size: 1.1rem; letter-spacing: -0.03em; margin-top: 12px; color: var(--hp-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .cast-tags { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
         .cast-tag-pill { padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--on-accent-soft); font-size: 11px; font-weight: 700; }
@@ -251,6 +260,8 @@
         /* ── Portofolio (BH.3) ── */
         .porto-section { padding-block: 46px; border-top: 1px solid var(--hp-line); overflow: hidden; }
         .porto-card { flex: 0 0 380px; margin: 0; }
+        .porto-static-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 380px)); gap: 24px; max-width: 1080px; margin: 24px auto 0; padding-inline: 5%; }
+        .porto-static-grid .porto-card { min-width: 0; }
         .porto-img { aspect-ratio: 1.28; overflow: hidden; border-radius: 4px; position: relative; background: linear-gradient(135deg, color-mix(in srgb, var(--hp-accent) 35%, var(--hp-card)), var(--hp-card) 70%); transition: box-shadow .3s ease; }
         .porto-card:hover .porto-img { box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25); }
         .porto-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s cubic-bezier(0.2, 0, 0, 1), filter .3s ease; }
@@ -259,7 +270,15 @@
         .porto-title { font-family: var(--font-editorial, 'Newsreader', Georgia, 'Times New Roman', serif); font-size: 1.5rem; font-weight: 400; letter-spacing: -0.03em; line-height: 1.15; margin: 16px 0 0; color: var(--hp-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .porto-sub { margin-top: 6px; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--hp-muted); }
         @media (prefers-reduced-motion: reduce) { .porto-img img { transition: none; } .porto-card:hover .porto-img img { transform: none; } }
-        @media (max-width: 767px) { .porto-card { flex-basis: 280px; } }
+        @media (max-width: 767px) {
+            .porto-card { flex-basis: 280px; }
+            .hp-hero-visual .lp-collage-item:nth-child(n+3) { display: none; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .porto-img, .porto-img img { transition: none; }
+            .porto-card:hover .porto-img { box-shadow: none; }
+            .porto-card:hover .porto-img img { transform: none; filter: none; }
+        }
 
         .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
 
@@ -287,14 +306,14 @@
         <div class="hero-inner">
             <div class="lp-hero-grid{{ $castExtras->isEmpty() ? ' lp-hero-grid-no-photos' : '' }}">
                 <div>
-                    <span class="hp-eyebrow-pill"><span class="dot" aria-hidden="true"></span>Sistem casting</span>
+                    <span class="hp-eyebrow-pill"><span class="dot" aria-hidden="true"></span>Untuk talent extras</span>
                     @php
                         $heroTitleRaw = config('brand.hero_title');
                         $heroTitleHtml = preg_replace('/\*(.+?)\*/', '<span class="hp-accent-serif">$1</span>', e($heroTitleRaw));
                     @endphp
                     <h1 class="lp-hero-title">{!! $heroTitleHtml !!}</h1>
                     <p class="lp-hero-desc">
-                        {{ config('brand.name') }} menghubungkan rumah produksi dengan talenta extras di Jabodetabek. Pendaftaran profil gratis, kontrak kerja digital, presensi kehadiran di lokasi syuting dengan foto selfie, serta catatan honor transparan di satu tempat.
+                        Kenalkan dirimu lewat profil yang kamu izinkan untuk tampil. Pilih lowongan yang cocok, lalu pantau kabar sampai hari syuting.
                     </p>
                     <div class="cta-row">
                         @guest
@@ -321,6 +340,24 @@
                             @endif
                         </div>
                     @endif
+                    @if ($proyekTerbuka->isNotEmpty())
+                        <div class="lp-hero-jobs" id="hero-lowongan" aria-label="Lowongan aktif">
+                            <div class="lp-hero-jobs-head">
+                                <strong>{{ $totalCastingDibuka }} lowongan aktif</strong>
+                                @if ($landingSections['jobs'] ?? true)
+                                    <a href="#lowongan">Semua lowongan</a>
+                                @else
+                                    <a href="{{ route('login') }}">Masuk untuk melihat</a>
+                                @endif
+                            </div>
+                            @foreach ($proyekTerbuka->take(2) as $proyek)
+                                <a class="lp-hero-job" href="{{ auth()->guest() ? route('register') : (auth()->user()->role === 'extras' ? route('extras.projects.show', $proyek) : '/dashboard') }}">
+                                    <span>{{ $proyek->nama_produksi }}</span>
+                                    <i class="ti ti-arrow-up-right" aria-hidden="true"></i>
+                                </a>
+                            @endforeach
+                        </div>
+                    @endif
                     @if ($castExtras->isEmpty() && $totalCastingDibuka > 0)
                         <div class="hp-hero-float">
                             <strong>Sedang dibuka {{ $totalCastingDibuka }} peran</strong>
@@ -338,7 +375,7 @@
                         <div class="lp-hero-collage">
                             @foreach ($castExtras->take(3) as $ex)
                                 <div class="lp-collage-item">
-                                    <img src="{{ route('public.extras.foto', $ex->share_token) . '?thumb=1' }}" alt="" class="lp-collage-img" loading="eager" width="300" height="400">
+                                    <img src="{{ route('public.extras.foto', $ex->share_token) . '?thumb=1' }}" alt="" class="lp-collage-img" loading="{{ $loop->first ? 'eager' : 'lazy' }}" width="300" height="400">
                                 </div>
                             @endforeach
                         </div>
@@ -355,6 +392,25 @@
             </div>
         </div>
     </div>
+    @endif
+
+    {{-- Roster talent, featured profiles are marked in the same grid. --}}
+    @if (($landingSections['roster'] ?? true) && $castTampil)
+    <section class="cast-section" id="cast" aria-labelledby="cast-judul">
+        <div class="hp-sec-head">
+            <div>
+                <h2 class="hp-sec-title font-editorial" id="cast-judul">Kenalan dengan talent extras</h2>
+            </div>
+        </div>
+        @include('partials.cast-fragment')
+        @if ($castAdaLebih)
+            <div style="text-align: center; margin-top: 24px;">
+                @guest
+                    <a href="{{ route('register') }}" class="btn-outline">Daftar untuk melihat lebih banyak talent</a>
+                @endguest
+            </div>
+        @endif
+    </section>
     @endif
 
     {{-- Cara Kerja (3 Kolom Faktual) --}}
@@ -477,32 +533,6 @@
     </div>
     @endif
 
-    {{-- Cast (Roster Talent Extras) --}}
-    @if (($landingSections['roster'] ?? true) && $castTampil)
-    <section class="cast-section" id="cast" aria-labelledby="cast-judul">
-        <div class="hp-sec-head">
-            <div>
-                <h2 class="hp-sec-title font-editorial" id="cast-judul">Roster talent extras</h2>
-            </div>
-        </div>
-        @if ($landingShortcutProfiles->isNotEmpty())
-            <nav class="cast-selected-shortcuts" aria-label="Shortcut profil extras pilihan" style="display: flex; flex-wrap: wrap; gap: 8px; margin: 0 5% 18px;">
-                @foreach ($landingShortcutProfiles as $profile)
-                    <a href="{{ route('public.extras.profile', $profile->share_token) }}" class="cast-chip">{{ '@'.$profile->user->username }}</a>
-                @endforeach
-            </nav>
-        @endif
-        @include('partials.cast-fragment')
-        @if ($castAdaLebih)
-            <div style="text-align: center; margin-top: 24px;">
-                @guest
-                    <a href="{{ route('register') }}" class="btn-outline">Daftar untuk melihat lebih banyak talent</a>
-                @endguest
-            </div>
-        @endif
-    </section>
-    @endif
-
     {{-- Portofolio --}}
     @if (($landingSections['portfolio'] ?? true) && $portofolio->isNotEmpty())
     <section class="porto-section" id="portofolio" aria-labelledby="porto-judul">
@@ -510,13 +540,19 @@
             <div>
                 <h2 class="hp-sec-title font-editorial" id="porto-judul">Proyek yang pernah dikerjakan</h2>
             </div>
-            <span class="hp-sec-note">Geser untuk melihat proyek <i class="ti ti-arrows-left-right"></i></span>
+            @if ($portofolio->count() > 2)
+                <span class="hp-sec-note">Geser untuk melihat proyek <i class="ti ti-arrows-left-right"></i></span>
+            @endif
         </div>
-        <div class="marquee-wrap">
-            <button type="button" class="marquee-nav prev" data-dir="-1" aria-label="Sebelumnya"><i class="ti ti-chevron-left"></i></button>
-            <button type="button" class="marquee-nav next" data-dir="1" aria-label="Berikutnya"><i class="ti ti-chevron-right"></i></button>
-            <div class="marquee" data-carousel tabindex="0" aria-label="Daftar portofolio, geser untuk lihat semua">
-                <div class="marquee-track">
+        @if ($portofolio->count() > 2)
+            <div class="marquee-wrap">
+                <button type="button" class="marquee-nav prev" data-dir="-1" aria-label="Sebelumnya"><i class="ti ti-chevron-left"></i></button>
+                <button type="button" class="marquee-nav next" data-dir="1" aria-label="Berikutnya"><i class="ti ti-chevron-right"></i></button>
+                <div class="marquee" data-carousel tabindex="0" aria-label="Daftar portofolio, geser untuk lihat semua">
+                    <div class="marquee-track">
+        @else
+            <div class="porto-static-grid">
+        @endif
                     @foreach ($portofolio as $p)
                         @php $gambar = $landingPortfolioPoster ?: $p->poster_path; @endphp
                         <article class="porto-card">
@@ -533,9 +569,13 @@
                             </div>
                         </article>
                     @endforeach
+        @if ($portofolio->count() > 2)
+                    </div>
                 </div>
             </div>
-        </div>
+        @else
+            </div>
+        @endif
     </section>
     @endif
 

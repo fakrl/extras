@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['project_application_id', 'event_shooting_date_id', 'status', 'dicatat_oleh', 'catatan', 'foto_path', 'status_validasi', 'divalidasi_oleh', 'divalidasi_at'])]
+#[Fillable(['project_application_id', 'event_shooting_date_id', 'status', 'dicatat_oleh', 'catatan', 'foto_path', 'submission_uuid', 'status_validasi', 'divalidasi_oleh', 'divalidasi_at'])]
 class Attendance extends Model
 {
     // DI.1: satu sumber definisi "hadir" (status + sudah tervalidasi) - dipakai KorlapRingkasan::rekap()

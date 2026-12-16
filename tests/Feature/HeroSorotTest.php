@@ -60,6 +60,30 @@ class HeroSorotTest extends TestCase
         $this->assertStringContainsString('Sedang dibuka 1 peran', $html);
     }
 
+    public function test_lowongan_aktif_muncul_di_hero_sebelum_daftar_lowongan(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        CastingProject::factory()->create([
+            'admin_id' => $admin->id,
+            'nama_produksi' => 'Film Demo Aktif',
+            'status' => 'dibuka',
+            'client_request_status' => 'disetujui',
+            'deadline' => now()->addDays(10),
+            'kuota' => 5,
+        ]);
+
+        $html = $this->get('/')->assertOk()->getContent();
+        $hero = strpos($html, 'id="hero-lowongan"');
+        $jobs = strpos($html, 'id="lowongan"');
+        $project = strpos($html, 'Film Demo Aktif');
+
+        $this->assertNotFalse($hero);
+        $this->assertNotFalse($jobs);
+        $this->assertNotFalse($project);
+        $this->assertLessThan($jobs, $hero);
+        $this->assertLessThan($jobs, $project);
+    }
+
     public function test_hero_uses_public_talent_photos_instead_of_mock_cards(): void
     {
         $allowedProfiles = collect();

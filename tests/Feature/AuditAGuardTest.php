@@ -140,7 +140,7 @@ class AuditAGuardTest extends TestCase
         $this->actingAs($korlap)->get(route('admin.attendance.index'))
             ->assertOk()->assertSee('Proyek Milik Korlap')->assertDontSee('Proyek Orang Lain');
         $this->actingAs($korlap)->get(route('admin.attendance.index', ['project' => $lain->id]))->assertForbidden();
-        $this->actingAs($this->user('admin'))->get(route('admin.attendance.index', ['project' => $lain->id]))->assertOk();
+        $this->actingAs($this->user('admin'))->get(route('admin.attendance.index', ['project' => $lain->id]))->assertForbidden();
     }
 
     public function test_korlap_tidak_bisa_aksi_absensi_di_proyek_lain(): void
@@ -196,7 +196,7 @@ class AuditAGuardTest extends TestCase
 
     // EX-03 + EX-04
 
-    public function test_selfie_extras_dipaksa_hari_ini_dan_gagal_dengan_pesan(): void
+    public function test_selfie_menolak_jadwal_mendatang_dan_menerima_jadwal_lampau(): void
     {
         Storage::fake('local');
         $p = $this->proyek();
@@ -209,7 +209,7 @@ class AuditAGuardTest extends TestCase
         $this->assertDatabaseCount('attendances', 0);
 
         $hariIni = $p->shootingDates()->create(['tanggal' => today()]);
-        $this->actingAs($user)->post(route('extras.absensi.selfie', $app), ['foto' => $foto(), 'event_shooting_date_id' => $besok->id])->assertSessionHas('status');
+        $this->actingAs($user)->post(route('extras.absensi.selfie', $app), ['foto' => $foto(), 'event_shooting_date_id' => $hariIni->id])->assertSessionHas('status');
         $this->assertSame($hariIni->id, Attendance::first()->event_shooting_date_id);
 
         $kontrak = $this->aplikasi($p, 'deal');

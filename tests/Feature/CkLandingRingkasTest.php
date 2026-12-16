@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Support\LandingPageSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -26,13 +27,14 @@ class CkLandingRingkasTest extends TestCase
         }
     }
 
-    public function test_faq_berisi_4_butir_sesuai_kode(): void
+    public function test_faq_default_mengikuti_landing_page_settings(): void
     {
         $html = $this->get('/')->assertOk()->getContent();
         $faq = substr($html, (int) strpos($html, 'id="faq"'));
 
-        $this->assertSame(4, substr_count($faq, 'class="lowongan-item"'));
-        foreach (['Daftarnya bayar?', 'Kapan honor dibayar?', 'Kalau batal ikut gimana?', 'Data KTP dan rekening aman?'] as $pertanyaan) {
+        $faqDefault = LandingPageSettings::defaults()['faqs'];
+        $this->assertSame(count($faqDefault), substr_count($faq, 'class="lowongan-item"'));
+        foreach (array_column($faqDefault, 'question') as $pertanyaan) {
             $this->assertStringContainsString($pertanyaan, $faq);
         }
     }
@@ -47,5 +49,14 @@ class CkLandingRingkasTest extends TestCase
         $this->assertStringContainsString('#faq', $html);
         $this->assertStringContainsString('PT. JBTB Casting Creative Group', $html);
         $this->assertStringContainsString('NIB terdaftar OSS', $html);
+    }
+
+    public function test_tidak_merender_carousel_portofolio_kosong_dan_menghormati_reduced_motion(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+
+        $this->assertStringNotContainsString('id="portofolio"', $html);
+        $this->assertStringNotContainsString('class="marquee"', $html);
+        $this->assertStringContainsString('prefers-reduced-motion: reduce', $html);
     }
 }

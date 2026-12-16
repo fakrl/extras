@@ -29,6 +29,9 @@
                 <a href="{{ route('public.extras.profile', $ex->share_token) }}" class="cast-card" data-cast-id="{{ $ex->id }}">
                     <div class="cast-photo-wrap">
                         <img src="{{ route('public.extras.foto', $ex->share_token) }}?thumb=1" alt="Foto {{ '@'.$ex->user->username }}" class="cast-photo" loading="lazy" width="300" height="400">
+                        @if (in_array((int) $ex->id, $castFeaturedIds ?? [], true))
+                            <span class="cast-featured-label">Pilihan</span>
+                        @endif
                     </div>
                     <div class="cast-name">{{ '@'.$ex->user->username }}</div>
                     @if ($ex->categories->isNotEmpty())

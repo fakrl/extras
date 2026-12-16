@@ -460,8 +460,10 @@
 
                 {{-- Dialog Absen Selfie On-site --}}
                 <dialog id="dialog-absen-{{ $app->id }}" style="border: 1px solid var(--border-color); border-radius: 12px; padding: 0; max-width: 400px; width: 92%;">
-                    <form method="POST" action="{{ route('extras.absensi.selfie', $app) }}" enctype="multipart/form-data" style="padding: 20px;">
+                    <form method="POST" action="{{ route('extras.absensi.selfie', $app) }}" enctype="multipart/form-data" data-offline-selfie data-application-id="{{ $app->id }}" style="padding: 20px;">
                         @csrf
+                        <input type="hidden" name="event_shooting_date_id" value="{{ $shootingDates->first(fn ($d) => $d->tanggal->isToday())?->id }}">
+                        <input type="hidden" name="submission_uuid" value="">
                         <div style="font-size: 15px; font-weight: 600; margin-bottom: 8px;">Absen Selfie di Lokasi Syuting</div>
                         <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.4;">
                             Buka kamera dan ambil foto selfie kamu di lokasi syuting. Tanggal dan waktu pengiriman akan tercatat otomatis dan divalidasi oleh Korlap di lapangan.
@@ -481,6 +483,7 @@
                             <button type="button" class="btn" onclick="this.closest('dialog').close()">Batal</button>
                             <button type="submit" class="btn btn-brand">Kirim Selfie Kehadiran</button>
                         </div>
+                        <p data-selfie-status role="status" aria-live="polite" style="margin: 10px 0 0; font-size: 12px; color: var(--text-muted);"></p>
                     </form>
                 </dialog>
                 @endif
@@ -657,4 +660,77 @@
 </div>
 </div>
 </div>
+<script>
+(function () {
+    var forms = Array.from(document.querySelectorAll('[data-offline-selfie]'));
+    if (!forms.length || !('indexedDB' in window)) return;
+    var owner = @json(auth()->id());
+    var dbPromise = new Promise(function (resolve, reject) {
+        var request = indexedDB.open('sicasti-offline', 1);
+        request.onupgradeneeded = function () {
+            if (!request.result.objectStoreNames.contains('selfies')) request.result.createObjectStore('selfies', { keyPath: 'submission_uuid' });
+        };
+        request.onsuccess = function () { resolve(request.result); };
+        request.onerror = function () { reject(request.error); };
+    });
+    function store(mode, work) {
+        return dbPromise.then(function (db) { return new Promise(function (resolve, reject) {
+            var tx = db.transaction('selfies', mode), result = work(tx.objectStore('selfies'));
+            tx.oncomplete = function () { resolve(result); };
+            tx.onerror = function () { reject(tx.error); };
+        }); });
+    }
+    function all() { return store('readonly', function (items) { return new Promise(function (resolve, reject) { var req = items.getAll(); req.onsuccess = function () { resolve(req.result); }; req.onerror = function () { reject(req.error); }; }); }); }
+    function say(form, message) { var status = form.querySelector('[data-selfie-status]'); if (status) status.textContent = message; }
+    function queue(item) { return store('readwrite', function (items) { items.put(item); }); }
+    function send(item) {
+        var data = new FormData();
+        data.append('foto', item.foto, item.filename || 'selfie.jpg');
+        data.append('event_shooting_date_id', item.event_shooting_date_id);
+        data.append('submission_uuid', item.submission_uuid);
+        data.append('_token', item.token);
+        return fetch(item.action, { method: 'POST', body: data, headers: { 'Accept': 'application/json' }, credentials: 'same-origin' }).then(function (response) {
+            if (!response.ok || new URL(response.url).pathname !== new URL(item.action).pathname) throw new Error(response.status === 422 ? 'validation' : 'network');
+            return response.json().then(function (result) {
+                if (!result.ok || !['queued', 'already_recorded'].includes(result.status)) throw new Error('validation');
+                return store('readwrite', function (items) { items.delete(item.submission_uuid); });
+            }).then(function () {
+                var form = forms.find(function (candidate) { return candidate.dataset.applicationId === String(item.application_id); });
+                if (form) say(form, 'Selfie berhasil dikirim.');
+            });
+        });
+    }
+    function retry() {
+        if (!navigator.onLine) return;
+        all().then(function (items) { return items.filter(function (item) { return item.owner === owner; }).reduce(function (chain, item) {
+            return chain.then(function () { return send(item).catch(function (error) {
+                var form = forms.find(function (candidate) { return candidate.dataset.applicationId === String(item.application_id); });
+                if (form) say(form, error.message === 'validation' ? 'Belum terkirim. Periksa foto dan coba kirim lagi.' : 'Belum terkirim. Akan dicoba lagi saat online.');
+            }); });
+        }, Promise.resolve()); }).catch(function () {});
+    }
+    forms.forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+            var file = form.querySelector('[name="foto"]').files[0];
+            if (!file || !form.querySelector('[name="event_shooting_date_id"]').value) return;
+            event.preventDefault();
+            var uuidField = form.querySelector('[name="submission_uuid"]');
+            var uuid = uuidField.value || (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) { var r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }));
+            uuidField.value = uuid;
+            var item = { submission_uuid: uuid, owner: owner, application_id: form.dataset.applicationId, event_shooting_date_id: form.querySelector('[name="event_shooting_date_id"]').value, foto: file, filename: file.name, token: form.querySelector('[name="_token"]').value, action: form.action };
+            queue(item).then(function () {
+                say(form, 'Belum terkirim. Selfie tersimpan di perangkat dan akan dikirim saat online.');
+                if (navigator.serviceWorker && navigator.serviceWorker.ready) navigator.serviceWorker.ready.then(function (registration) { if (registration.sync) registration.sync.register('sicasti-selfies-' + owner); }).catch(function () {});
+                retry();
+            }).catch(function () { form.submit(); });
+        });
+    });
+    window.addEventListener('online', retry);
+    if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function (event) { if (event.data && event.data.type === 'RETRY_SELFIES') retry(); });
+    all().then(function (items) { items.filter(function (item) { return item.owner === owner; }).forEach(function (item) {
+        var form = forms.find(function (candidate) { return candidate.dataset.applicationId === String(item.application_id); });
+        if (form) say(form, 'Belum terkirim. Selfie tersimpan di perangkat dan akan dikirim saat online.');
+    }); retry(); }).catch(function () {});
+}());
+</script>
 @endsection

@@ -4,7 +4,7 @@ return [
     'name' => 'SiCasti',
     'legal_entity' => 'PT JBTB Casting Creative Group',
     'tagline' => 'Sistem informasi casting dan manajemen talent',
-    'hero_title' => 'Casting jadi *tertata*, dari daftar sampai honor.',
+    'hero_title' => 'Profilmu bisa jadi bagian dari *cerita*.',
     'domain' => env('BRAND_DOMAIN', 'sicasti.site'),
     'logo' => 'images/brand/symbol.svg',
     'quotes' => [
