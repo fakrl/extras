@@ -82,6 +82,14 @@
                     </div>
                 </div>
             </form>
+            @if (request()->routeIs('super-admin.monitoring.admin') && $project->client)
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;">
+                    @include('partials.tombol-wa', ['user' => $project->client, 'pesanWa' => "Halo {$project->client->name}, saya ".auth()->user()->name.". Saya ingin koordinasi untuk proyek {$project->nama_produksi}."])
+                    @if ($project->link_grup)
+                        <a href="{{ $project->link_grup }}" class="btn btn-sm btn-tonal" target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i> Grup WhatsApp Proyek</a>
+                    @endif
+                </div>
+            @endif
         @else
             <div class="mp-card-box">
                 <span class="mp-label"><i class="ti ti-building" style="margin-right: 4px;"></i> Client / PH</span>

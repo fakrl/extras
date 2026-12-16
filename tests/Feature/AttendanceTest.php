@@ -61,6 +61,26 @@ class AttendanceTest extends TestCase
         $response->assertOk();
     }
 
+    public function test_absensi_menu_masih_menampilkan_proyek_lama_yang_punya_data_absensi(): void
+    {
+        $application = $this->buatAplikasi();
+        $project = $application->castingProject;
+        $admin = User::findOrFail($project->admin_id);
+        $shootingDate = $project->shootingDates->first();
+        $shootingDate->update(['tanggal' => today()->subMonths(2)]);
+        Attendance::create([
+            'project_application_id' => $application->id,
+            'event_shooting_date_id' => $shootingDate->id,
+            'status' => 'hadir',
+            'dicatat_oleh' => $admin->id,
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.attendance.index'));
+
+        $response->assertOk();
+        $this->assertTrue($response->viewData('projects')->contains('id', $project->id));
+    }
+
     public function test_hari_ini_timeline_does_not_expand_to_selected_shooting_date(): void
     {
         $application = $this->buatAplikasi();

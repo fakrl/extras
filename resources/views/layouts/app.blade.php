@@ -214,6 +214,10 @@
             width: min(100%, 900px);
             margin-inline: auto;
         }
+        .content > div:has(> .card):not(:has(> .card ~ .card)) {
+            width: min(100%, 900px);
+            margin-inline: auto;
+        }
         .content > .row:has(> .col:only-child) { justify-content: center; }
         .content > .row:has(> .col:only-child) > .col { flex: 0 1 900px; max-width: 100%; }
 
@@ -1235,6 +1239,19 @@
                 </div>
                 <div class="topbar-actions">
                     @auth
+                        @if (auth()->user()->isSuperAdmin())
+                            <div class="global-search-wrap" style="position:relative;">
+                                <button type="button" class="theme-toggle-btn" id="global-search-toggle" aria-label="Cari proyek atau akun" aria-expanded="false" aria-controls="global-search-panel">
+                                    <i class="ti ti-search" aria-hidden="true"></i>
+                                </button>
+                                <div id="global-search-panel" class="global-search-panel" hidden>
+                                    <label for="global-search-input" class="sr-only">Cari proyek atau akun</label>
+                                    <input id="global-search-input" type="search" placeholder="Cari proyek atau akun" autocomplete="off" aria-describedby="global-search-status">
+                                    <div id="global-search-status" class="global-search-status" role="status" aria-live="polite">Ketik minimal 2 karakter.</div>
+                                    <div id="global-search-results" class="global-search-results"></div>
+                                </div>
+                            </div>
+                        @endif
                         <button type="button" class="theme-toggle-btn" id="theme-toggle" data-theme-toggle aria-label="Ganti tema" aria-pressed="false">
                             <i class="ti ti-sun"></i>
                         </button>
@@ -1635,6 +1652,72 @@
             })();
         </script>
     @endif
+    @auth
+        @if (auth()->user()->isSuperAdmin())
+            <script>
+                (function () {
+                    var toggle = document.getElementById('global-search-toggle');
+                    var panel = document.getElementById('global-search-panel');
+                    var input = document.getElementById('global-search-input');
+                    var status = document.getElementById('global-search-status');
+                    var results = document.getElementById('global-search-results');
+                    if (!toggle || !panel || !input) return;
+                    var timer;
+                    function tutup() { panel.hidden = true; toggle.setAttribute('aria-expanded', 'false'); }
+                    function tampilkan(items) {
+                        results.replaceChildren();
+                        var total = 0;
+                        Object.keys(items).forEach(function (group) {
+                            (items[group] || []).forEach(function (item) {
+                                total++;
+                                var link = document.createElement('a');
+                                link.className = 'global-search-result';
+                                link.href = item.url;
+                                var title = document.createElement('strong');
+                                title.textContent = item.label;
+                                var sub = document.createElement('small');
+                                sub.textContent = item.sub;
+                                link.append(title, sub);
+                                results.appendChild(link);
+                            });
+                        });
+                        status.textContent = total ? 'Hasil proyek dan akun' : 'Tidak ada hasil.';
+                    }
+                    function cari() {
+                        var q = input.value.trim();
+                        results.replaceChildren();
+                        if (q.length < 2) { status.textContent = 'Ketik minimal 2 karakter.'; return; }
+                        status.textContent = 'Mencari…';
+                        fetch(@json(route('super-admin.search')) + '?q=' + encodeURIComponent(q), {
+                            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+                        }).then(function (response) {
+                            if (!response.ok) throw new Error('search');
+                            return response.json();
+                        }).then(tampilkan).catch(function () { status.textContent = 'Pencarian belum bisa dimuat.'; });
+                    }
+                    toggle.addEventListener('click', function () {
+                        var buka = panel.hidden;
+                        panel.hidden = !buka;
+                        toggle.setAttribute('aria-expanded', String(buka));
+                        if (buka) input.focus();
+                    });
+                    input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(cari, 250); });
+                    document.addEventListener('keydown', function (event) { if (event.key === 'Escape' && !panel.hidden) { tutup(); toggle.focus(); } });
+                    document.addEventListener('click', function (event) { if (!event.target.closest('.global-search-wrap')) tutup(); });
+                })();
+            </script>
+            <style>
+                .global-search-panel{position:absolute;z-index:1200;top:calc(100% + 10px);right:0;width:min(380px,calc(100vw - 32px));padding:12px;border:1px solid var(--border-color);border-radius:16px;background:var(--bg-card);box-shadow:var(--shadow-lg,0 14px 36px rgba(0,0,0,.18))}
+                .global-search-panel[hidden]{display:none}
+                .global-search-panel input{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--border-color);border-radius:11px;background:var(--bg-page);color:var(--text-primary);font-size:16px}
+                .global-search-status{padding:9px 4px 4px;color:var(--text-muted);font-size:12px}
+                .global-search-results{display:grid;gap:4px;max-height:min(55vh,360px);overflow:auto}
+                .global-search-result{display:grid;gap:2px;padding:9px;border-radius:10px;color:var(--text-primary);text-decoration:none}
+                .global-search-result:hover,.global-search-result:focus-visible{background:var(--bg-card-hover)}
+                .global-search-result small{color:var(--text-muted)}
+            </style>
+        @endif
+    @endauth
     <script>
     // Live search: form GET ber-atribut data-live → hasil diganti via fetch tanpa reload.
     // Area yang diganti = [data-live-target]; listener halaman wajib pakai delegasi (document).

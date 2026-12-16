@@ -22,7 +22,11 @@ class DevSuperAdminNavigationTest extends TestCase
         $this->assertStringNotContainsString('sidebar-dev-role" open', $html);
         $this->assertStringNotContainsString('sidebar-dev-monitoring" open', $html);
         $this->assertSame(4, substr_count($html, 'sidebar-dropdown sidebar-dev-role'));
-        $this->assertLessThan(strpos($html, 'sidebar-dropdown sidebar-dev-role'), strpos($html, 'Dashboard</a>'));
+        $monitoringStart = strpos($html, 'sidebar-dropdown sidebar-dev-monitoring');
+        $landingStart = strpos($html, 'Landing Page Setting');
+        $monitoringHtml = substr($html, $monitoringStart, $landingStart - $monitoringStart);
+        $this->assertLessThan($monitoringStart, strpos($html, 'Dashboard</a>'));
+        $this->assertSame(4, substr_count($monitoringHtml, 'sidebar-dropdown sidebar-dev-role'));
         $this->assertStringContainsString('>Client<', $html);
         $this->assertStringContainsString('Log Aktivitas', $html);
         $this->assertStringContainsString('Landing Page Setting', $html);
@@ -30,6 +34,8 @@ class DevSuperAdminNavigationTest extends TestCase
         $this->assertStringContainsString('href="http://localhost:9999/super-admin/landing-settings"', $html);
         $this->assertSame(1, substr_count($html, '> Log Aktivitas</a>'));
         $this->assertStringNotContainsString('href="http://localhost:9999/super-admin/monitoring"', $html);
+        $this->assertStringContainsString('Log Aktivitas', $monitoringHtml);
+        $this->assertLessThan(strpos($html, 'Landing Page Setting'), $monitoringStart);
         $this->assertLessThan(strpos($html, 'Landing Page Setting'), strpos($html, 'Log Aktivitas'));
         $this->assertLessThan(strpos($html, '> Setting</a>'), strpos($html, 'Landing Page Setting'));
     }

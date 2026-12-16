@@ -37,9 +37,16 @@
 
 @push('styles')
 <style>
-.tabel-proyek th.tp-c-shoot { width: 22%; }
-.tabel-proyek th.tp-c-daftar { width: 180px; }
-.tabel-proyek th.tp-aksi { width: 200px; }
+.tabel-proyek { width: 100%; table-layout: fixed; }
+.tabel-proyek th.tp-c-proyek, .tabel-proyek td.tp-c-proyek { width: 25%; }
+.tabel-proyek th.tp-c-shoot { width: 23%; }
+.tabel-proyek th.tp-c-daftar { width: 18%; }
+.tabel-proyek th.tp-aksi { width: 34%; }
+.tabel-proyek .tp-aksi-isi { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 6px; }
+.tabel-proyek .tp-aksi-isi > *, .tabel-proyek .tp-aksi-isi .btn { flex: 0 0 auto; }
+.tabel-proyek .tp-aksi-isi .btn { white-space: nowrap; }
+.tabel-proyek .tp-c-proyek { overflow-wrap: anywhere; }
+@media (max-width: 900px) { .tabel-proyek { table-layout: auto; min-width: 760px; } }
 </style>
 @endpush
 

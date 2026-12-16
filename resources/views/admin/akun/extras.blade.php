@@ -14,6 +14,10 @@
     .akx-nama small { display: block; color: var(--text-muted); font-size: var(--fs-xs); overflow-wrap: anywhere; }
     .akx-fav { margin: 0; }
     .akx-fav button { background: none; border: 0; cursor: pointer; font-size: 18px; width: 40px; height: 40px; color: var(--text-muted); padding: 0; }
+    .akx-card-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+    @media (max-width: 1200px) { .akx-card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 900px) { .akx-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .akx-card-grid { grid-template-columns: 1fr; } }
     @media (max-width: 640px) {
         .akx-tabel, .akx-tabel tbody, .akx-tabel tr, .akx-tabel td { display: block; width: 100%; }
         .akx-tabel thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -109,8 +113,11 @@
                     <x-filter-panel.grup label="" name="tag[]" :opsi="$tags->mapWithKeys(fn ($t) => [$t->id => '#'.$t->nama])->all()" :nilai="$f['tag']" multi />
                 </details>
             @endforeach
-            <button type="button" class="fpanel-rapikan" data-rapikan-tag>Kelola tag{{ $tagRapikan->isNotEmpty() ? ' ('.$tagRapikan->count().' perlu dirapikan)' : '' }}</button>
-            <p class="xfilter-note">Menampilkan yang punya <strong>semua</strong> tag terpilih</p>
+            <p class="xfilter-note">Filter lanjutan, akun harus punya <strong>semua</strong> tag terpilih.</p>
+            <details class="fpanel-acc" style="margin-top: 8px;">
+                <summary>Fitur lanjutan, kelola tag{{ $tagRapikan->isNotEmpty() ? ' ('.$tagRapikan->count().' perlu dirapikan)' : '' }}</summary>
+                <button type="button" class="fpanel-rapikan" data-rapikan-tag>Rapikan daftar tag</button>
+            </details>
         </div>
     </x-filter-panel>
 </form>
@@ -175,7 +182,7 @@
     </div>
     </div>
 @else
-    <div class="xgrid" data-motion-stagger="accounts">
+    <div class="xgrid akx-card-grid" data-motion-stagger="accounts">
         @forelse ($extras as $ex)
             @php $cancelCount = $ex->extrasProfile->cancel_count ?? 0; $terpilih = $ex->extrasProfile->terpilih_count ?? 0; @endphp
             @include('partials.extras-card', [

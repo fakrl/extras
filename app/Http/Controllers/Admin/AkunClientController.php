@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\CastingProject;
 use App\Models\User;
 use App\Support\PerHalaman;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 /**
@@ -15,6 +17,18 @@ use Illuminate\Http\Request;
  */
 class AkunClientController extends Controller
 {
+    public function updateGroupLink(Request $request, CastingProject $project): RedirectResponse
+    {
+        $this->authorize('kelola', $project);
+        $data = $request->validate(['link_grup' => ['nullable', 'url', 'max:500']], [
+            'link_grup.url' => 'Masukkan tautan grup WhatsApp yang valid.',
+            'link_grup.max' => 'Tautan grup terlalu panjang.',
+        ]);
+        $project->update(['link_grup' => $data['link_grup'] ?? null]);
+
+        return back()->with('success', 'Tautan grup proyek berhasil disimpan.');
+    }
+
     public function index(Request $request): View
     {
         $q = trim((string) $request->query('q'));

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\CastingProject;
 use App\Models\ExtrasProfile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -39,7 +40,7 @@ class LandingPageSettingsTest extends TestCase
         }
 
         $faq = substr($html, (int) strpos($html, 'id="faq"'));
-        $this->assertSame(4, substr_count($faq, 'class="lowongan-item"'));
+        $this->assertSame(6, substr_count($faq, 'class="lowongan-item"'));
         $this->assertStringContainsString('Daftarnya bayar?', $faq);
     }
 
@@ -59,8 +60,8 @@ class LandingPageSettingsTest extends TestCase
         $this->actingAs($dev)
             ->put(route('super-admin.landing-settings'), [
                 'sections' => ['hero' => '1', 'jobs' => '1', 'roster' => '1', 'faq' => '1'],
-                'faq_questions' => ['Pertanyaan pilihan?', 'Pertanyaan kedua?'],
-                'faq_answers' => ['Jawaban pilihan.', 'Jawaban kedua.'],
+                'faq_questions' => ['Pertanyaan pilihan?', 'Pertanyaan kedua?', 'Pertanyaan ketiga?', 'Pertanyaan keempat?', 'Pertanyaan kelima?'],
+                'faq_answers' => ['Jawaban pilihan.', 'Jawaban kedua.', 'Jawaban ketiga.', 'Jawaban keempat.', 'Jawaban kelima.'],
                 'shortcut_profile_ids' => [$profile->id],
             ])
             ->assertRedirect(route('super-admin.landing-settings'))
@@ -75,7 +76,53 @@ class LandingPageSettingsTest extends TestCase
         $this->assertStringNotContainsString('Daftarnya bayar?', $html);
         $this->assertStringContainsString('@pilihan_dev', $html);
         $this->assertStringContainsString('Pertanyaan kedua?', $html);
+        $this->assertStringContainsString('Pertanyaan kelima?', $html);
         $this->assertStringContainsString(route('public.extras.profile', $profile->share_token), $html);
+    }
+
+    public function test_dev_selects_at_most_six_portfolio_posters_and_the_landing_uses_only_selected_ones(): void
+    {
+        config(['app.dev_super_admin_email' => 'dev@example.test']);
+        $dev = User::factory()->create(['email' => 'dev@example.test', 'role' => 'super_admin']);
+        $client = User::factory()->create(['role' => 'client']);
+        $projects = collect(range(1, 7))->map(fn ($number) => CastingProject::factory()->create([
+            'client_id' => $client->id,
+            'poster_path' => "posters/{$number}.jpg",
+            'tampil_portofolio' => true,
+            'nama_produksi' => "Judul Film {$number}",
+        ]));
+
+        $this->actingAs($dev)->put(route('super-admin.landing-settings'), [
+            'sections' => ['portfolio' => '1'],
+            'portfolio_project_ids' => $projects->take(6)->pluck('id')->all(),
+            'faq_questions' => [],
+            'faq_answers' => [],
+        ])->assertSessionHasNoErrors();
+
+        $html = $this->get('/')->assertOk()->getContent();
+        $this->assertStringContainsString('Judul Film 1', $html);
+        $this->assertStringNotContainsString('Judul Film 7', $html);
+
+        $this->from(route('super-admin.landing-settings'))->put(route('super-admin.landing-settings'), [
+            'sections' => ['portfolio' => '1'],
+            'portfolio_project_ids' => $projects->pluck('id')->all(),
+            'faq_questions' => [],
+            'faq_answers' => [],
+        ])->assertRedirect(route('super-admin.landing-settings'))
+            ->assertSessionHasErrors(['portfolio_project_ids']);
+    }
+
+    public function test_landing_settings_fa_q_and_profile_fields_are_in_collapsible_sections_with_six_choice_lock(): void
+    {
+        config(['app.dev_super_admin_email' => 'dev@example.test']);
+        $dev = User::factory()->create(['email' => 'dev@example.test', 'role' => 'super_admin']);
+
+        $html = $this->actingAs($dev)->get(route('super-admin.landing-settings'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('<details open aria-labelledby="landing-faq-title"', $html);
+        $this->assertStringContainsString('<details open aria-labelledby="landing-shortcuts-title"', $html);
+        $this->assertStringContainsString('checked >= 6 && !input.checked', $html);
+        $this->assertStringContainsString('Dipilih 0 dari 6', $html);
     }
 
     public function test_dev_cannot_select_a_profile_without_public_display_permission(): void

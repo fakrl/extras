@@ -209,7 +209,9 @@ a.pe-exp { display: block; color: inherit; text-decoration: none; }
         <div class="pe-pad">
             <p class="pe-num">03 / Video</p>
             @if ($publik)
-                <div class="pe-box"><i class="ti ti-lock" aria-hidden="true"></i><p class="pe-serif" style="font-size: 24px; margin: 0;">Video profil</p><p class="pe-label">Tersedia untuk Client &amp; Admin</p></div>
+                <div class="pe-box"><i class="ti ti-lock" aria-hidden="true"></i><p class="pe-serif" style="font-size: 24px; margin: 0;">Video profil</p><p class="pe-label">Hanya tersedia untuk Admin dan Super Admin</p></div>
+            @elseif (! auth()->user()?->isAnyAdmin())
+                <div class="pe-box"><i class="ti ti-lock" aria-hidden="true"></i><p class="pe-serif" style="font-size: 24px; margin: 0;">Video profil</p><p class="pe-label">Hanya tersedia untuk Admin dan Super Admin</p></div>
             @elseif ($embedUrl = $profile->videoEmbedUrl())
                 <iframe class="pe-video" src="{{ $embedUrl }}" style="border: 0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
             @elseif ($videoUrl)

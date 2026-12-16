@@ -28,13 +28,18 @@ class DevUserContext
         }
 
         $adminOrKorlapPage = $request->routeIs(
-            'admin.dashboard', 'admin.attendance.*', 'admin.absensi.*', 'admin.riwayat-kerja*', 'admin.work-history.*'
+            'admin.dashboard', 'admin.attendance.*', 'admin.absensi.*', 'admin.riwayat-kerja*', 'admin.work-history', 'admin.work-history.*'
         );
+        $requestedAdminContext = in_array($request->query('dev_role'), [User::ROLE_ADMIN, User::ROLE_KORLAP], true)
+            ? $request->query('dev_role')
+            : null;
         $mode = match (true) {
-            $adminOrKorlapPage => in_array($request->session()->get('dev_context_role'), [User::ROLE_ADMIN, User::ROLE_KORLAP], true)
-                ? $request->session()->get('dev_context_role')
-                : ($request->is('admin/absensi', 'admin/absensi/*', 'admin/riwayat-kerja', 'admin/riwayat-kerja/*') ? User::ROLE_KORLAP : User::ROLE_ADMIN),
+            $adminOrKorlapPage => $requestedAdminContext
+                ?? ($request->routeIs('admin.riwayat-kerja*', 'admin.work-history', 'admin.work-history.*')
+                    ? User::ROLE_ADMIN
+                    : ($request->is('admin/absensi', 'admin/absensi/*') ? User::ROLE_KORLAP : User::ROLE_ADMIN)),
             $request->routeIs('korlap.*') => User::ROLE_KORLAP,
+            $request->routeIs('admin.*') => User::ROLE_ADMIN,
             $request->routeIs('client.*') => User::ROLE_CLIENT,
             $request->routeIs('extras.*') => User::ROLE_EXTRAS,
             default => null,

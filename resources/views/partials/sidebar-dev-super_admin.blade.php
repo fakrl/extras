@@ -15,4 +15,3 @@
 <a href="{{ route('super-admin.akun.index') }}" class="sidebar-link {{ $isAkunActive ? 'active' : '' }}"><i class="ti ti-users-group"></i> Manajemen Akun</a>
 <a href="{{ route('admin.projects.index') }}" class="sidebar-link {{ str_starts_with($route, 'admin/projects') || str_starts_with($route, 'super-admin/persetujuan') ? 'active' : '' }}"><i class="ti ti-movie"></i> Proyek @if ($sbMenungguKeputusan)<span class="sb-dot sb-badge-count" aria-label="Ada yang perlu diputuskan">{{ $sbMenungguKeputusan }}</span>@endif</a>
 <a href="{{ route('super-admin.attendance.index') }}" class="sidebar-link {{ str_starts_with($route, 'super-admin/attendance') ? 'active' : '' }}"><i class="ti ti-clipboard-check"></i> Absensi</a>
-<a href="{{ route('super-admin.search') }}" class="sidebar-link {{ str_starts_with($route, 'super-admin/search') ? 'active' : '' }}"><i class="ti ti-search"></i> Pencarian</a>

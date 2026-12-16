@@ -150,5 +150,4 @@ class PhaseTwoDashboardAuthTest extends TestCase
             $this->assertStringContainsString('@media (max-width: 640px)', $view, $path.' needs a mobile layout rule.');
         }
     }
-
 }

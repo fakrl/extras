@@ -115,7 +115,10 @@
     .akun-kebab { position: relative; flex-shrink: 0; }
     .akun-kebab > summary { list-style: none; cursor: pointer; min-height: 34px; padding: 6px 12px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; border-radius: var(--radius-md); border: 1px solid var(--border-color); background: var(--bg-card); font-size: var(--fs-xs); font-weight: 500; }
     .akun-kebab > summary::-webkit-details-marker { display: none; }
-    .akun-kebab-isi { position: absolute; right: 0; top: 44px; min-width: 190px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); box-shadow: 0 8px 24px rgba(0,0,0,0.15); padding: 4px 0; z-index: 40; }
+    .akun-row:has(.akun-kebab[open]) { position: relative; z-index: 41; }
+    .akun-kebab-isi { position: absolute; right: 0; top: calc(100% + 6px); min-width: 210px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); box-shadow: 0 8px 24px rgba(0,0,0,0.15); padding: 4px 0; z-index: 42; }
+    .akun-kebab-isi form { margin: 0; }
+    .akun-kebab-isi .akun-menu-item { white-space: nowrap; }
     .akun-menu-item { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 8px 14px; font-size: var(--fs-sm); text-align: left; background: none; border: 0; color: var(--text-primary); text-decoration: none; cursor: pointer; margin: 0; }
     .akun-menu-item:hover { background: var(--bg-card-hover); }
     .akun-menu-item.is-danger { color: var(--danger); }
@@ -126,6 +129,10 @@
     .akun-dialog-judul { font-size: var(--fs-md); font-weight: 600; margin-bottom: 10px; }
     .akun-dialog-teks { color: var(--text-muted); font-size: var(--fs-sm); margin: 0 0 14px; }
     .akun-dialog-btn { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+    .akun-extras-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+    @media (max-width: 1200px) { .akun-extras-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 900px) { .akun-extras-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .akun-extras-grid { grid-template-columns: 1fr; } }
     #bulk-toolbar { display: none; position: sticky; top: 10px; z-index: 30; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: var(--space-3); padding: 10px 14px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); box-shadow: 0 4px 14px rgba(0,0,0,0.12); }
     #bulk-toolbar select { width: auto; margin: 0; min-height: 36px; }
 </style>
@@ -192,8 +199,11 @@
                         <x-filter-panel.grup label="" name="tag[]" :opsi="$tags->mapWithKeys(fn ($t) => [$t->id => '#'.$t->nama])->all()" :nilai="$f['tag']" multi />
                     </details>
                 @endforeach
-                <button type="button" class="fpanel-rapikan" data-rapikan-tag>Kelola tag{{ $tagRapikan->isNotEmpty() ? ' ('.$tagRapikan->count().' perlu dirapikan)' : '' }}</button>
-                <p class="xfilter-note">Menampilkan yang punya <strong>semua</strong> tag terpilih</p>
+                <p class="xfilter-note">Filter lanjutan, akun harus punya <strong>semua</strong> tag terpilih.</p>
+                <details class="fpanel-acc" style="margin-top: 8px;">
+                    <summary>Fitur lanjutan, kelola tag{{ $tagRapikan->isNotEmpty() ? ' ('.$tagRapikan->count().' perlu dirapikan)' : '' }}</summary>
+                    <button type="button" class="fpanel-rapikan" data-rapikan-tag>Rapikan daftar tag</button>
+                </details>
             </div>
         @endif
     </x-filter-panel>
@@ -227,7 +237,7 @@
 <p style="font-size: var(--fs-xs); color: var(--text-muted); margin: 0 0 8px;">Akun Anda tidak ditampilkan di tabel ini.</p>
 
 @if ($modeExtras)
-    <div class="xgrid" data-motion-stagger="accounts">
+    <div class="xgrid akun-extras-grid" data-motion-stagger="accounts">
         @forelse ($users as $u)
             @php $bisaProfil = $u->extrasProfile && ! $u->trashed(); @endphp
             @include('partials.extras-card', [

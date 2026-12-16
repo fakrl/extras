@@ -24,13 +24,6 @@
                 <input type="text" name="name" id="display-name" value="{{ old('name', auth()->user()->name) }}" required maxlength="120">
                 @error('name')<span style="color:var(--danger); font-size:12px;">{{ $message }}</span>@enderror
             </div>
-            <div style="margin-bottom:20px;">
-                <label for="theme-preference">Tema</label>
-                <select name="theme_preference" id="theme-preference" required>
-                    <option value="light" @selected(old('theme_preference', auth()->user()->theme_preference ?? 'light') === 'light')>Terang</option>
-                    <option value="dark" @selected(old('theme_preference', auth()->user()->theme_preference ?? 'light') === 'dark')>Gelap</option>
-                </select>
-            </div>
             <button type="submit" class="btn btn-brand" style="width:100%;">Simpan Pengaturan</button>
         </form>
     </div>

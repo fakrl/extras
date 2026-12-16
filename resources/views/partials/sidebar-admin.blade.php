@@ -8,13 +8,20 @@
 @endphp
 
 <div class="sidebar-group-label">Operasional Proyek</div>
-<a href="{{ url('/admin/dashboard') }}" class="sidebar-link {{ str_starts_with($route, 'admin/dashboard') ? 'active' : '' }}">
+<a href="{{ url('/admin/dashboard') }}?dev_role=admin" class="sidebar-link {{ str_starts_with($route, 'admin/dashboard') ? 'active' : '' }}">
     <i class="ti ti-layout-dashboard"></i> Dashboard
 </a>
-<a href="{{ url('/admin/projects') }}" class="sidebar-link {{ str_starts_with($route, 'admin/projects') ? 'active' : '' }}">
-    <i class="ti ti-movie"></i> Proyek
-    @if ($sbTugasTertunda)<span class="sb-dot sb-badge-count" aria-label="Ada tugas tertunda" title="{{ $sbTugasTertundaTotal }} tugas tertunda">{{ $sbTugasTertundaTotal }}</span>@endif
-</a>
+<details class="sidebar-dropdown" {{ str_starts_with($route, 'admin/projects') ? 'open' : '' }}>
+    <summary class="sidebar-dropdown-summary">
+        <span><i class="ti ti-movie" style="margin-right: 6px;"></i> Proyek</span>
+        @if ($sbTugasTertunda)<span class="sb-dot sb-badge-count" aria-label="Ada tugas tertunda" title="{{ $sbTugasTertundaTotal }} tugas tertunda">{{ $sbTugasTertundaTotal }}</span>@endif
+        <i class="ti ti-chevron-right chevron-icon"></i>
+    </summary>
+    <div class="sidebar-submenu">
+        <a href="{{ route('admin.projects.index') }}" class="sidebar-link {{ str_starts_with($route, 'admin/projects') && ! request()->has('bayar') ? 'active' : '' }}"><i class="ti ti-list"></i> Semua Proyek</a>
+        <a href="{{ route('admin.projects.index', ['bayar' => 'extras']) }}" class="sidebar-link {{ request('bayar') === 'extras' ? 'active' : '' }}"><i class="ti ti-receipt"></i> Tagihan Extras</a>
+    </div>
+</details>
 <details class="sidebar-dropdown" {{ str_starts_with($route, 'admin/akun') ? 'open' : '' }}>
     <summary class="sidebar-dropdown-summary">
         <span><i class="ti ti-users" style="margin-right: 6px;"></i> Kelola Akun</span>
@@ -34,6 +41,6 @@
 </a>
 
 <div class="sidebar-group-label">Lapangan</div>
-<a href="{{ url('/admin/absensi') }}" class="sidebar-link {{ str_starts_with($route, 'admin/absensi') || str_starts_with($route, 'admin/attendances') ? 'active' : '' }}">
+<a href="{{ url('/admin/absensi') }}?dev_role=admin" class="sidebar-link {{ str_starts_with($route, 'admin/absensi') || str_starts_with($route, 'admin/attendances') ? 'active' : '' }}">
     <i class="ti ti-clipboard-check"></i> Absensi Lapangan
 </a>

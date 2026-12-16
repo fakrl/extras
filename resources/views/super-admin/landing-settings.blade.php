@@ -3,6 +3,12 @@
 @section('title', 'Landing Page Setting')
 
 @section('content')
+@php
+    $selectedPortfolioProjectIds = array_map('intval', old(
+        'portfolio_project_ids',
+        $settings['portfolio_project_ids'] ?? $portfolioProjects->where('tampil_portofolio', true)->take(6)->pluck('id')->all(),
+    ));
+@endphp
 <div class="page-header">
     <div>
         <h1>Landing Page Setting</h1>
@@ -26,8 +32,8 @@
         </div>
     </section>
 
-    <section aria-labelledby="landing-faq-title" style="margin-bottom: 28px;">
-        <h2 id="landing-faq-title" style="font-size: 18px; margin: 0 0 8px;">FAQ</h2>
+    <details open aria-labelledby="landing-faq-title" style="margin-bottom: 28px;">
+        <summary id="landing-faq-title" style="font-size: 18px; font-weight: 600; cursor: pointer; padding: 8px 0;">FAQ utama</summary>
         <p class="text-muted" style="margin: 0 0 14px;">Isi 5 sampai 7 pertanyaan utama.</p>
         @for ($index = 0; $index < 7; $index++)
             @php
@@ -46,28 +52,59 @@
         @endfor
         @error('faq_questions')<span class="field-error">{{ $message }}</span>@enderror
         @error('faq_answers')<span class="field-error">{{ $message }}</span>@enderror
-    </section>
+    </details>
 
     <section aria-labelledby="landing-poster-title" style="margin-bottom: 28px;">
         <h2 id="landing-poster-title" style="font-size: 18px; margin: 0 0 8px;">Poster portofolio</h2>
+        <p class="text-muted" data-portfolio-count style="margin: 0 0 12px;">Dipilih {{ count($selectedPortfolioProjectIds) }} dari 6</p>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:16px;">
+            @foreach ($portfolioProjects as $project)
+                <label style="display:grid; gap:7px; border:1px solid var(--border-color); border-radius:12px; padding:10px;">
+                    <img src="{{ $project->poster_path ? asset('storage/'.$project->poster_path) : asset('images/placeholder-poster.png') }}" alt="Poster {{ $project->nama_produksi }}" style="width:100%; aspect-ratio:3/4; object-fit:cover; border-radius:8px;">
+                    <span><input type="checkbox" name="portfolio_project_ids[]" value="{{ $project->id }}" data-portfolio-choice @checked(in_array($project->id, $selectedPortfolioProjectIds, true))> {{ $project->nama_produksi }}</span>
+                </label>
+            @endforeach
+        </div>
+        @error('portfolio_project_ids')<span class="field-error">{{ $message }}</span>@enderror
+        @error('portfolio_project_ids.*')<span class="field-error">{{ $message }}</span>@enderror
         <p class="text-muted">Ganti gambar utama di bagian portofolio film.</p>
         @if ($settings['portfolio_poster'])<img src="{{ asset('storage/'.$settings['portfolio_poster']) }}" alt="Poster portofolio saat ini" style="max-width: 260px; display:block; margin-bottom:12px">@endif
         <input type="file" name="portfolio_poster" accept="image/*">
         @error('portfolio_poster')<span class="field-error">{{ $message }}</span>@enderror
     </section>
 
-    <section aria-labelledby="landing-shortcuts-title" style="margin-bottom: 24px;">
-        <h2 id="landing-shortcuts-title" style="font-size: 18px; margin: 0 0 8px;">Shortcut profil extras pilihan</h2>
+    <details open aria-labelledby="landing-shortcuts-title" style="margin-bottom: 24px;">
+        <summary id="landing-shortcuts-title" style="font-size: 18px; font-weight: 600; cursor: pointer; padding: 8px 0;">Shortcut profil extras pilihan</summary>
         <p class="text-muted" style="margin: 0 0 12px;">Hanya profil yang sudah mengizinkan dan disetujui tampil di halaman publik. Pilih maksimal 6.</p>
+        <p class="text-muted" data-profile-count style="margin:0 0 8px;">Dipilih {{ count(old('shortcut_profile_ids', $settings['shortcut_profile_ids'])) }} dari 6</p>
         <div style="display:grid; gap:8px;">
             @foreach ($profiles as $profile)
-                <label><input type="checkbox" name="shortcut_profile_ids[]" value="{{ $profile->id }}" @checked(in_array($profile->id, array_map('intval', old('shortcut_profile_ids', $settings['shortcut_profile_ids'])), true))> {{ $profile->nama_panggilan ?: $profile->nama_asli ?: $profile->user->name }}{{ $profile->user->username ? ' · @'.$profile->user->username : '' }}</label>
+                <label><input type="checkbox" name="shortcut_profile_ids[]" value="{{ $profile->id }}" data-profile-choice @checked(in_array($profile->id, array_map('intval', old('shortcut_profile_ids', $settings['shortcut_profile_ids'])), true))> {{ $profile->nama_panggilan ?: $profile->nama_asli ?: $profile->user->name }}{{ $profile->user->username ? ' · @'.$profile->user->username : '' }}</label>
             @endforeach
         </div>
         @error('shortcut_profile_ids')<span class="field-error">{{ $message }}</span>@enderror
         @error('shortcut_profile_ids.*')<span class="field-error">{{ $message }}</span>@enderror
-    </section>
+    </details>
 
     <button type="submit" class="btn btn-primary">Simpan pengaturan</button>
 </form>
+@push('scripts')
+<script>
+(function () {
+    function limitChoices(selector, countSelector, label) {
+        var choices = Array.from(document.querySelectorAll(selector));
+        var count = document.querySelector(countSelector);
+        function update() {
+            var checked = choices.filter(function (input) { return input.checked; }).length;
+            choices.forEach(function (input) { input.disabled = checked >= 6 && !input.checked; });
+            if (count) count.textContent = 'Dipilih ' + checked + ' dari 6';
+        }
+        choices.forEach(function (input) { input.addEventListener('change', update); });
+        update();
+    }
+    limitChoices('[data-portfolio-choice]', '[data-portfolio-count]', 'poster');
+    limitChoices('[data-profile-choice]', '[data-profile-count]', 'profil');
+}());
+</script>
+@endpush
 @endsection

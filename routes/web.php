@@ -203,6 +203,7 @@ Route::middleware(['auth', 'role:admin,korlap,super_admin'])
             // DA.1: Admin & SA (sa_mode aktif, gerbang CheckRole non-GET) bikin akun Extras manual.
             Route::post('/akun/extras', [UserManagementController::class, 'storeExtras'])->name('admin.akun.extras.store');
             Route::get('/akun/client', [AkunClientController::class, 'index'])->name('admin.akun.client');
+            Route::patch('/akun/client/proyek/{project}/tautan-grup', [AkunClientController::class, 'updateGroupLink'])->name('admin.akun.client.group-link');
             Route::get('/users', [UserManagementController::class, 'keExtras'])->name('admin.users.index');
             Route::get('/recap', [UserManagementController::class, 'keExtras'])->name('admin.recap.index');
             Route::get('/recap/export', [UserManagementController::class, 'keExtras'])->name('admin.recap.export');

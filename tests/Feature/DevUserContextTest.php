@@ -39,6 +39,99 @@ class DevUserContextTest extends TestCase
             ->assertSee('Pilih akun Korlap');
     }
 
+    public function test_shared_admin_attendance_url_uses_the_role_of_the_menu_that_opened_it(): void
+    {
+        config(['app.dev_super_admin_email' => 'dev@example.test']);
+        $dev = User::factory()->create(['email' => 'dev@example.test', 'role' => 'super_admin']);
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($dev)->withSession([
+            'dev_context_role' => 'admin',
+            'dev_context_user_id' => $admin->id,
+        ])->get(route('admin.attendance.index', ['dev_role' => 'korlap']))
+            ->assertOk()
+            ->assertSee('Pilih akun Korlap')
+            ->assertDontSee('Pilih akun Admin');
+
+        $this->actingAs($dev)->withSession([
+            'dev_context_role' => 'korlap',
+            'dev_context_user_id' => User::factory()->create(['role' => 'korlap'])->id,
+        ])->get(route('admin.attendance.index', ['dev_role' => 'admin']))
+            ->assertOk()
+            ->assertSee('Pilih akun Admin')
+            ->assertDontSee('Pilih akun Korlap');
+    }
+
+    public function test_korlap_honor_menu_keeps_korlap_context_after_an_admin_context(): void
+    {
+        config(['app.dev_super_admin_email' => 'dev@example.test']);
+        $dev = User::factory()->create(['email' => 'dev@example.test', 'role' => 'super_admin']);
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($dev)->withSession([
+            'dev_context_role' => 'admin',
+            'dev_context_user_id' => $admin->id,
+        ])->get(route('admin.work-history', ['dev_role' => 'korlap']))
+            ->assertOk()
+            ->assertSee('Pilih akun Korlap')
+            ->assertDontSee('Pilih akun Admin');
+    }
+
+    public function test_dev_sidebar_opens_role_picker_without_a_separate_pick_account_menu_item(): void
+    {
+        config(['app.dev_super_admin_email' => 'dev@example.test']);
+        $dev = User::factory()->create(['email' => 'dev@example.test', 'role' => 'super_admin']);
+
+        $this->actingAs($dev)->get(route('super-admin.dashboard'))
+            ->assertOk()
+            ->assertDontSeeText('Pilih akun');
+    }
+
+    public function test_dev_riwayat_kerja_uses_admin_context_and_does_not_switch_to_korlap(): void
+    {
+        config(['app.dev_super_admin_email' => 'dev@example.test']);
+        $dev = User::factory()->create(['email' => 'dev@example.test', 'role' => 'super_admin']);
+        $admin = User::factory()->create(['role' => 'admin', 'name' => 'Admin Riwayat Pilihan']);
+        $korlap = User::factory()->create(['role' => 'korlap', 'name' => 'Korlap Salah Konteks']);
+
+        $this->actingAs($dev)->withSession([
+            'dev_context_role' => 'admin',
+            'dev_context_user_id' => $admin->id,
+        ])->get(route('admin.work-history'))
+            ->assertOk()
+            ->assertSee('Sedang melihat data')
+            ->assertSee('Admin Riwayat Pilihan')
+            ->assertDontSee('Korlap Salah Konteks')
+            ->assertSee('Pilih akun Admin')
+            ->assertDontSee('Pilih akun Korlap');
+    }
+
+    public function test_dev_admin_monitoring_filters_projects_to_the_selected_admin_pic(): void
+    {
+        config(['app.dev_super_admin_email' => 'dev@example.test']);
+        $dev = User::factory()->create(['email' => 'dev@example.test', 'role' => 'super_admin']);
+        $target = User::factory()->create(['role' => 'admin']);
+        $other = User::factory()->create(['role' => 'admin']);
+        CastingProject::factory()->create([
+            'admin_id' => $target->id,
+            'nama_produksi' => 'Proyek PIC Admin Konteks',
+            'client_request_status' => 'disetujui',
+        ]);
+        CastingProject::factory()->create([
+            'admin_id' => $other->id,
+            'nama_produksi' => 'Proyek PIC Admin Lain',
+            'client_request_status' => 'disetujui',
+        ]);
+
+        $this->actingAs($dev)->withSession([
+            'dev_context_role' => 'admin',
+            'dev_context_user_id' => $target->id,
+        ])->get(route('super-admin.monitoring.admin'))
+            ->assertOk()
+            ->assertSee('Proyek PIC Admin Konteks')
+            ->assertDontSee('Proyek PIC Admin Lain');
+    }
+
     public function test_ordinary_extras_does_not_receive_dev_context_picker(): void
     {
         config(['app.dev_super_admin_email' => 'dev@example.test']);

@@ -45,8 +45,15 @@ class BkDashboardExtrasTest extends TestCase
             ->getContent();
 
         $this->assertSame(1, substr_count($html, route('extras.negotiations.show', $app)));
-        $perlu = substr($html, strpos($html, 'data-dash="perlu-tindakan"'), strpos($html, 'data-dash="pendaftaran"') - strpos($html, 'data-dash="perlu-tindakan"'));
-        $this->assertStringNotContainsString('btn', $perlu);
+        $doc = new \DOMDocument;
+        $internalErrors = libxml_use_internal_errors(true);
+        $doc->loadHTML($html);
+        libxml_clear_errors();
+        libxml_use_internal_errors($internalErrors);
+        $xpath = new \DOMXPath($doc);
+        $card = $xpath->query('//*[@data-dash="perlu-tindakan"]')->item(0);
+        $this->assertNotNull($card);
+        $this->assertSame(0, $xpath->query('.//button|.//a[contains(concat(" ", normalize-space(@class), " "), " btn ")]', $card)->length);
     }
 
     public function test_pendaftaran_urut_tanggal_terdekat_dan_riwayat_diringkas(): void
@@ -72,5 +79,15 @@ class BkDashboardExtrasTest extends TestCase
         // yang dicek di sini cuma tidak dobel di daftar Pendaftaran Aktif di atas Riwayat.
         $aktifSaja = substr($html, strpos($html, 'data-dash="pendaftaran"'), strpos($html, 'data-dash="riwayat"') - strpos($html, 'data-dash="pendaftaran"'));
         $this->assertStringNotContainsString('>Sudah Selesai<', $aktifSaja);
+    }
+
+    public function test_dashboard_mobile_menata_kartu_dan_menghapus_linimasa_talenta(): void
+    {
+        $u = $this->extras();
+
+        $this->actingAs($u)->get(route('extras.dashboard'))->assertOk()
+            ->assertSee('.exd-grid [data-dash="jadwal"] { order: 2; }', false)
+            ->assertSee('.exd-grid [data-dash="casting-call"] { order: 3; }', false)
+            ->assertDontSee('Linimasa Aktivitas');
     }
 }

@@ -40,12 +40,17 @@ class HomeController extends Controller
         $totalTalentTerdaftar = ExtrasProfile::whereHas('user', fn ($q) => $q->bukanDevSuperAdmin())->count();
         $rentangDeadline = $allTerbuka->isEmpty() ? null : $this->rentangDeadline($allTerbuka->min('deadline'), $allTerbuka->max('deadline'));
 
-        $portofolio = CastingProject::where('tampil_portofolio', true)
-            ->select(['id', 'nama_produksi', 'client_id', 'poster_path', 'portofolio_judul', 'portofolio_jenis', 'portofolio_tahun', 'tampilkan_nama_client'])
+        $portofolioQuery = CastingProject::query();
+        if ($landingSettings['portfolio_project_ids'] !== null) {
+            $portofolioQuery->whereIn('id', $landingSettings['portfolio_project_ids']);
+        } else {
+            $portofolioQuery->where('tampil_portofolio', true);
+        }
+        $portofolio = $portofolioQuery->select(['id', 'nama_produksi', 'client_id', 'poster_path', 'portofolio_judul', 'portofolio_jenis', 'portofolio_tahun', 'tampilkan_nama_client'])
             ->with('client:id,name,nama_perusahaan')
             ->orderByDesc('portofolio_tahun')
             ->latest('updated_at')
-            ->take(self::PORTO_MAKS)
+            ->take(min(self::PORTO_MAKS, 6))
             ->get();
 
         $landingShortcutProfiles = ExtrasProfile::tampilDiBeranda()

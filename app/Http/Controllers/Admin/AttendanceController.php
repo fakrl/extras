@@ -35,6 +35,7 @@ class AttendanceController extends Controller
         $projects = CastingProject::where(fn ($w) => $w
             ->whereHas('shootingDates', fn ($q) => $q->where('tanggal', '>=', now()->subDay()->toDateString()))
             ->orWhereHas('applications.attendances', fn ($q) => $q->where('status_validasi', 'menunggu'))
+            ->orWhereHas('applications.attendances')
             ->when($request->query('project'), fn ($q, $id) => $q->orWhere('id', $id)))
             ->dikelolaOleh($user)
             ->orderByDesc('id')
@@ -104,7 +105,8 @@ class AttendanceController extends Controller
     private function pastikanBolehLihat(User $user, CastingProject $project): void
     {
         abort_unless(
-            ! $user->isKorlap() || $project->adminAssignments()->where('user_id', $user->id)->exists(),
+            (! $user->isAdmin() || (int) $project->admin_id === $user->id)
+                && (! $user->isKorlap() || $project->adminAssignments()->where('user_id', $user->id)->whereNull('dicabut_at')->exists()),
             403,
             'Proyek ini bukan tanggung jawab Anda.'
         );

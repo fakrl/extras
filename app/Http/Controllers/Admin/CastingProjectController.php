@@ -30,7 +30,7 @@ class CastingProjectController extends Controller
     {
         $isSuperAdmin = $request->user()->isSuperAdmin();
         // CV.2.1: SA selalu lihat semua (tidak ada toggle); "semua" cuma berarti sesuatu untuk Admin.
-        $semua = $isSuperAdmin || $request->boolean('semua');
+        $semua = $isSuperAdmin || ($request->boolean('semua') && $request->user()->isDevSuperAdmin());
         $peserta = $request->query('peserta');
         $tahap = array_key_exists((string) $request->query('tahap'), CastingProject::TAHAP) ? $request->query('tahap') : null;
         // CX.1: Admin biasa tidak boleh mengakses tahap menunggu_acc

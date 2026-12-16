@@ -226,6 +226,12 @@ class CastingProject extends Model
             return $user->modeSa() !== null ? $query : $query->whereRaw('1 = 0');
         }
 
+        // Daftar proyek Admin mengikuti PIC yang tercatat di proyek. Penugasan staf
+        // tetap dipakai untuk otorisasi aksi, tetapi tidak memperluas daftar proyek.
+        if ($user->isAdmin()) {
+            return $query->where('casting_projects.admin_id', $user->id);
+        }
+
         return $query->where(fn ($w) => $w->where('casting_projects.admin_id', $user->id)
             ->orWhereHas('adminAssignments', fn ($a) => $a->where('user_id', $user->id)->whereNull('dicabut_at')));
     }

@@ -22,7 +22,7 @@ class LoginController extends Controller
             $request->session()->put('intended_event_token', $request->query('event'));
         }
 
-        return view('auth.login');
+        return view('auth.entry', ['authMode' => 'login']);
     }
 
     public function login(Request $request): RedirectResponse

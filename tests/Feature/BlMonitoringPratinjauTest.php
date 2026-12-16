@@ -95,6 +95,18 @@ class BlMonitoringPratinjauTest extends TestCase
         $this->assertSame($dashboard->viewData('chartStatusPembayaran')['data'][0], $kartu['bayar']['jumlah']);
     }
 
+    public function test_monitoring_admin_project_modal_offers_client_whatsapp_links(): void
+    {
+        $client = User::factory()->create(['role' => 'client', 'name' => 'Client Film', 'nomor_wa' => '081234567890']);
+        $this->proyek->update(['client_id' => $client->id, 'link_grup' => 'https://chat.whatsapp.com/examplegroup']);
+
+        $this->actingAs($this->sa)->get(route('super-admin.monitoring.admin'))
+            ->assertOk()
+            ->assertSee('Hubungi via WA')
+            ->assertSee('https://chat.whatsapp.com/examplegroup')
+            ->assertSee('Grup WhatsApp Proyek');
+    }
+
     public function test_angka_absensi_sama_dengan_halaman_absensi(): void
     {
         $this->isiData();

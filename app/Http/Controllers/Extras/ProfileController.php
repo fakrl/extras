@@ -334,7 +334,7 @@ class ProfileController extends Controller
      */
     public function videoStream(Request $request, ExtrasProfile $extrasProfile): StreamedResponse
     {
-        $this->pastikanBolehLihatMedia($request, $extrasProfile);
+        abort_unless($request->user()?->isAnyAdmin(), 403, 'Video perkenalan hanya bisa dilihat Admin.');
 
         abort_unless($extrasProfile->video_profil_path, 404);
 

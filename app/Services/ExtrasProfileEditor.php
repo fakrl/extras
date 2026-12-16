@@ -7,7 +7,6 @@ use App\Models\ExtrasProfile;
 use App\Models\User;
 use App\Rules\NomorWa;
 use Illuminate\Http\Request;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
 
 class ExtrasProfileEditor

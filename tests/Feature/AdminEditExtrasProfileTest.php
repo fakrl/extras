@@ -180,6 +180,29 @@ class AdminEditExtrasProfileTest extends TestCase
 
         $client = User::factory()->create(['role' => 'client']);
         $this->actingAs($client)->get(route('extras.media.video', $storedProfile))->assertForbidden();
+        $this->actingAs($profile->user)->get(route('extras.media.video', $storedProfile))->assertForbidden();
+
+        $superAdmin = User::factory()->create(['role' => 'super_admin']);
+        $this->actingAs($superAdmin)->get(route('extras.media.video', $storedProfile))->assertOk();
+        auth()->logout();
+        $this->get(route('extras.media.video', $storedProfile))->assertRedirect(route('login'));
+    }
+
+    public function test_video_embed_accepts_youtube_and_google_drive_but_rejects_other_hosts(): void
+    {
+        $profile = $this->profile();
+
+        $profile->forceFill(['video_profil_path' => 'https://youtu.be/abcdefghijk']);
+        $this->assertSame('https://www.youtube-nocookie.com/embed/abcdefghijk', $profile->videoEmbedUrl());
+
+        $profile->forceFill(['video_profil_path' => 'https://drive.google.com/file/d/Abcdefghijk_123456789/preview']);
+        $this->assertSame('https://drive.google.com/file/d/Abcdefghijk_123456789/preview', $profile->videoEmbedUrl());
+
+        $profile->forceFill(['video_profil_path' => 'https://drive.google.com/open?id=Abcdefghijk_123456789']);
+        $this->assertSame('https://drive.google.com/file/d/Abcdefghijk_123456789/preview', $profile->videoEmbedUrl());
+
+        $profile->forceFill(['video_profil_path' => 'https://youtube.com.example.org/watch?v=abcdefghijk']);
+        $this->assertNull($profile->videoEmbedUrl());
     }
 
     public function test_profile_edit_activity_log_contains_no_sensitive_values(): void

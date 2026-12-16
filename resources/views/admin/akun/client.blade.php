@@ -58,6 +58,9 @@
                     <div class="akc-meta">{{ $c->nama_perusahaan ?: 'Perusahaan belum diisi' }} · {{ $c->proyek_client_count }} proyek @if ($p = $c->proyekClient->first())· terakhir: {{ $p->nama_produksi }}@endif</div>
                 </div>
             </summary>
+            @if ($wa = auth()->user()?->bisaSebagaiAdmin() ? $c->tautanWa("Halo {$c->name}, saya ".auth()->user()->name." dari ".config('brand.name').".") : null)
+                <a href="{{ $wa }}" target="_blank" rel="noopener" class="btn btn-sm" style="margin: 0 0 10px 26px;"><i class="ti ti-brand-whatsapp"></i> Hubungi Client via WhatsApp</a>
+            @endif
             <div class="akc-isi">
                 @forelse ($c->proyekClient as $p)
                     @php
@@ -77,6 +80,21 @@
                                 <span class="badge badge-tolak">{{ $n['ditolak'] ?? 0 }} ditolak</span>
                             </div>
                         </summary>
+                        <div class="akc-project-contact" style="padding: 0 4px 10px 26px; display: grid; gap: 8px;">
+                            @if ($p->link_grup)
+                                <a class="btn btn-sm" href="{{ $p->link_grup }}" target="_blank" rel="noopener" style="width: fit-content;"><i class="ti ti-brand-whatsapp"></i> Buka grup WhatsApp proyek</a>
+                            @endif
+                            @can('kelola', $p)
+                                <form method="POST" action="{{ route('admin.akun.client.group-link', $p) }}" style="display: flex; align-items: end; gap: 8px; flex-wrap: wrap; margin: 0;">
+                                    @csrf @method('PATCH')
+                                    <div style="min-width: min(100%, 280px); flex: 1;">
+                                        <label for="link-grup-{{ $p->id }}">Tautan grup WhatsApp</label>
+                                        <input id="link-grup-{{ $p->id }}" type="url" name="link_grup" value="{{ $p->link_grup }}" placeholder="https://chat.whatsapp.com/..." style="margin: 0;">
+                                    </div>
+                                    <button class="btn btn-sm btn-brand" type="submit"><i class="ti ti-device-floppy"></i> Simpan tautan</button>
+                                </form>
+                            @endif
+                        </div>
                         @if ($p->applications->isEmpty())
                             <p class="akc-kosong" style="padding-left: 26px;">Belum ada Extras yang diajukan.</p>
                         @else

@@ -1,9 +1,13 @@
 @php
+    $requestedAdminContext = in_array(request()->query('dev_role'), ['admin', 'korlap'], true) ? request()->query('dev_role') : null;
     $contextRouteRole = match (true) {
-        request()->routeIs('admin.dashboard', 'admin.attendance.*', 'admin.absensi.*', 'admin.riwayat-kerja*', 'admin.work-history.*') => in_array(session('dev_context_role'), ['admin', 'korlap'], true)
-            ? session('dev_context_role')
-            : (request()->is('admin/absensi', 'admin/absensi/*', 'admin/riwayat-kerja', 'admin/riwayat-kerja/*') ? 'korlap' : 'admin'),
+        request()->routeIs('admin.riwayat-kerja*', 'admin.work-history', 'admin.work-history.*') => $requestedAdminContext ?? 'admin',
+        request()->routeIs('admin.dashboard', 'admin.attendance.*', 'admin.absensi.*', 'admin.riwayat-kerja*', 'admin.work-history', 'admin.work-history.*') => $requestedAdminContext
+            ?? (in_array(session('dev_context_role'), ['admin', 'korlap'], true)
+                ? session('dev_context_role')
+                : (request()->is('admin/absensi', 'admin/absensi/*') ? 'korlap' : 'admin')),
         request()->routeIs('korlap.*') => 'korlap',
+        request()->routeIs('admin.*') => 'admin',
         request()->routeIs('client.*') => 'client',
         request()->routeIs('extras.*') => 'extras',
         default => null,

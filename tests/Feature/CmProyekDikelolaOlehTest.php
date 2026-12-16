@@ -354,7 +354,7 @@ class CmProyekDikelolaOlehTest extends TestCase
             ->assertStatus(403);
     }
 
-    public function test_daftar_proyek_default_hanya_milik_sendiri_dan_tab_semua_lihat_semua(): void
+    public function test_daftar_proyek_toggle_semua_tidak_membuka_proyek_pic_lain(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
         $punya = $this->buatProyek($admin);
@@ -365,7 +365,32 @@ class CmProyekDikelolaOlehTest extends TestCase
         $default->assertDontSee($bukanPunya->nama_produksi);
 
         $semua = $this->actingAs($admin)->get(route('admin.projects.index', ['semua' => 1]));
-        $semua->assertSee($bukanPunya->nama_produksi);
+        $semua->assertDontSee($bukanPunya->nama_produksi);
+    }
+
+    public function test_admin_project_lists_are_pic_scoped_including_attendance_and_super_admin_can_see_all(): void
+    {
+        $pic = User::factory()->create(['role' => 'admin']);
+        $adminAssigned = User::factory()->create(['role' => 'admin']);
+        $adminOther = User::factory()->create(['role' => 'admin']);
+        $own = $this->buatProyek($adminAssigned);
+        $assignedOnly = $this->buatProyek($pic, $adminAssigned);
+        $notAssigned = $this->buatProyek($adminOther);
+
+        $this->actingAs($adminAssigned)->get(route('admin.projects.index', ['semua' => 1]))
+            ->assertOk()->assertSee($own->nama_produksi)
+            ->assertDontSee($assignedOnly->nama_produksi)
+            ->assertDontSee($notAssigned->nama_produksi);
+
+        $this->get(route('admin.attendance.index'))
+            ->assertOk()->assertSee($own->nama_produksi)
+            ->assertDontSee($assignedOnly->nama_produksi)
+            ->assertDontSee($notAssigned->nama_produksi);
+        $this->get(route('admin.attendance.index', ['project' => $assignedOnly->id]))->assertForbidden();
+
+        $superAdmin = User::factory()->create(['role' => 'super_admin']);
+        $this->actingAs($superAdmin)->get(route('admin.projects.index'))
+            ->assertOk()->assertSee($assignedOnly->nama_produksi)->assertSee($notAssigned->nama_produksi);
     }
 
     public function test_dashboard_admin_toggle_semua_proyek_sudah_dihapus(): void

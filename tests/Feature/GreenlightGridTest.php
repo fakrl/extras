@@ -59,6 +59,34 @@ class GreenlightGridTest extends TestCase
         $response->assertDontSee('rekening');
     }
 
+    public function test_client_candidate_cards_render_four_columns_at_desktop_width(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $klien = User::factory()->create(['role' => 'client']);
+        $project = $this->buatProyek($admin);
+        $project->update(['client_id' => $klien->id]);
+        $this->buatApplication($project, 'diajukan_ke_client', 'alias_grid');
+
+        $this->actingAs($klien)->get(route('client.reviews.show', $project))
+            ->assertOk()
+            ->assertSee('client-candidate-grid', false)
+            ->assertSee('grid-template-columns:repeat(4,minmax(0,1fr))', false);
+    }
+
+    public function test_client_candidate_page_does_not_receive_video_embed_urls(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $klien = User::factory()->create(['role' => 'client']);
+        $project = $this->buatProyek($admin);
+        $project->update(['client_id' => $klien->id]);
+        $application = $this->buatApplication($project, 'diajukan_ke_client', 'alias_tanpa_video');
+        $application->extras->forceFill(['video_profil_path' => 'https://youtu.be/abcdefghijk'])->save();
+
+        $this->actingAs($klien)->get(route('client.reviews.show', $project))
+            ->assertOk()
+            ->assertDontSee('youtube-nocookie.com/embed/abcdefghijk');
+    }
+
     public function test_riwayat_client_muncul_kalau_pernah_approve(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);

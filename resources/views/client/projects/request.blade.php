@@ -3,6 +3,9 @@
 @section('title', $editing ? 'Ubah Pengajuan Proyek' : 'Ajukan Permintaan Proyek')
 
 @section('content')
+<style>
+.client-request-card { max-width: 680px; margin: 0 auto 24px; }
+</style>
 @php
     $source = $editing ?? $template;
     $kelasRows = old('kelas') ?: ($source ? $source->classes->map(fn ($k) => $k->only(['nama_kelas', 'kuota_kelas', 'kriteria']))->all() : [[]]);
@@ -24,7 +27,7 @@
     </div>
 @endif
 
-<div class="card" style="margin-bottom: 24px; max-width: 760px;">
+<div class="card client-request-card" style="margin-bottom: 24px;">
     <form method="POST" action="{{ $editing ? route('client.projects.request.update', $editing) : route('client.projects.request.store') }}" enctype="multipart/form-data">
         @csrf
         @if ($editing) @method('PUT') @endif

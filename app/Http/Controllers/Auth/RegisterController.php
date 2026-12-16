@@ -26,7 +26,7 @@ class RegisterController extends Controller
             $request->session()->put('intended_event_token', $request->query('event'));
         }
 
-        return view('auth.register-extras');
+        return view('auth.entry', ['authMode' => 'register']);
     }
 
     public function registerExtras(Request $request): RedirectResponse

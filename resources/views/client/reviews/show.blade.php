@@ -125,7 +125,7 @@
     <input type="hidden" name="grade_client" id="hidden-grade-client">
     <input type="hidden" name="keputusan" id="hidden-keputusan">
 
-    <div class="xgrid">
+    <div class="xgrid client-candidate-grid">
         @forelse ($applications as $app)
             @php
                 $review = $app->clientReviews->first();
@@ -158,8 +158,8 @@
                     'data-urut' => $loop->index,
                     'data-alias' => $app->extras->user->username ?? '-',
                     'data-foto' => $app->extras->foto_profil_path ? route('extras.media.foto', $app->extras) : '',
-                    'data-video' => $app->extras->video_profil_path ? route('extras.media.video', $app->extras) : '',
-                    'data-video-embed' => $app->extras->videoEmbedUrl() ?? '',
+                    'data-video' => auth()->user()?->isAnyAdmin() && $app->extras->video_profil_path ? route('extras.media.video', $app->extras) : '',
+                    'data-video-embed' => auth()->user()?->isAnyAdmin() ? ($app->extras->videoEmbedUrl() ?? '') : '',
                     'data-usia' => $app->extras->usia ?? '',
                     'data-gender' => $app->extras->genderLabel() ?? '',
                     'data-tinggi' => $app->extras->tinggi_badan ?? '',
@@ -194,6 +194,12 @@
 </form>
 
 <style>
+.client-candidate-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.client-candidate-grid .xcard-body{padding:10px;gap:4px}
+.client-candidate-grid .xcard-name{font-size:var(--fs-sm)}
+@media(max-width:1100px){.client-candidate-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.client-candidate-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){.client-candidate-grid{grid-template-columns:1fr}}
 .lightbox-thumbs { display:grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; }
 .lightbox-thumbs img { width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:8px; cursor:pointer; }
 </style>

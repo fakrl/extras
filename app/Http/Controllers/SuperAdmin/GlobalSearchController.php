@@ -6,23 +6,33 @@ use App\Http\Controllers\Controller;
 use App\Models\CastingProject;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class GlobalSearchController extends Controller
 {
-    public function search(Request $request): JsonResponse
+    public function search(Request $request): JsonResponse|RedirectResponse
     {
-        $q = $request->validate(['q' => 'required|string|min:2|max:100'])['q'];
+        $data = $request->validate(
+            ['q' => 'nullable|string|min:2|max:100'],
+            [
+                'q.string' => 'Kata pencarian harus berupa teks.',
+                'q.min' => 'Masukkan minimal 2 karakter untuk mencari.',
+                'q.max' => 'Kata pencarian maksimal 100 karakter.',
+            ],
+            ['q' => 'kata pencarian'],
+        );
+        $q = trim((string) ($data['q'] ?? ''));
 
-        $proyek = CastingProject::where('nama_produksi', 'like', "%$q%")
+        $proyek = $q === '' ? collect() : CastingProject::where('nama_produksi', 'like', "%$q%")
             ->limit(5)->get(['id', 'nama_produksi', 'status']);
 
-        $akun = User::bukanDevSuperAdmin()
+        $akun = $q === '' ? collect() : User::bukanDevSuperAdmin()
             ->where(fn ($users) => $users->where('name', 'like', "%$q%")
                 ->orWhere('email', 'like', "%$q%"))
             ->limit(5)->get(['id', 'name', 'email', 'role']);
 
-        return response()->json([
+        $results = [
             'proyek' => $proyek->map(fn ($p) => [
                 'label' => $p->nama_produksi,
                 'sub' => $p->status,
@@ -33,6 +43,12 @@ class GlobalSearchController extends Controller
                 'sub' => $u->email.' · '.$u->role,
                 'url' => route('super-admin.admins.show', $u),
             ]),
-        ]);
+        ];
+
+        if (! $request->expectsJson() && ! $request->ajax()) {
+            return redirect()->route('super-admin.dashboard');
+        }
+
+        return response()->json($results);
     }
 }

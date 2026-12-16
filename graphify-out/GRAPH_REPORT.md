@@ -1,17 +1,15 @@
-# Graph Report - extras  (2026-12-15)
+# Graph Report - extras  (2026-12-16)
 
 ## Corpus Check
-- 620 files · ~705,867 words
-- Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 34 file(s) not represented in the graph (top: (none) 19, .drawio 8, .cmd 2)
+- cluster-only mode — file stats not available
 
 ## Summary
-- 6017 nodes · 14849 edges · 446 communities (112 shown, 334 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 518 edges (avg confidence: 0.85)
+- 6082 nodes · 14963 edges · 451 communities (111 shown, 340 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 525 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `baa271a9`
+- Built from commit: `ec5c743b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -21,142 +19,140 @@
 - .claude/skills/impeccable/scripts/live-browser.js
 - resumeSession
 - resumeSession
-- ExtrasProfile
-- ProjectApplication
-- CastingProject
-- connectSSE
-- connectSSE
-- DemoLengkapSeeder
-- Da5bAccountSafetyTest.php
 - User
-- Controller
-- CmProyekDikelolaOlehTest
-- .record
+- CastingProject
+- CastingProject
+- ExtrasProfile
+- connectSSE
+- connectSSE
+- ProjectApplication
+- TestCase.php
 - el
+- ProyekKeuanganTest
 - el
 - Admin/CastingProjectController.php
+- Admin/CastingProjectController.php
+- ExtrasCategory
 - showToast
-- showToast
-- ProyekKeuanganTest
 - AuditAGuardTest
-- Illuminate\Database\Schema\Blueprint
+- AuditAGuardTest
+- showToast
 - .agents/skills/impeccable/scripts/modern-screenshot.umd.js
 - .claude/skills/impeccable/scripts/modern-screenshot.umd.js
+- .agents/skills/impeccable/scripts/modern-screenshot.umd.js
+- .claude/skills/impeccable/scripts/modern-screenshot.umd.js
+- Illuminate\Database\Schema\Blueprint
+- CmProyekDikelolaOlehTest
 - initPageChat
-- ExtrasProfileEditor
+- ActivityLog
 - initPageChat
-- DemoSeederTest.php
-- FeeNegotiationController
-- Illuminate\Database\Eloquent\Relations\BelongsTo
-- initGlobalBar
-- Illuminate\Support\Facades\DB
-- initGlobalBar
+- Symfony\Component\HttpFoundation\Response
 - ContrastTokenTest
-- BhBerandaCastTest.php
+- initGlobalBar
+- SuperAdmin/DashboardController.php
+- initGlobalBar
+- .update
+- initGlobalBar
 - AdminRingkasan.php
 - KorlapRingkasan.php
-- Symfony\Component\HttpFoundation\Response
-- SuperAdmin/DashboardController.php
-- Illuminate\Database\Migrations\Migration
-- ProjectApplication.php
-- ClientRiwayatExport
-- Illuminate\Support\Facades\Schema
+- User.php
+- .record
+- Illuminate\Http\JsonResponse
+- ExtrasProfile.php
+- InAppNotification
 - CastingProject.php
 - BjTagBebasTest
+- BjTagBebasTest
+- Illuminate\Support\Facades\Schema
+- .redirect
 - FilterAkun.php
-- UserManagementController
-- .update
+- Illuminate\Database\Migrations\Migration
 - CeUndangExtrasTest
-- .update
+- Illuminate\Support\Collection
 - with
-- Illuminate\Database\Eloquent\Relations\HasMany
-- SendWhatsAppNotification
-- ClSimpanPerBagianTest.php
+- DemoLengkapSeeder
 - CyKlausulKuasaPotonganTest
-- AdminProjectAssignment
-- BiFilterPanelTest
-- AuditCTest
-- TestCase.php
+- Illuminate\Console\Command
+- ClSimpanPerBagianTest.php
+- Illuminate\Console\Command
+- Extras/DashboardController.php
+- Illuminate\Support\Collection
 - whatsapp-service/package.json
 - SuperAdminAdminManagementTest
 - actOnAgentTarget
-- Illuminate\Support\Collection
+- .update
+- AdminRingkasan
+- SendWhatsAppNotification
 - actOnAgentTarget
 - package.json
 - BoLoginGoogleTest
 - ProjectApplicationTest
+- .dari
 - 2026_09_30_300002_bm2_drop_kolom_dobel.php
 - onAnnotDown
+- ReviewController.php
+- CastingProjectClass
 - onAnnotDown
 - createLiveBrowserDomHelpers
 - createLiveBrowserSessionState
-- .redirect
-- Illuminate\Http\Request
-- LandingPageSettingController.php
-- User.php
 - createLiveBrowserDomHelpers
 - createLiveBrowserSessionState
-- NamaAsliUsernameTest
-- ExtrasProfile.php
-- FeeNegotiation
-- PHPUnit\Framework\TestCase
+- Admin/DashboardController.php
 - BdMonitoringModeTest
-- CallsheetController.php
-- MonitoringController.php
-- .dari
+- 2026_09_30_300001_bm1_gabung_tabel_kecil.php
 - steps
 - .assertNotifikasi
 - scheduleAcceptCleanup
-- StaffPayroll
-- .classes
+- ActivityLogController.php
+- 2026_09_30_300001_bm1_gabung_tabel_kecil.php
 - scheduleAcceptCleanup
-- PhaseTwoDashboardAuthTest
+- ProyekKeuanganTest.php
 - CreateExtrasManualTest
-- FeeNegotiationFlowTest
 - RebrandSicastiTest
 - SuperAdminDashboardTest
-- Illuminate\Console\Command
 - .app
 - ManajemenAkunTest
-- ExtrasProfileEditor.php
-- .shootingDates
-- Payment
+- Illuminate\Database\Eloquent\Relations\HasOne
 - AdminEditExtrasProfileTest
 - CvPantauStafTest
-- AttendanceController.php
+- AdminEditExtrasProfileTest
+- Payment
 - ClientAksesProyekTest
 - PaymentStatusGateTest
-- Contract
-- BpTahapanKandidatTest
+- ClientAksesProyekTest
+- BoWaNormalisasiTest
 - AttendanceTest
 - BkJadwalBentrokTest
 - CiDuaTest
+- CwKartuPerOrangTest
+- NegoFeeGateSetelahKontrakTest
+- PublicEventLinkTest
 - LengkapiKtpTest
 - NegoFeeGateSetelahKontrakTest
 - PublicEventLinkTest
-- CvTambahStafDialogTest
-- ExtrasCategory
 - 2026_09_30_300003_bm3_rename_cd_jadi_client.php
 - AyP0GuardsTest
 - BrAkunExtrasTest
 - CbLandingTanpaDuplikatTest
-- SuperAdminPersetujuanTest
+- CoDashboardSaTest
+- .agents/skills/impeccable/scripts/impeccable
 - WhatsAppService
-- Illuminate\Database\Eloquent\Relations\HasOne
-- BoWaNormalisasiTest
-- CuBugVisualTest
+- CbLandingTanpaDuplikatTest
+- .agents/skills/impeccable/scripts/impeccable
+- CaSelesaikanSengketaTest
+- CaSelesaikanSengketaTest
 - KarakterKriteriaTest
 - QaGemini2Tugas3Dan5Dan6Test
 - SeoMetaTest
-- CwKartuPerOrangTest
 - landing-page.tsx
-- Carbon\Carbon
+- app.blade.php
 - akun/index.blade.php
-- BaKartuExtrasTest
+- landing-page.tsx
 - BeGetMurniBacaTest
 - BmDietDatabaseTest
 - CatatanKandidatDanLapanganValidasiTest
 - ClientKeputusanDanPengajuanValidasiTest
+- CnPengajuanClientLengkapTest
 - CqPeriodeFilterTest
 - CvDaftarProyekTest
 - ErrorPagesIndonesiaTest.php
@@ -165,26 +161,25 @@
 - GreenlightKonsolidasiTest
 - PrivasiConsentTest
 - SuperAdminClientManagementTest
-- UserFactory.php
-- CaSelesaikanSengketaTest
+- SuperAdminPersetujuanTest
 - composer.json
 - scripts
-- 2026_09_29_100001_add_client_id_expenses_invoice_bayar.php
+- composer.json
 - welcome.blade.php
 - ApplicantGradeFilterTest.php
 - ApresiasiTest
 - BhBerandaCastFilterTest
-- CeUndangExtrasTest.php
 - ClientAkunTest
-- CnPengajuanClientLengkapTest
 - DemoSeederTest
 - JadwalModulTest
 - LoginUsernameTest
-- Illuminate\Support\Facades\DB
+- BnFavoritTest.php
 - PwaManifestTest
 - SecurityHardeningTest
-- app.blade.php
+- DemoSeederTest
+- BnKodeProyekTest
 - extras.blade.php
+- AuditDTest
 - BjDashboardExtrasTest
 - BnMangkrakTerjadwalTest
 - BrRapikanTagTest
@@ -192,12 +187,14 @@
 - CastingProjectApplyTest
 - CcNegoTerbukaTest
 - CdHubungiWaTest
-- CariChipsInlineTest
+- BnMangkrakTerjadwalTest
 - MediaFotoAksesAkunNonaktifTest
-- CoDashboardSaTest
-- PaymentAddonTest
+- CallinganCardTest
+- PhaseTwoDashboardAuthTest
 - PublicExtrasProfileGateTest
+- StagingStorageServeTest
 - .agents/skills/impeccable/scripts/live-browser-ignores.js
+- MediaFotoAksesAkunNonaktifTest
 - .claude/skills/impeccable/scripts/live-browser-ignores.js
 - config
 - require
@@ -208,87 +205,96 @@
 - edit.blade.php
 - admin.blade.php
 - tentang.blade.php
+- AuditBFondasiTest
 - BatalkanAuthorizationTest
 - BjBahasaTest
+- BjFotoSectionTest
 - BrandRebrandTest.php
-- QaGemini2Tugas2PdfViewerTest.php
+- tentang.blade.php
+- DevSuperAdminProtectionTest
+- BjBahasaTest
 - GreenlightGridTest
+- CvTambahStafDialogTest
 - NegoFeeValidasiBatasTest
-- BjBeratWarnaKulitTest
+- OperationalModulesTest
+- NamaAsliRegexTest
 - ReminderH1ShootingCommandTest
-- PublicExtrasProfileController
-- 0001_01_01_000000_create_users_table.php
+- OperationalModulesTest
 - 2026_09_14_000001_backfill_username_from_alias_drop_alias_from_extras_profiles.php
 - 2026_09_30_200002_add_riwayat_pengalaman_to_extras_profiles_table.php
 - 2026_12_13_000001_add_da5b_account_safety_fields_to_users_table.php
 - event.blade.php
 - korlap.blade.php
+- StatusLabelsTest
 - AyKomunikasiTest
-- BeKuotaAntrianTest
-- BnKodeProyekTest
-- GantiPenugasanNotifikasiTest
-- DevSuperAdminProtectionTest
-- 0001_01_01_000002_create_jobs_table.php
-- StagingStorageServeTest
+- 2026_09_30_200002_add_riwayat_pengalaman_to_extras_profiles_table.php
+- BrOverflowMobileTest
 - FieldNoteTest
-- AuditDTest
+- LinkGrupTampilTest
+- BeKuotaAntrianTest
+- BePeriodeKartuTest
 - psr-4
-- 0001_01_01_000001_create_cache_table.php
+- logging.php
 - 2026_08_24_090000_add_portofolio_links_to_extras_profiles_table.php
-- DevUserContextTest
+- FieldNoteTest
 - 2026_08_29_150000_add_nomor_wa_to_users_table.php
-- PhaseTwoDashboardAuthTest
-- 2026_08_29_170721_add_wa_group_link_to_casting_projects_table.php
-- 2026_08_24_120000_add_alasan_tolak_to_project_applications_table.php
-- ProfilEditValidasiRentangTest
 - 2026_08_29_161234_add_nik_hash_to_extras_profiles_table.php
-- 2026_09_01_091703_add_apresiasi_to_extras_profiles_table.php
-- bootstrap/app.php
+- 2026_08_29_170721_add_wa_group_link_to_casting_projects_table.php
+- psr-4
+- logging.php
+- 0001_01_01_000001_create_cache_table.php
+- 2026_09_15_194006_add_poster_path_to_casting_projects.php
+- 2026_09_17_000002_add_jadwal_columns_to_event_shooting_dates_table.php
 - 2026_09_17_100001_add_grade_cd_to_cd_reviews_table.php
 - 2026_09_18_100001_add_share_token_to_extras_profiles_table.php
-- 2026_09_19_100001_add_grade_fields_to_extras_profiles_table.php
+- 2026_08_29_170721_add_wa_group_link_to_casting_projects_table.php
+- 2026_09_19_200242_add_foto_validasi_to_attendances_table.php
 - 2026_09_20_000001_add_soft_deletes_to_users_table.php
-- DevSuperAdminAuditTest.php
+- 2026_09_21_000003_add_catatan_to_fee_negotiations_table.php
 - 2026_09_23_120000_add_status_bayar_to_staff_payrolls_table.php
 - 2026_09_28_000001_add_alasan_tolak_to_casting_projects_table.php
 - 2026_09_29_000001_add_grup_to_extras_categories_table.php
-- 2026_09_17_000002_add_jadwal_columns_to_event_shooting_dates_table.php
 - 2026_09_29_100002_add_client_akun_fields_to_users_table.php
 - 2026_09_30_100001_add_tampil_beranda_to_extras_profiles_table.php
-- 2026_11_02_100001_add_dicabut_at_to_admin_project_assignments_table.php
+- 2026_09_30_100002_add_portofolio_to_casting_projects_table.php
 - 2026_09_30_200001_add_dibuat_oleh_to_extras_categories_table.php
 - 2026_09_21_000003_add_catatan_to_fee_negotiations_table.php
-- 2026_09_30_100002_add_portofolio_to_casting_projects_table.php
 - 2026_10_05_000001_add_catatan_penyelesaian_to_payments_table.php
-- NamaAsliRegexTest
-- 2026_11_24_000001_add_privasi_disetujui_at_to_users_table.php
+- 2026_10_08_000001_add_nego_terbuka_to_casting_projects_table.php
+- 2026_11_02_100001_add_dicabut_at_to_admin_project_assignments_table.php
+- 2026_09_29_100002_add_client_akun_fields_to_users_table.php
 - extras/dashboard.blade.php
 - admin/dashboard.blade.php
 - extras/projects/show.blade.php
 - extras-profile.blade.php
 - admins/show.blade.php
-- AuditDevSuperAdmin.php
-- BjFotoSectionTest
-- LinkGrupTampilTest
+- BeEditClientPicTest
+- 2026_11_02_100001_add_dicabut_at_to_admin_project_assignments_table.php
+- 2026_11_24_000001_add_privasi_disetujui_at_to_users_table.php
+- SuperAdminHonorRecapTest
+- admin/dashboard.blade.php
 - admin/projects/index.blade.php
-- 2026_08_22_125027_create_extras_profiles_table.php
+- extras-profile.blade.php
 - 2026_08_22_130000_create_admin_profiles_table.php
 - 2026_08_22_130100_create_casting_projects_table.php
 - 2026_08_22_130400_create_project_applications_table.php
-- 2026_08_22_130700_create_contracts_table.php
 - 2026_08_22_130600_create_cd_reviews_table.php
-- 2026_08_22_131200_create_staff_payrolls_table.php
-- 2026_08_22_131300_create_cancellations_table.php
+- 2026_08_22_130700_create_contracts_table.php
 - 2026_08_22_130900_create_payment_addons_table.php
 - 2026_08_22_131000_create_invoices_table.php
 - 2026_08_22_131100_create_admin_project_assignments_table.php
+- 2026_08_22_131200_create_staff_payrolls_table.php
+- 2026_08_22_131300_create_cancellations_table.php
+- 2026_08_22_130700_create_contracts_table.php
+- 2026_08_22_130900_create_payment_addons_table.php
 - 2026_08_31_113001_create_cd_project_assignments_table.php
-- 2026_08_22_131400_create_field_notes_table.php
-- 2026_08_24_091000_create_extras_photos_table.php
-- landing-settings.blade.php
 - 2026_09_21_000001_migrate_users_to_five_roles.php
 - 2026_09_21_000004_create_activity_logs_table.php
 - 2026_09_29_000002_create_casting_project_class_extras_category_table.php
+- 2026_08_22_131400_create_field_notes_table.php
+- 2026_08_31_113001_create_cd_project_assignments_table.php
+- console.php
+- entry.blade.php
 - profile-show.blade.php
 - sw.js
 - admin/projects/show.blade.php
@@ -296,9 +302,9 @@
 - extras/projects/index.blade.php
 - auth.blade.php
 - profil-extras-app.blade.php
-- super-admin/dashboard.blade.php
 - autoload-dev
 - extra
+- sidebar-dev.blade.php
 - _persetujuan.blade.php
 - login.blade.php
 - register-extras.blade.php
@@ -309,7 +315,6 @@
 - extras-card.blade.php
 - privacy-policy.blade.php
 - syarat-ketentuan.blade.php
-- components.agenda-item
 - client.blade.php
 - extras-asal.blade.php
 - attendance/index.blade.php
@@ -347,60 +352,54 @@
 - foto-lightbox.blade.php
 - google-akun.blade.php
 - google-tombol.blade.php
+- login-form.blade.php
 - pdf-viewer.blade.php
 - profil-extras-editorial.blade.php
+- register-form.blade.php
 - payments/show.blade.php
 - activity-logs/index.blade.php
 - aksi-dialogs.blade.php
 - _butuh-keputusan.blade.php
 - _pengajuan.blade.php
 - _tetapkan-pic-dialog.blade.php
+- landing-settings.blade.php
 - mode-role.blade.php
-- sidebar-dev.blade.php
-- DevSuperAdminAccessTest
-- 2026_08_31_090000_add_username_to_users_table.php
-- 2026_09_01_151042_add_is_protected_to_users_table.php
-- 2026_09_17_000001_add_link_grup_to_casting_projects_table.php
-- 2026_09_29_000003_change_kriteria_to_text_on_casting_project_classes.php
-- 2026_09_30_200003_add_berat_badan_to_extras_profiles_table.php
-- 2026_09_30_300001_add_google_id_to_users_table.php
-- BeEditClientPicTest
-- BoWaNormalisasiTest.php
-- 2026_08_22_130800_create_payments_table.php
-- 2026_12_15_090000_create_settings_table.php
+- config/app.php
+- app-dock.php
+- brand.php
 
 ## God Nodes (most connected - your core abstractions)
-1. `User` - 488 edges
-2. `TestCase` - 382 edges
-3. `CastingProject` - 370 edges
-4. `ProjectApplication` - 290 edges
-5. `ExtrasProfile` - 244 edges
-6. `ActivityLog` - 71 edges
-7. `Controller` - 71 edges
+1. `User` - 470 edges
+2. `TestCase` - 366 edges
+3. `CastingProject` - 361 edges
+4. `ProjectApplication` - 274 edges
+5. `ExtrasProfile` - 227 edges
+6. `ActivityLog` - 66 edges
+7. `Controller` - 61 edges
 8. `ContrastTokenTest` - 46 edges
-9. `ExtrasCategory` - 44 edges
+9. `ExtrasCategory` - 41 edges
 10. `AuditAGuardTest` - 41 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `{closure#1}()` --references--> `User`  [EXTRACTED]
-  tests/Feature/CoDashboardSaTest.php → app/Models/User.php
 - `{closure#4}()` --references--> `User`  [EXTRACTED]
   tests/Feature/ProyekKeuanganTest.php → app/Models/User.php
-- `{closure#2}()` --references--> `ExtrasProfile`  [EXTRACTED]
-  tests/Feature/BrAkunExtrasTest.php → app/Models/ExtrasProfile.php
 - `up()` --references_constant--> `ProjectApplication`  [EXTRACTED]
   database/migrations/2026_09_29_400001_backfill_kontrak_pembayaran_invoice.php → app/Models/ProjectApplication.php
-- `SuperAdminDashboardTest` --references--> `User`  [EXTRACTED]
-  tests/Feature/SuperAdminDashboardTest.php → app/Models/User.php
+- `BePeriodeKartuTest` --references--> `User`  [EXTRACTED]
+  tests/Feature/BePeriodeKartuTest.php → app/Models/User.php
+- `BdMonitoringModeTest` --references--> `User`  [EXTRACTED]
+  tests/Feature/BdMonitoringModeTest.php → app/Models/User.php
+- `BeGetMurniBacaTest` --references--> `User`  [EXTRACTED]
+  tests/Feature/BeGetMurniBacaTest.php → app/Models/User.php
 
 ## Import Cycles
 - None detected.
 
-## Communities (446 total, 334 thin omitted)
+## Communities (451 total, 340 thin omitted)
 
 ### Community 0 - "Illuminate\Foundation\Testing\RefreshDatabase"
 Cohesion: 0.02
-Nodes (38): AdminDashboardBreakdownTahapTest, AdminProjectsEmptyStateTest, AkunCentangProteksiTest, AppDockTest, AuditBFondasiTest, BaProfilFixTest, BdSidebarFinalTest, BeWajibGantiPublikTest (+30 more)
+Nodes (37): ExtractsPdfText, AccountSettingsTest, AdminDashboardBreakdownTahapTest, AdminProjectsEmptyStateTest, AdminProjectsHitunganTindakanTest, AkunCentangProteksiTest, AppDockTest, BaProfilFixTest (+29 more)
 
 ### Community 1 - ".agents/skills/impeccable/scripts/live-browser.js"
 Cohesion: 0.03
@@ -418,453 +417,449 @@ Nodes (105): abortSvelteComponentInjection(), applyPlaceholderSizingStyles(), ap
 Cohesion: 0.04
 Nodes (105): abortSvelteComponentInjection(), applyPlaceholderSizingStyles(), applySavedSessionMeta(), captureAndEmit(), checkpointPayload(), clampVariantIndex(), clearHandled(), closedClipPath() (+97 more)
 
-### Community 5 - "ExtrasProfile"
+### Community 5 - "User"
 Cohesion: 0.03
-Nodes (10): {closure#2}(), ActivityLog, Attendance, ExtrasProfile, BgGantiClientTest, BnFavoritTest, FotoResizeThumbnailTest, {closure#1}() (+2 more)
+Nodes (12): Attendance, Cancellation, ClientReview, Contract, FeeNegotiation, FieldNote, Invoice, PaymentAddon (+4 more)
 
-### Community 6 - "ProjectApplication"
+### Community 6 - "CastingProject"
 Cohesion: 0.03
-Nodes (10): ClientReview, ProjectApplication, AyAksiAmanTest, {closure#2}(), CpUiTest, {closure#3}(), {closure#4}(), {closure#5}() (+2 more)
+Nodes (12): ProjectApplication, AyAksiAmanTest, CpUiTest, {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), CySyaratKetentuanTest (+4 more)
 
 ### Community 7 - "CastingProject"
 Cohesion: 0.03
-Nodes (9): CastingProject, CastingProjectPolicy, AdminProjectsUrgentFilterTest, {closure#1}(), BhPortofolioTest, DoubleApplyGapTest, ExtrasBudgetVisibilityTest, QaGemini2ProyekSelesaiTertahanTest (+1 more)
+Nodes (12): {closure#2}(), {closure#3}(), RegisterController, ProfilController, {closure#1}(), GlobalSearchController, NomorWa, PerHalaman (+4 more)
 
-### Community 8 - "connectSSE"
-Cohesion: 0.08
-Nodes (73): applyLiveBarPreference(), beginNewLiveConfiguration(), cancelEditing(), cancelEditingToPicking(), cancelInsertConfigure(), cleanup(), cleanupAcceptedSession(), clearAnnotations() (+65 more)
+### Community 8 - "ExtrasProfile"
+Cohesion: 0.03
+Nodes (10): {closure#2}(), NikDuplikatException, ExtrasProfile, {closure#2}(), CtKerangkaNavigasiTest, FotoResizeThumbnailTest, {closure#1}(), LoginGateTest (+2 more)
 
 ### Community 9 - "connectSSE"
+Cohesion: 0.04
+Nodes (10): CastingProject, CastingProjectPolicy, AdminProjectsUrgentFilterTest, BhPortofolioTest, CariChipsInlineTest, DoubleApplyGapTest, ExtrasBudgetVisibilityTest, GantiPenugasanNotifikasiTest (+2 more)
+
+### Community 10 - "connectSSE"
+Cohesion: 0.05
+Nodes (8): User, AdminProjectsPaginationClaimTest, BjPengalamanTest, BqAkunGoogleTanpaPasswordTest, {closure#1}(), CoDashboardSaTest, Da5bAccountSafetyTest, ExtrasDashboardAttendanceWarningTest
+
+### Community 11 - "ProjectApplication"
 Cohesion: 0.08
 Nodes (73): applyLiveBarPreference(), beginNewLiveConfiguration(), cancelEditing(), cancelEditingToPicking(), cancelInsertConfigure(), cleanup(), cleanupAcceptedSession(), clearAnnotations() (+65 more)
 
-### Community 10 - "DemoLengkapSeeder"
-Cohesion: 0.11
-Nodes (8): PdfGeneratorService, DatabaseSeeder, {closure#1}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), DemoLengkapSeeder
-
-### Community 12 - "User"
-Cohesion: 0.04
-Nodes (10): User, AdminProjectsPaginationClaimTest, BePeriodeKartuTest, BjPengalamanTest, BkDashboardExtrasTest, BqAkunGoogleTanpaPasswordTest, Da5bAccountSafetyTest, DevSuperAdminAccountVisibilityTest (+2 more)
-
-### Community 13 - "Controller"
-Cohesion: 0.03
-Nodes (15): UndanganController, PasswordResetController, PrivasiConsentController, RegisterController, DashboardController, JadwalController, Controller, AttendanceSelfieController (+7 more)
-
-### Community 14 - "CmProyekDikelolaOlehTest"
+### Community 12 - "TestCase.php"
 Cohesion: 0.08
-Nodes (3): CmProyekDikelolaOlehTest, KorlapTidakBolehAksiAdminTest, ProjectAttachmentTest
+Nodes (73): applyLiveBarPreference(), beginNewLiveConfiguration(), cancelEditing(), cancelEditingToPicking(), cancelInsertConfigure(), cleanup(), cleanupAcceptedSession(), clearAnnotations() (+65 more)
 
-### Community 15 - ".record"
-Cohesion: 0.06
-Nodes (9): KeuanganProyekController, {closure#1}(), NotificationController, AdminManagementController, DashboardController, MonitoringController, InAppNotification, Kredensial (+1 more)
+### Community 13 - "el"
+Cohesion: 0.05
+Nodes (11): ApplicantController, FeeNegotiationController, KeuanganProyekController, WorkHistoryController, PrivasiConsentController, Controller, AttendanceSelfieController, FeeNegotiationController (+3 more)
 
-### Community 16 - "el"
+### Community 14 - "ProyekKeuanganTest"
+Cohesion: 0.03
+Nodes (12): AdminClientGroupLinkTest, AdminUiPolishTest, AuthSinglePageTest, AuthThemeToggleTest, DevSuperAdminAccessTest, DevSuperAdminAccountVisibilityTest, DevSuperAdminAuditTest, DevSuperAdminNavigationTest (+4 more)
+
+### Community 15 - "el"
 Cohesion: 0.06
 Nodes (65): actionLabel(), applyConfigureBarChrome(), barPaletteForTheme(), bindConfigureCountPillTooltip(), bindConfigureInlineControlHover(), bindConfigureModifierPillHover(), buildConfigureActionControl(), buildConfigureCountControl() (+57 more)
 
-### Community 17 - "el"
+### Community 16 - "Admin/CastingProjectController.php"
 Cohesion: 0.06
 Nodes (65): actionLabel(), applyConfigureBarChrome(), barPaletteForTheme(), bindConfigureCountPillTooltip(), bindConfigureInlineControlHover(), bindConfigureModifierPillHover(), buildConfigureActionControl(), buildConfigureCountControl() (+57 more)
 
-### Community 19 - "showToast"
+### Community 17 - "Admin/CastingProjectController.php"
+Cohesion: 0.04
+Nodes (9): ExtrasCategory, {closure#1}(), ExtrasCategorySeeder, BaKategoriTagTest, BdLowonganExtrasTest, BhBerandaCastTest, {closure#1}(), BjBeratWarnaKulitTest (+1 more)
+
+### Community 18 - "ExtrasCategory"
+Cohesion: 0.05
+Nodes (34): {closure#1}(), {closure#2}(), {closure#3}(), {closure#1}(), {closure#2}(), {closure#1}(), {closure#2}(), {closure#1}() (+26 more)
+
+### Community 20 - "AuditAGuardTest"
 Cohesion: 0.05
 Nodes (60): abandonForeignSession(), abandonSupersededGo(), addManualContextText(), applyEditing(), buildLocatorForLeaf(), canRestoreManualEditElement(), collectEditableTextRows(), visit() (+52 more)
 
-### Community 20 - "showToast"
-Cohesion: 0.05
-Nodes (60): abandonForeignSession(), abandonSupersededGo(), addManualContextText(), applyEditing(), buildLocatorForLeaf(), canRestoreManualEditElement(), collectEditableTextRows(), visit() (+52 more)
-
-### Community 21 - "ProyekKeuanganTest"
-Cohesion: 0.07
-Nodes (3): CallsheetTest, CiPenggajianDanBatalTest, ProyekKeuanganTest
-
-### Community 22 - "AuditAGuardTest"
+### Community 21 - "AuditAGuardTest"
 Cohesion: 0.07
 Nodes (5): RecordUserLogin, AppServiceProvider, {closure#1}(), {closure#2}(), AuditAGuardTest
 
-### Community 23 - "Illuminate\Database\Schema\Blueprint"
-Cohesion: 0.06
-Nodes (30): {closure#1}(), {closure#2}(), {closure#1}(), {closure#2}(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}() (+22 more)
-
-### Community 24 - ".agents/skills/impeccable/scripts/modern-screenshot.umd.js"
-Cohesion: 0.09
-Nodes (53): ae(), be(), bt(), Ce(), Ct(), de(), dt(), _e() (+45 more)
-
-### Community 25 - ".claude/skills/impeccable/scripts/modern-screenshot.umd.js"
-Cohesion: 0.09
-Nodes (53): ae(), be(), bt(), Ce(), Ct(), de(), dt(), _e() (+45 more)
-
-### Community 26 - "initPageChat"
-Cohesion: 0.08
-Nodes (52): armPageChatForTyping(), attachSteerFocusDebug(), attachSteerFocusGuard(), buildSteerProcessingDots(), buildSteerQueueHint(), clearSteerAwaitTimer(), clearSteerFocusRecoverTimer(), collapsePageChat() (+44 more)
-
-### Community 27 - "ExtrasProfileEditor"
-Cohesion: 0.09
-Nodes (3): ExtrasProfileController, ProfileController, ExtrasProfileEditor
-
-### Community 28 - "initPageChat"
-Cohesion: 0.08
-Nodes (52): armPageChatForTyping(), attachSteerFocusDebug(), attachSteerFocusGuard(), buildSteerProcessingDots(), buildSteerQueueHint(), clearSteerAwaitTimer(), clearSteerFocusRecoverTimer(), collapsePageChat() (+44 more)
-
-### Community 29 - "DemoSeederTest.php"
+### Community 22 - "showToast"
 Cohesion: 0.05
-Nodes (5): ExtrasCategorySeeder, AdminProjectsHitunganTindakanTest, BaKategoriTagTest, BqPerluDitransferTest, SaEkosistemProyekLengkapTest
+Nodes (60): abandonForeignSession(), abandonSupersededGo(), addManualContextText(), applyEditing(), buildLocatorForLeaf(), canRestoreManualEditElement(), collectEditableTextRows(), visit() (+52 more)
 
-### Community 31 - "Illuminate\Database\Eloquent\Relations\BelongsTo"
-Cohesion: 0.06
-Nodes (6): {closure#12}(), FieldNote, Invoice, PaymentAddon, ProjectExpense, Setting
+### Community 23 - ".agents/skills/impeccable/scripts/modern-screenshot.umd.js"
+Cohesion: 0.07
+Nodes (3): CallsheetTest, CiPenggajianDanBatalTest, ProyekKeuanganTest
 
-### Community 32 - "initGlobalBar"
+### Community 24 - ".claude/skills/impeccable/scripts/modern-screenshot.umd.js"
+Cohesion: 0.09
+Nodes (53): ae(), be(), bt(), Ce(), Ct(), de(), dt(), _e() (+45 more)
+
+### Community 25 - ".agents/skills/impeccable/scripts/modern-screenshot.umd.js"
+Cohesion: 0.09
+Nodes (53): ae(), be(), bt(), Ce(), Ct(), de(), dt(), _e() (+45 more)
+
+### Community 26 - ".claude/skills/impeccable/scripts/modern-screenshot.umd.js"
+Cohesion: 0.08
+Nodes (3): CmProyekDikelolaOlehTest, KorlapTidakBolehAksiAdminTest, ProjectAttachmentTest
+
+### Community 27 - "Illuminate\Database\Schema\Blueprint"
+Cohesion: 0.08
+Nodes (11): PublicExtrasProfileController, AuditDevSuperAdmin, CekAkunAktif, CekPersetujuanPrivasi, CheckRole, DevUserContext, SecurityHeaders, ViewAs (+3 more)
+
+### Community 28 - "CmProyekDikelolaOlehTest"
+Cohesion: 0.08
+Nodes (52): armPageChatForTyping(), attachSteerFocusDebug(), attachSteerFocusGuard(), buildSteerProcessingDots(), buildSteerQueueHint(), clearSteerAwaitTimer(), clearSteerFocusRecoverTimer(), collapsePageChat() (+44 more)
+
+### Community 29 - "initPageChat"
+Cohesion: 0.08
+Nodes (52): armPageChatForTyping(), attachSteerFocusDebug(), attachSteerFocusGuard(), buildSteerProcessingDots(), buildSteerQueueHint(), clearSteerAwaitTimer(), clearSteerFocusRecoverTimer(), collapsePageChat() (+44 more)
+
+### Community 30 - "ActivityLog"
+Cohesion: 0.05
+Nodes (4): CallsheetController, ContractController, {closure#8}(), ActivityLog
+
+### Community 32 - "Symfony\Component\HttpFoundation\Response"
 Cohesion: 0.08
 Nodes (46): agentHasWorkInFlight(), agentStatusText(), brandMarkSvg(), clearStoredManualApplyState(), ensureAgentPollTooltip(), ensureSpinKeyframes(), fetchAgentPollingStatus(), fetchPendingCount() (+38 more)
+
+### Community 33 - "ContrastTokenTest"
+Cohesion: 0.05
+Nodes (6): {closure#18}(), {closure#23}(), {closure#6}(), {closure#7}(), {closure#8}(), EventShootingDate
 
 ### Community 34 - "initGlobalBar"
 Cohesion: 0.08
 Nodes (46): agentHasWorkInFlight(), agentStatusText(), brandMarkSvg(), clearStoredManualApplyState(), ensureAgentPollTooltip(), ensureSpinKeyframes(), fetchAgentPollingStatus(), fetchPendingCount() (+38 more)
 
-### Community 39 - "Symfony\Component\HttpFoundation\Response"
-Cohesion: 0.14
-Nodes (7): CekAkunAktif, CekPersetujuanPrivasi, CheckRole, DevUserContext, SecurityHeaders, ViewAs, WajibGantiPassword
+### Community 38 - "initGlobalBar"
+Cohesion: 0.09
+Nodes (8): CastingProjectController, {closure#1}(), InvoiceController, PublicEventController, {closure#12}(), UbahPasswordController, FilterAktif, {closure#1}()
 
-### Community 40 - "SuperAdmin/DashboardController.php"
+### Community 39 - "AdminRingkasan.php"
 Cohesion: 0.05
-Nodes (6): {closure#18}(), {closure#23}(), {closure#6}(), {closure#7}(), {closure#8}(), EventShootingDate
+Nodes (12): {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#2}(), {closure#1}(), {closure#2}(), {closure#1}() (+4 more)
 
-### Community 41 - "Illuminate\Database\Migrations\Migration"
+### Community 42 - ".record"
+Cohesion: 0.10
+Nodes (5): {closure#1}(), NotificationController, DashboardController, MonitoringController, InAppNotification
+
+### Community 43 - "Illuminate\Http\JsonResponse"
+Cohesion: 0.09
+Nodes (4): JadwalController, ProjectRequestController, ReviewController, ProjectAttachmentController
+
+### Community 44 - "ExtrasProfile.php"
 Cohesion: 0.06
-Nodes (10): {closure#1}(), {closure#2}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#2}(), {closure#1}(), {closure#2}() (+2 more)
+Nodes (11): {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#2}(), {closure#1}(), {closure#1}(), {closure#2}() (+3 more)
 
-### Community 42 - "ProjectApplication.php"
-Cohesion: 0.12
-Nodes (4): ContractController, PaymentController, {closure#5}(), {closure#6}()
-
-### Community 43 - "ClientRiwayatExport"
-Cohesion: 0.16
-Nodes (3): ClientRiwayatExport, ExtrasRecapExport, {closure#7}()
-
-### Community 44 - "Illuminate\Support\Facades\Schema"
-Cohesion: 0.06
-Nodes (10): {closure#1}(), {closure#1}(), {closure#1}(), {closure#2}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}() (+2 more)
-
-### Community 46 - "BjTagBebasTest"
+### Community 46 - "CastingProject.php"
 Cohesion: 0.08
 Nodes (4): BhProfilEditorialTest, BiProfilModalTest, BjTagBebasTest, HeroSorotTest
 
-### Community 48 - "UserManagementController"
-Cohesion: 0.04
-Nodes (11): AkunClientController, {closure#2}(), {closure#3}(), UserManagementController, ActivityLogController, {closure#1}(), GlobalSearchController, ModeRoleController (+3 more)
+### Community 47 - "BjTagBebasTest"
+Cohesion: 0.13
+Nodes (3): AdminManagementController, Kredensial, CvLogBisaDiklikTest
 
-### Community 49 - ".update"
-Cohesion: 0.12
-Nodes (4): CastingProjectController, {closure#8}(), {closure#1}(), KeuanganService
+### Community 48 - "BjTagBebasTest"
+Cohesion: 0.08
+Nodes (4): AkunClientController, UserManagementController, FilterAkun, {closure#1}()
 
-### Community 52 - "with"
-Cohesion: 0.07
-Nodes (27): runs-on, steps, layout, jobs, deploy, default, description, required (+19 more)
+### Community 49 - "Illuminate\Support\Facades\Schema"
+Cohesion: 0.13
+Nodes (4): GoogleController, LoginController, UndanganController, ModeRoleController
 
-### Community 54 - "SendWhatsAppNotification"
-Cohesion: 0.19
-Nodes (4): SendWhatsAppNotification, HasilSeleksiMail, KonfirmasiFeeMail, KontrakSiapTtdMail
+### Community 51 - ".redirect"
+Cohesion: 0.08
+Nodes (6): {closure#4}(), {closure#7}(), HomeController, LandingPageSettingController, Setting, LandingPageSettings
 
-### Community 56 - "CyKlausulKuasaPotonganTest"
-Cohesion: 0.14
-Nodes (4): ExtractsPdfText, CjSembunyikanNamaClientDariExtrasTest, ContractPdfGradeTest, CyKlausulKuasaPotonganTest
-
-### Community 57 - "AdminProjectAssignment"
+### Community 53 - "Illuminate\Database\Migrations\Migration"
 Cohesion: 0.07
 Nodes (4): AdminProjectAssignment, ActivityLogAndEnhancementsTest, FillableTimestampRegressionTest, KorlapRingkasanBreakdownTest
 
-### Community 60 - "TestCase.php"
-Cohesion: 0.10
-Nodes (5): AuthThemeToggleTest, DevSuperAdminNavigationTest, DevSuperAdminResourceAccessTest, FloatingSidebarTest, MotionUiTest
+### Community 54 - "CeUndangExtrasTest"
+Cohesion: 0.07
+Nodes (27): runs-on, steps, layout, jobs, deploy, default, description, required (+19 more)
 
-### Community 61 - "whatsapp-service/package.json"
+### Community 56 - "with"
+Cohesion: 0.20
+Nodes (3): PdfGeneratorService, {closure#1}(), DemoLengkapSeeder
+
+### Community 57 - "DemoLengkapSeeder"
+Cohesion: 0.15
+Nodes (3): CjSembunyikanNamaClientDariExtrasTest, ContractPdfGradeTest, CyKlausulKuasaPotonganTest
+
+### Community 58 - "CyKlausulKuasaPotonganTest"
+Cohesion: 0.15
+Nodes (4): DashboardController, {closure#5}(), {closure#3}(), KorlapRingkasan
+
+### Community 59 - "Illuminate\Console\Command"
+Cohesion: 0.15
+Nodes (3): PaymentController, {closure#5}(), {closure#6}()
+
+### Community 60 - "ClSimpanPerBagianTest.php"
+Cohesion: 0.13
+Nodes (3): BiFilterPanelTest, NamaAsliRegexTest, ProfilEditValidasiRentangTest
+
+### Community 62 - "Extras/DashboardController.php"
 Cohesion: 0.11
 Nodes (21): dotenv, express, qrcode-terminal, whatsapp-web.js, dependencies, dotenv@^16.4.5, express@^4.19.2, qrcode-terminal@^0.12.0 (+13 more)
 
-### Community 63 - "actOnAgentTarget"
+### Community 64 - "whatsapp-service/package.json"
 Cohesion: 0.18
 Nodes (23): actOnAgentTarget(), agentTargetBusyReason(), agentTargetOverlayGone(), agentTargetTaken(), buildPlaceholderResizeHandles(), claimAgentTarget(), claimAndActOnAgentTarget(), cursorForPlaceholderEdge() (+15 more)
-
-### Community 64 - "Illuminate\Support\Collection"
-Cohesion: 0.12
-Nodes (4): DashboardController, {closure#5}(), {closure#3}(), KorlapRingkasan
 
 ### Community 66 - "actOnAgentTarget"
-Cohesion: 0.18
-Nodes (23): actOnAgentTarget(), agentTargetBusyReason(), agentTargetOverlayGone(), agentTargetTaken(), buildPlaceholderResizeHandles(), claimAgentTarget(), claimAndActOnAgentTarget(), cursorForPlaceholderEdge() (+15 more)
-
-### Community 67 - "package.json"
-Cohesion: 0.12
-Nodes (19): devDependencies, axios@^1.11.0, concurrently@^9.0.1, laravel-vite-plugin@^2.0.0, tailwindcss@^4.0.0, @tailwindcss/vite@^4.0.0, vite@^7.0.7, private (+11 more)
-
-### Community 71 - "2026_09_30_300002_bm2_drop_kolom_dobel.php"
-Cohesion: 0.10
-Nodes (13): {closure#13}(), {closure#14}(), {closure#15}(), {closure#16}(), {closure#17}(), {closure#2}(), {closure#3}(), {closure#4}() (+5 more)
-
-### Community 72 - "onAnnotDown"
-Cohesion: 0.15
-Nodes (21): applyPlaceholderDimensions(), beginEditPin(), buildAnnotationsForCapture(), buildPinElement(), cancelEditingPin(), clampPlaceholderSize(), finalizeEditingPin(), initAnnotOverlay() (+13 more)
-
-### Community 73 - "onAnnotDown"
-Cohesion: 0.15
-Nodes (21): applyPlaceholderDimensions(), beginEditPin(), buildAnnotationsForCapture(), buildPinElement(), cancelEditingPin(), clampPlaceholderSize(), finalizeEditingPin(), initAnnotOverlay() (+13 more)
-
-### Community 74 - "createLiveBrowserDomHelpers"
-Cohesion: 0.16
-Nodes (15): createLiveBrowserDomHelpers(), activeElementDeep(), cloneWithoutChrome(), copyTextViaSelection(), cssId(), liveUiRoot(), makeFrozenAnchor(), raiseHitModal() (+7 more)
-
-### Community 75 - "createLiveBrowserSessionState"
-Cohesion: 0.19
-Nodes (17): createLiveBrowserSessionState(), clearHandled(), clearScrollY(), clearSession(), isHandled(), loadSession(), markHandled(), nextCheckpointRevision() (+9 more)
-
-### Community 76 - ".redirect"
-Cohesion: 0.18
-Nodes (3): GoogleController, LoginController, UndanganController
-
-### Community 77 - "Illuminate\Http\Request"
-Cohesion: 0.07
-Nodes (7): ApplicantController, ReviewController, CastingProjectController, InvoiceController, FilterAktif, Periode, {closure#1}()
-
-### Community 78 - "LandingPageSettingController.php"
-Cohesion: 0.18
-Nodes (3): HomeController, LandingPageSettingController, LandingPageSettings
-
-### Community 79 - "User.php"
-Cohesion: 0.11
-Nodes (3): {closure#1}(), {closure#2}(), LandingPageSettingsTest
-
-### Community 80 - "createLiveBrowserDomHelpers"
-Cohesion: 0.16
-Nodes (15): createLiveBrowserDomHelpers(), activeElementDeep(), cloneWithoutChrome(), copyTextViaSelection(), cssId(), liveUiRoot(), makeFrozenAnchor(), raiseHitModal() (+7 more)
-
-### Community 81 - "createLiveBrowserSessionState"
-Cohesion: 0.19
-Nodes (17): createLiveBrowserSessionState(), clearHandled(), clearScrollY(), clearSession(), isHandled(), loadSession(), markHandled(), nextCheckpointRevision() (+9 more)
-
-### Community 83 - "ExtrasProfile.php"
-Cohesion: 0.06
-Nodes (4): NikDuplikatException, {closure#4}(), {closure#7}(), {closure#1}()
-
-### Community 91 - "steps"
-Cohesion: 0.11
-Nodes (17): jobs, test, name, on, pull_request, push, branches, branches (+9 more)
-
-### Community 93 - "scheduleAcceptCleanup"
-Cohesion: 0.18
-Nodes (17): acceptedDomAlreadyClean(), clearHandledWrapperReloadStamp(), commitAcceptedSvelteComponentToDom(), commitAcceptedVariantToDom(), deferredRecoverySuperseded(), ensureAcceptedDomClean(), findAcceptedRuntimeWrappers(), handledWrapperReloadKey() (+9 more)
-
-### Community 94 - "StaffPayroll"
-Cohesion: 0.12
-Nodes (4): WorkHistoryController, ProjectAssignmentController, StaffPayroll, {closure#1}()
-
-### Community 96 - "scheduleAcceptCleanup"
-Cohesion: 0.18
-Nodes (17): acceptedDomAlreadyClean(), clearHandledWrapperReloadStamp(), commitAcceptedSvelteComponentToDom(), commitAcceptedVariantToDom(), deferredRecoverySuperseded(), ensureAcceptedDomClean(), findAcceptedRuntimeWrappers(), handledWrapperReloadKey() (+9 more)
-
-### Community 102 - "Illuminate\Console\Command"
-Cohesion: 0.09
-Nodes (7): GenerateThumbnailsCommand, HapusMangkrakCommand, PeringatkanMangkrakCommand, ReminderH1ShootingCommand, ReminderH3PilihExtrasCommand, ReminderInputJadwalCommand, WaTesCommand
-
-### Community 110 - "AttendanceController.php"
-Cohesion: 0.09
-Nodes (3): AttendanceController, ProjectAttachmentController, ProjectAttachment
-
-### Community 113 - "Contract"
-Cohesion: 0.16
-Nodes (3): Contract, {closure#1}(), {closure#1}()
-
-### Community 114 - "BpTahapanKandidatTest"
 Cohesion: 0.15
 Nodes (4): {closure#3}(), AdminRingkasan, BpTahapanKandidatTest, {closure#2}()
 
-### Community 122 - "ExtrasCategory"
-Cohesion: 0.13
-Nodes (4): {closure#2}(), {closure#3}(), TagController, ExtrasCategory
+### Community 68 - "AdminRingkasan"
+Cohesion: 0.18
+Nodes (23): actOnAgentTarget(), agentTargetBusyReason(), agentTargetOverlayGone(), agentTargetTaken(), buildPlaceholderResizeHandles(), claimAgentTarget(), claimAndActOnAgentTarget(), cursorForPlaceholderEdge() (+15 more)
 
-### Community 123 - "2026_09_30_300003_bm3_rename_cd_jadi_client.php"
+### Community 69 - "SendWhatsAppNotification"
+Cohesion: 0.12
+Nodes (19): devDependencies, axios@^1.11.0, concurrently@^9.0.1, laravel-vite-plugin@^2.0.0, tailwindcss@^4.0.0, @tailwindcss/vite@^4.0.0, vite@^7.0.7, private (+11 more)
+
+### Community 72 - "BoLoginGoogleTest"
+Cohesion: 0.11
+Nodes (6): GenerateThumbnailsCommand, HapusMangkrakCommand, PeringatkanMangkrakCommand, ReminderH3PilihExtrasCommand, ReminderInputJadwalCommand, WaTesCommand
+
+### Community 73 - "ProjectApplicationTest"
+Cohesion: 0.10
+Nodes (13): {closure#13}(), {closure#14}(), {closure#15}(), {closure#16}(), {closure#17}(), {closure#2}(), {closure#3}(), {closure#4}() (+5 more)
+
+### Community 74 - ".dari"
+Cohesion: 0.15
+Nodes (21): applyPlaceholderDimensions(), beginEditPin(), buildAnnotationsForCapture(), buildPinElement(), cancelEditingPin(), clampPlaceholderSize(), finalizeEditingPin(), initAnnotOverlay() (+13 more)
+
+### Community 76 - "2026_09_30_300002_bm2_drop_kolom_dobel.php"
+Cohesion: 0.21
+Nodes (4): SendWhatsAppNotification, HasilSeleksiMail, KonfirmasiFeeMail, KontrakSiapTtdMail
+
+### Community 77 - "onAnnotDown"
+Cohesion: 0.15
+Nodes (21): applyPlaceholderDimensions(), beginEditPin(), buildAnnotationsForCapture(), buildPinElement(), cancelEditingPin(), clampPlaceholderSize(), finalizeEditingPin(), initAnnotOverlay() (+13 more)
+
+### Community 78 - "ReviewController.php"
+Cohesion: 0.16
+Nodes (15): createLiveBrowserDomHelpers(), activeElementDeep(), cloneWithoutChrome(), copyTextViaSelection(), cssId(), liveUiRoot(), makeFrozenAnchor(), raiseHitModal() (+7 more)
+
+### Community 79 - "CastingProjectClass"
+Cohesion: 0.19
+Nodes (17): createLiveBrowserSessionState(), clearHandled(), clearScrollY(), clearSession(), isHandled(), loadSession(), markHandled(), nextCheckpointRevision() (+9 more)
+
+### Community 81 - "createLiveBrowserDomHelpers"
+Cohesion: 0.16
+Nodes (15): createLiveBrowserDomHelpers(), activeElementDeep(), cloneWithoutChrome(), copyTextViaSelection(), cssId(), liveUiRoot(), makeFrozenAnchor(), raiseHitModal() (+7 more)
+
+### Community 82 - "createLiveBrowserSessionState"
+Cohesion: 0.19
+Nodes (17): createLiveBrowserSessionState(), clearHandled(), clearScrollY(), clearSession(), isHandled(), loadSession(), markHandled(), nextCheckpointRevision() (+9 more)
+
+### Community 84 - "createLiveBrowserSessionState"
+Cohesion: 0.16
+Nodes (3): ClientRiwayatExport, ExtrasRecapExport, {closure#7}()
+
+### Community 87 - "BdMonitoringModeTest"
+Cohesion: 0.15
+Nodes (6): KeuanganService, DatabaseSeeder, {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}()
+
+### Community 89 - "2026_09_30_300001_bm1_gabung_tabel_kecil.php"
+Cohesion: 0.11
+Nodes (8): {closure#10}(), {closure#11}(), {closure#13}(), {closure#14}(), {closure#2}(), {closure#5}(), {closure#7}(), {closure#8}()
+
+### Community 90 - "steps"
+Cohesion: 0.11
+Nodes (17): jobs, test, name, on, pull_request, push, branches, branches (+9 more)
+
+### Community 94 - "2026_09_30_300001_bm1_gabung_tabel_kecil.php"
+Cohesion: 0.18
+Nodes (17): acceptedDomAlreadyClean(), clearHandledWrapperReloadStamp(), commitAcceptedSvelteComponentToDom(), commitAcceptedVariantToDom(), deferredRecoverySuperseded(), ensureAcceptedDomClean(), findAcceptedRuntimeWrappers(), handledWrapperReloadKey() (+9 more)
+
+### Community 96 - "ProyekKeuanganTest.php"
+Cohesion: 0.18
+Nodes (17): acceptedDomAlreadyClean(), clearHandledWrapperReloadStamp(), commitAcceptedSvelteComponentToDom(), commitAcceptedVariantToDom(), deferredRecoverySuperseded(), ensureAcceptedDomClean(), findAcceptedRuntimeWrappers(), handledWrapperReloadKey() (+9 more)
+
+### Community 108 - "ClientAksesProyekTest"
+Cohesion: 0.14
+Nodes (3): {closure#13}(), {closure#1}(), {closure#2}()
+
+### Community 125 - "CbLandingTanpaDuplikatTest"
 Cohesion: 0.23
 Nodes (9): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#7}(), down(), enum(), gantiStatus() (+1 more)
 
-### Community 139 - "landing-page.tsx"
+### Community 139 - "app.blade.php"
+Cohesion: 0.24
+Nodes (3): CastingProjectFactory, ExtrasProfileFactory, UserFactory
+
+### Community 140 - "akun/index.blade.php"
 Cohesion: 0.22
 Nodes (4): categories, portfolio, talent, details
 
-### Community 141 - "akun/index.blade.php"
+### Community 141 - "landing-page.tsx"
+Cohesion: 0.20
+Nodes (9): partials.dev-context-picker, partials.kredensial-dialog, partials.list-group-style, partials.sidebar-dev, partials.undang-dialog, partials.brand-tokens, partials.motion-ui, partials.sidebar- (+1 more)
+
+### Community 143 - "BmDietDatabaseTest"
 Cohesion: 0.20
 Nodes (9): admin.tags.rapikan, layouts.app, partials.client-baru-modal, partials.extras-baru-modal, partials.extras-card, partials.tag-input, super-admin.akun.aksi-dialogs, super-admin.akun.aksi-menu (+1 more)
 
-### Community 155 - "UserFactory.php"
-Cohesion: 0.21
-Nodes (3): CastingProjectFactory, ExtrasProfileFactory, UserFactory
-
-### Community 157 - "composer.json"
+### Community 159 - "welcome.blade.php"
 Cohesion: 0.22
 Nodes (8): description, keywords, license, minimum-stability, name, prefer-stable, $schema, type
 
-### Community 158 - "scripts"
+### Community 160 - "ApplicantGradeFilterTest.php"
 Cohesion: 0.22
 Nodes (9): scripts, dev, post-autoload-dump, post-create-project-cmd, post-root-package-install, post-update-cmd, pre-package-uninstall, setup (+1 more)
 
-### Community 159 - "2026_09_29_100001_add_client_id_expenses_invoice_bayar.php"
-Cohesion: 0.22
-Nodes (5): {closure#1}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}()
-
-### Community 160 - "welcome.blade.php"
+### Community 162 - "BhBerandaCastFilterTest"
 Cohesion: 0.22
 Nodes (8): partials.cast-fragment, partials.brand-tokens, partials.landing-footer, partials.landing-sections-style, partials.motion-ui, partials.og-meta, partials.pill-nav, partials.theme-style
 
-### Community 173 - "app.blade.php"
-Cohesion: 0.22
-Nodes (8): partials.kredensial-dialog, partials.list-group-style, partials.sidebar-dev, partials.undang-dialog, partials.brand-tokens, partials.motion-ui, partials.sidebar-, partials.theme-style
-
-### Community 174 - "extras.blade.php"
+### Community 175 - "BnMangkrakTerjadwalTest"
 Cohesion: 0.25
 Nodes (7): admin.tags.rapikan, layouts.app, partials.extras-baru-modal, partials.extras-card, partials.tag-input, partials.tombol-undang, partials.tombol-wa
 
-### Community 187 - ".agents/skills/impeccable/scripts/live-browser-ignores.js"
+### Community 189 - ".claude/skills/impeccable/scripts/live-browser-ignores.js"
 Cohesion: 0.52
 Nodes (6): globToRegex(), matchesScope(), normalizeIgnoreRule(), normalizeIgnoreValue(), pageCandidates(), resolveDetectIgnores()
 
-### Community 188 - ".claude/skills/impeccable/scripts/live-browser-ignores.js"
+### Community 190 - "config"
 Cohesion: 0.52
 Nodes (6): globToRegex(), matchesScope(), normalizeIgnoreRule(), normalizeIgnoreValue(), pageCandidates(), resolveDetectIgnores()
 
-### Community 189 - "config"
+### Community 191 - "require"
 Cohesion: 0.29
 Nodes (7): pestphp/pest-plugin, php-http/discovery, config, allow-plugins, optimize-autoloader, preferred-install, sort-packages
 
-### Community 190 - "require"
+### Community 192 - "require-dev"
 Cohesion: 0.29
 Nodes (7): require, barryvdh/laravel-dompdf, laravel/framework, laravel/socialite, laravel/tinker, maatwebsite/excel, php
 
-### Community 191 - "require-dev"
+### Community 193 - "2026_10_09_000001_add_diundang_to_project_applications_table.php"
 Cohesion: 0.29
 Nodes (7): require-dev, fakerphp/faker, laravel/pail, laravel/pint, mockery/mockery, nunomaduro/collision, phpunit/phpunit
 
-### Community 192 - "2026_10_09_000001_add_diundang_to_project_applications_table.php"
+### Community 194 - "applicants.blade.php"
 Cohesion: 0.43
 Nodes (6): {closure#1}(), {closure#2}(), {closure#3}(), down(), enum(), up()
 
-### Community 193 - "applicants.blade.php"
+### Community 195 - "create.blade.php"
 Cohesion: 0.29
 Nodes (6): layouts.app, partials.extras-card, partials.foto-lightbox, partials.tag-cocok, partials.tag-input, partials.toggle-beranda
 
-### Community 194 - "create.blade.php"
+### Community 196 - "edit.blade.php"
 Cohesion: 0.29
 Nodes (6): admin.projects._kelas-row, layouts.app, partials.admin-baru-modal, partials.client-baru-modal, partials.proyek-pic-client, partials.tag-input
 
-### Community 195 - "edit.blade.php"
+### Community 197 - "admin.blade.php"
 Cohesion: 0.29
 Nodes (6): admin.projects._kelas-row, layouts.app, partials.admin-baru-modal, partials.client-baru-modal, partials.proyek-pic-client, partials.tag-input
 
-### Community 196 - "admin.blade.php"
+### Community 198 - "tentang.blade.php"
 Cohesion: 0.29
 Nodes (6): admin.partials.tahapan, layouts.app, partials.modal-ringkasan-proyek, super-admin.monitoring._gaya, super-admin.monitoring._kepala, super-admin.monitoring._orang
 
-### Community 197 - "tentang.blade.php"
+### Community 199 - "AuditBFondasiTest"
 Cohesion: 0.29
 Nodes (6): partials.brand-tokens, partials.landing-footer, partials.landing-sections-style, partials.og-meta, partials.pill-nav, partials.theme-style
 
-### Community 207 - "0001_01_01_000000_create_users_table.php"
+### Community 209 - "NegoFeeValidasiBatasTest"
 Cohesion: 0.33
 Nodes (3): {closure#1}(), {closure#2}(), {closure#3}()
 
-### Community 211 - "event.blade.php"
+### Community 214 - "2026_09_14_000001_backfill_username_from_alias_drop_alias_from_extras_profiles.php"
 Cohesion: 0.33
 Nodes (5): partials.brand-tokens, partials.label-nego, partials.og-meta, partials.peran-lowongan, partials.theme-style
 
-### Community 212 - "korlap.blade.php"
+### Community 215 - "2026_09_30_200002_add_riwayat_pengalaman_to_extras_profiles_table.php"
 Cohesion: 0.33
 Nodes (5): layouts.app, partials.korlap-ringkasan, super-admin.monitoring._gaya, super-admin.monitoring._kepala, super-admin.monitoring._orang
 
-### Community 218 - "0001_01_01_000002_create_jobs_table.php"
-Cohesion: 0.33
-Nodes (3): {closure#1}(), {closure#2}(), {closure#3}()
-
-### Community 222 - "psr-4"
+### Community 229 - "logging.php"
 Cohesion: 0.40
 Nodes (5): autoload, psr-4, App\\, Database\\Factories\\, Database\\Seeders\\
 
-### Community 253 - "extras/dashboard.blade.php"
+### Community 258 - "2026_09_29_100002_add_client_akun_fields_to_users_table.php"
 Cohesion: 0.40
 Nodes (4): partials.application-progress, partials.batal-dialog, layouts.app, partials.undangan-aksi
 
-### Community 254 - "admin/dashboard.blade.php"
+### Community 259 - "extras/dashboard.blade.php"
 Cohesion: 0.40
 Nodes (4): admin.partials.tahapan, layouts.app, partials.korlap-ringkasan, super-admin.monitoring._gaya
 
-### Community 255 - "extras/projects/show.blade.php"
+### Community 260 - "admin/dashboard.blade.php"
 Cohesion: 0.40
 Nodes (4): layouts.app, partials.label-nego, partials.peran-lowongan, partials.undangan-aksi
 
-### Community 256 - "extras-profile.blade.php"
+### Community 261 - "extras/projects/show.blade.php"
 Cohesion: 0.40
 Nodes (4): partials.brand-tokens, partials.og-meta, partials.profil-extras-editorial, partials.theme-style
 
-### Community 257 - "admins/show.blade.php"
+### Community 262 - "extras-profile.blade.php"
 Cohesion: 0.40
 Nodes (4): layouts.app, partials.tag-input, partials.toggle-beranda, super-admin.akun.aksi-dialogs
 
-### Community 261 - "admin/projects/index.blade.php"
+### Community 269 - "admin/projects/index.blade.php"
 Cohesion: 0.50
 Nodes (3): admin.projects._persetujuan, layouts.app, partials.modal-ringkasan-proyek
 
-### Community 281 - "profile-show.blade.php"
+### Community 290 - "console.php"
+Cohesion: 0.50
+Nodes (3): partials.login-form, partials.register-form, layouts.auth
+
+### Community 291 - "entry.blade.php"
 Cohesion: 0.50
 Nodes (3): partials.profil-extras-app, layouts.app, partials.google-akun
 
-### Community 283 - "admin/projects/show.blade.php"
+### Community 293 - "sw.js"
 Cohesion: 0.50
 Nodes (3): layouts.app, partials.extras-card, partials.project-attachments
 
-### Community 284 - "reviews/show.blade.php"
+### Community 294 - "admin/projects/show.blade.php"
 Cohesion: 0.50
 Nodes (3): layouts.app, partials.extras-card, partials.tag-cocok
 
-### Community 285 - "extras/projects/index.blade.php"
+### Community 295 - "reviews/show.blade.php"
 Cohesion: 0.50
 Nodes (3): layouts.app, partials.label-nego, partials.peran-lowongan
 
-### Community 286 - "auth.blade.php"
+### Community 296 - "extras/projects/index.blade.php"
 Cohesion: 0.50
 Nodes (3): partials.brand-tokens, partials.motion-ui, partials.theme-style
 
-### Community 287 - "profil-extras-app.blade.php"
+### Community 297 - "auth.blade.php"
 Cohesion: 0.50
 Nodes (3): partials.profil-extras-editorial, partials.tombol-undang, partials.tombol-wa
 
-### Community 288 - "super-admin/dashboard.blade.php"
+### Community 298 - "profil-extras-app.blade.php"
 Cohesion: 0.50
 Nodes (3): layouts.app, super-admin.dashboard._butuh-keputusan, super-admin.dashboard._diingatkan
 
-### Community 290 - "autoload-dev"
+### Community 301 - "autoload-dev"
 Cohesion: 0.67
 Nodes (3): autoload-dev, psr-4, Tests\\
 
-### Community 291 - "extra"
+### Community 302 - "extra"
 Cohesion: 0.67
 Nodes (3): extra, laravel, dont-discover
 
 ## Knowledge Gaps
-- **186 isolated node(s):** `admin.tags.rapikan`, `layouts.app`, `partials.client-baru-modal`, `partials.extras-baru-modal`, `partials.extras-card` (+181 more)
-  These have ≤1 connection - possible missing edges. (Counts symbols only; 1875 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **334 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **193 isolated node(s):** `partials.dev-context-picker`, `partials.kredensial-dialog`, `partials.list-group-style`, `partials.sidebar-dev`, `partials.undang-dialog` (+188 more)
+  These have ≤1 connection - possible missing edges. (Counts symbols only; 1915 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **340 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `User` connect `User` to `Illuminate\Foundation\Testing\RefreshDatabase`, `ExtrasProfile`, `ProjectApplication`, `CastingProject`, `DemoLengkapSeeder`, `Da5bAccountSafetyTest.php`, `Controller`, `CmProyekDikelolaOlehTest`, `.record`, `Admin/CastingProjectController.php`, `ProyekKeuanganTest`, `AuditAGuardTest`, `ExtrasProfileEditor`, `DemoSeederTest.php`, `Illuminate\Database\Eloquent\Relations\BelongsTo`, `Illuminate\Support\Facades\DB`, `BhBerandaCastTest.php`, `AdminRingkasan.php`, `KorlapRingkasan.php`, `Symfony\Component\HttpFoundation\Response`, `SuperAdmin/DashboardController.php`, `ProjectApplication.php`, `ClientRiwayatExport`, `BjTagBebasTest`, `FilterAkun.php`, `UserManagementController`, `.update`, `CeUndangExtrasTest`, `.update`, `Illuminate\Database\Eloquent\Relations\HasMany`, `SendWhatsAppNotification`, `ClSimpanPerBagianTest.php`, `CyKlausulKuasaPotonganTest`, `AdminProjectAssignment`, `BiFilterPanelTest`, `AuditCTest`, `Illuminate\Support\Collection`, `ReviewController.php`, `ProjectApplicationTest`, `.redirect`, `Illuminate\Http\Request`, `User.php`, `NamaAsliUsernameTest`, `FeeNegotiation`, `BdMonitoringModeTest`, `MonitoringController.php`, `StaffPayroll`, `.classes`, `PhaseTwoDashboardAuthTest`, `SuperAdminDashboardTest`, `Illuminate\Console\Command`, `ManajemenAkunTest`, `ExtrasProfileEditor.php`, `.shootingDates`, `AdminEditExtrasProfileTest`, `CvPantauStafTest`, `AttendanceController.php`, `ClientAksesProyekTest`, `PaymentStatusGateTest`, `BpTahapanKandidatTest`, `AttendanceTest`, `BkJadwalBentrokTest`, `CiDuaTest`, `NegoFeeGateSetelahKontrakTest`, `PublicEventLinkTest`, `CvTambahStafDialogTest`, `ExtrasCategory`, `AyP0GuardsTest`, `BrAkunExtrasTest`, `SuperAdminPersetujuanTest`, `WhatsAppService`, `Illuminate\Database\Eloquent\Relations\HasOne`, `BoWaNormalisasiTest`, `CuBugVisualTest`, `QaGemini2Tugas3Dan5Dan6Test`, `CwKartuPerOrangTest`, `ActivityLogController.php`, `BeGetMurniBacaTest`, `ClientKeputusanDanPengajuanValidasiTest`, `GradeClientKategoriTest`, `GreenlightKonsolidasiTest`, `UserFactory.php`, `CaSelesaikanSengketaTest`, `ApplicantGradeFilterTest.php`, `CeUndangExtrasTest.php`, `JadwalModulTest`, `Illuminate\Support\Facades\DB`, `BjDashboardExtrasTest`, `BnMangkrakTerjadwalTest`, `CastingProjectApplyTest`, `CdHubungiWaTest`, `CariChipsInlineTest`, `CoDashboardSaTest`, `PaymentAddonTest`, `BjBahasaTest`, `BrandRebrandTest.php`, `QaGemini2Tugas2PdfViewerTest.php`, `GreenlightGridTest`, `2026_12_13_000001_add_da5b_account_safety_fields_to_users_table.php`, `AyKomunikasiTest`, `BeKuotaAntrianTest`, `GantiPenugasanNotifikasiTest`, `AuditDTest`, `DevSuperAdminAuditTest.php`, `BjFotoSectionTest`, `CqPeriodeFilterTest.php`, `BoWaNormalisasiTest.php`?**
-  _High betweenness centrality (0.135) - this node is a cross-community bridge._
-- **What connects `admin.tags.rapikan`, `layouts.app`, `partials.client-baru-modal` to the rest of the system?**
-  _186 weakly-connected nodes found - possible missing edges._
+- **Why does `User` connect `connectSSE` to `Illuminate\Foundation\Testing\RefreshDatabase`, `User`, `CastingProject`, `CastingProject`, `ExtrasProfile`, `connectSSE`, `el`, `ProyekKeuanganTest`, `Admin/CastingProjectController.php`, `AuditAGuardTest`, `.agents/skills/impeccable/scripts/modern-screenshot.umd.js`, `.claude/skills/impeccable/scripts/modern-screenshot.umd.js`, `Illuminate\Database\Schema\Blueprint`, `ActivityLog`, `initPageChat`, `ContrastTokenTest`, `initGlobalBar`, `.update`, `initGlobalBar`, `KorlapRingkasan.php`, `User.php`, `.record`, `Illuminate\Http\JsonResponse`, `CastingProject.php`, `BjTagBebasTest`, `BjTagBebasTest`, `Illuminate\Support\Facades\Schema`, `FilterAkun.php`, `FilterAkun.php`, `Illuminate\Database\Migrations\Migration`, `Illuminate\Support\Collection`, `with`, `DemoLengkapSeeder`, `CyKlausulKuasaPotonganTest`, `ClSimpanPerBagianTest.php`, `Illuminate\Console\Command`, `SuperAdminAdminManagementTest`, `actOnAgentTarget`, `.update`, `package.json`, `BoLoginGoogleTest`, `2026_09_30_300002_bm2_drop_kolom_dobel.php`, `2026_09_30_300002_bm2_drop_kolom_dobel.php`, `onAnnotDown`, `createLiveBrowserDomHelpers`, `createLiveBrowserSessionState`, `Admin/DashboardController.php`, `BdMonitoringModeTest`, `ActivityLogController.php`, `scheduleAcceptCleanup`, `CreateExtrasManualTest`, `RebrandSicastiTest`, `ManajemenAkunTest`, `AdminEditExtrasProfileTest`, `Payment`, `ClientAksesProyekTest`, `PaymentStatusGateTest`, `BkJadwalBentrokTest`, `CiDuaTest`, `LengkapiKtpTest`, `NegoFeeGateSetelahKontrakTest`, `PublicEventLinkTest`, `LengkapiKtpTest`, `NegoFeeGateSetelahKontrakTest`, `2026_09_30_300003_bm3_rename_cd_jadi_client.php`, `AyP0GuardsTest`, `BrAkunExtrasTest`, `CoDashboardSaTest`, `WhatsAppService`, `.agents/skills/impeccable/scripts/impeccable`, `CaSelesaikanSengketaTest`, `CaSelesaikanSengketaTest`, `KarakterKriteriaTest`, `SeoMetaTest`, `app.blade.php`, `ClientKeputusanDanPengajuanValidasiTest`, `CvDaftarProyekTest`, `PrivasiConsentTest`, `SuperAdminClientManagementTest`, `SuperAdminPersetujuanTest`, `composer.json`, `ApresiasiTest`, `ClientAkunTest`, `DemoSeederTest`, `BrRapikanTagTest`, `CallinganCardTest`, `CastingProjectApplyTest`, `CcNegoTerbukaTest`, `MediaFotoAksesAkunNonaktifTest`, `BjBahasaTest`, `BjFotoSectionTest`, `BrandRebrandTest.php`, `GreenlightGridTest`, `ReminderH1ShootingCommandTest`, `OperationalModulesTest`, `2026_12_13_000001_add_da5b_account_safety_fields_to_users_table.php`, `event.blade.php`, `2026_12_13_000001_add_da5b_account_safety_fields_to_users_table.php`, `FieldNoteTest`, `2026_11_24_000001_add_privasi_disetujui_at_to_users_table.php`, `SuperAdminHonorRecapTest`, `2026_08_31_113001_create_cd_project_assignments_table.php`?**
+  _High betweenness centrality (0.083) - this node is a cross-community bridge._
+- **What connects `partials.dev-context-picker`, `partials.kredensial-dialog`, `partials.list-group-style` to the rest of the system?**
+  _193 weakly-connected nodes found - possible missing edges._
 - **Should `Illuminate\Foundation\Testing\RefreshDatabase` be split into smaller, more focused modules?**
-  _Cohesion score 0.01893622946254525 - nodes in this community are weakly interconnected._
-- **Why does `TestCase` connect `Illuminate\Foundation\Testing\RefreshDatabase` to `ExtrasProfile`, `ProjectApplication`, `CastingProject`, `Da5bAccountSafetyTest.php`, `User`, `CmProyekDikelolaOlehTest`, `.record`, `ProyekKeuanganTest`, `AuditAGuardTest`, `DemoSeederTest.php`, `Illuminate\Support\Facades\DB`, `BhBerandaCastTest.php`, `BjTagBebasTest`, `CeUndangExtrasTest`, `ClSimpanPerBagianTest.php`, `CyKlausulKuasaPotonganTest`, `AdminProjectAssignment`, `BiFilterPanelTest`, `AuditCTest`, `TestCase.php`, `SuperAdminAdminManagementTest`, `BoLoginGoogleTest`, `ProjectApplicationTest`, `NamaAsliUsernameTest`, `BdMonitoringModeTest`, `.assertNotifikasi`, `.classes`, `PhaseTwoDashboardAuthTest`, `CreateExtrasManualTest`, `FeeNegotiationFlowTest`, `RebrandSicastiTest`, `SuperAdminDashboardTest`, `.app`, `ManajemenAkunTest`, `.shootingDates`, `AdminEditExtrasProfileTest`, `CvPantauStafTest`, `ClientAksesProyekTest`, `PaymentStatusGateTest`, `BpTahapanKandidatTest`, `AttendanceTest`, `BkJadwalBentrokTest`, `CiDuaTest`, `LengkapiKtpTest`, `NegoFeeGateSetelahKontrakTest`, `PublicEventLinkTest`, `CvTambahStafDialogTest`, `AyP0GuardsTest`, `BrAkunExtrasTest`, `CbLandingTanpaDuplikatTest`, `SuperAdminPersetujuanTest`, `BoWaNormalisasiTest`, `CuBugVisualTest`, `KarakterKriteriaTest`, `QaGemini2Tugas3Dan5Dan6Test`, `SeoMetaTest`, `CwKartuPerOrangTest`, `BaKartuExtrasTest`, `BeGetMurniBacaTest`, `BmDietDatabaseTest`, `CatatanKandidatDanLapanganValidasiTest`, `ClientKeputusanDanPengajuanValidasiTest`, `CqPeriodeFilterTest`, `CvDaftarProyekTest`, `ErrorPagesIndonesiaTest.php`, `ExtrasProfileUpdateTest`, `GradeClientKategoriTest`, `GreenlightKonsolidasiTest`, `PrivasiConsentTest`, `SuperAdminClientManagementTest`, `CaSelesaikanSengketaTest`, `ApplicantGradeFilterTest.php`, `ApresiasiTest`, `BhBerandaCastFilterTest`, `CeUndangExtrasTest.php`, `ClientAkunTest`, `CnPengajuanClientLengkapTest`, `DemoSeederTest`, `JadwalModulTest`, `LoginUsernameTest`, `Illuminate\Support\Facades\DB`, `PwaManifestTest`, `SecurityHardeningTest`, `BjDashboardExtrasTest`, `BnMangkrakTerjadwalTest`, `BrRapikanTagTest`, `CallinganCardTest`, `CastingProjectApplyTest`, `CcNegoTerbukaTest`, `CdHubungiWaTest`, `CariChipsInlineTest`, `MediaFotoAksesAkunNonaktifTest`, `CoDashboardSaTest`, `PaymentAddonTest`, `PublicExtrasProfileGateTest`, `BatalkanAuthorizationTest`, `BjBahasaTest`, `BrandRebrandTest.php`, `QaGemini2Tugas2PdfViewerTest.php`, `GreenlightGridTest`, `NegoFeeValidasiBatasTest`, `BjBeratWarnaKulitTest`, `ReminderH1ShootingCommandTest`, `AyKomunikasiTest`, `BeKuotaAntrianTest`, `BnKodeProyekTest`, `GantiPenugasanNotifikasiTest`, `StagingStorageServeTest`, `FieldNoteTest`, `AuditDTest`, `PhaseTwoDashboardAuthTest`, `ProfilEditValidasiRentangTest`, `NamaAsliRegexTest`, `BjFotoSectionTest`, `LinkGrupTampilTest`, `CqPeriodeFilterTest.php`, `BeEditClientPicTest`, `BoWaNormalisasiTest.php`?**
-  _High betweenness centrality (0.069) - this node is a cross-community bridge._
+  _Cohesion score 0.019717428239291783 - nodes in this community are weakly interconnected._
+- **Why does `CastingProject` connect `connectSSE` to `Illuminate\Foundation\Testing\RefreshDatabase`, `User`, `CastingProject`, `CastingProject`, `ExtrasProfile`, `connectSSE`, `el`, `ProyekKeuanganTest`, `Admin/CastingProjectController.php`, `showToast`, `AuditAGuardTest`, `.agents/skills/impeccable/scripts/modern-screenshot.umd.js`, `.claude/skills/impeccable/scripts/modern-screenshot.umd.js`, `Illuminate\Database\Schema\Blueprint`, `ActivityLog`, `initPageChat`, `ContrastTokenTest`, `initGlobalBar`, `.update`, `initGlobalBar`, `.record`, `Illuminate\Http\JsonResponse`, `InAppNotification`, `CastingProject.php`, `BjTagBebasTest`, `.redirect`, `FilterAkun.php`, `Illuminate\Database\Migrations\Migration`, `with`, `DemoLengkapSeeder`, `CyKlausulKuasaPotonganTest`, `Illuminate\Console\Command`, `SuperAdminAdminManagementTest`, `actOnAgentTarget`, `.update`, `package.json`, `2026_09_30_300002_bm2_drop_kolom_dobel.php`, `onAnnotDown`, `createLiveBrowserDomHelpers`, `NamaAsliUsernameTest`, `Admin/DashboardController.php`, `BdMonitoringModeTest`, `HomeController.php`, `ActivityLogController.php`, `scheduleAcceptCleanup`, `CreateExtrasManualTest`, `RebrandSicastiTest`, `SuperAdminDashboardTest`, `Payment`, `PaymentStatusGateTest`, `AttendanceTest`, `BkJadwalBentrokTest`, `CwKartuPerOrangTest`, `LengkapiKtpTest`, `PublicEventLinkTest`, `LengkapiKtpTest`, `NegoFeeGateSetelahKontrakTest`, `AyP0GuardsTest`, `CaSelesaikanSengketaTest`, `KarakterKriteriaTest`, `SeoMetaTest`, `app.blade.php`, `CatatanKandidatDanLapanganValidasiTest`, `ClientKeputusanDanPengajuanValidasiTest`, `ErrorPagesIndonesiaTest.php`, `PrivasiConsentTest`, `SuperAdminClientManagementTest`, `ApresiasiTest`, `ClientAkunTest`, `DemoSeederTest`, `extras.blade.php`, `CallinganCardTest`, `CastingProjectApplyTest`, `MediaFotoAksesAkunNonaktifTest`, `BrandRebrandTest.php`, `CvTambahStafDialogTest`, `event.blade.php`, `AyKomunikasiTest`, `2026_12_13_000001_add_da5b_account_safety_fields_to_users_table.php`, `FieldNoteTest`, `BeKuotaAntrianTest`, `psr-4`, `2026_11_24_000001_add_privasi_disetujui_at_to_users_table.php`, `client.blade.php`?**
+  _High betweenness centrality (0.070) - this node is a cross-community bridge._
 - **Should `.agents/skills/impeccable/scripts/live-browser.js` be split into smaller, more focused modules?**
   _Cohesion score 0.030514096185737978 - nodes in this community are weakly interconnected._
-- **Why does `CastingProject` connect `CastingProject` to `Illuminate\Foundation\Testing\RefreshDatabase`, `ExtrasProfile`, `ProjectApplication`, `DemoLengkapSeeder`, `Da5bAccountSafetyTest.php`, `User`, `Controller`, `CmProyekDikelolaOlehTest`, `.record`, `Admin/CastingProjectController.php`, `ProyekKeuanganTest`, `AuditAGuardTest`, `ExtrasProfileEditor`, `DemoSeederTest.php`, `Illuminate\Database\Eloquent\Relations\BelongsTo`, `Illuminate\Support\Facades\DB`, `AdminRingkasan.php`, `KorlapRingkasan.php`, `SuperAdmin/DashboardController.php`, `CastingProject.php`, `BjTagBebasTest`, `UserManagementController`, `.update`, `CeUndangExtrasTest`, `.update`, `Illuminate\Database\Eloquent\Relations\HasMany`, `CyKlausulKuasaPotonganTest`, `AdminProjectAssignment`, `AuditCTest`, `Illuminate\Support\Collection`, `ReviewController.php`, `ProjectApplicationTest`, `Extras/DashboardController.php`, `.redirect`, `Illuminate\Http\Request`, `NamaAsliUsernameTest`, `ExtrasProfile.php`, `Admin/DashboardController.php`, `BdMonitoringModeTest`, `CallsheetController.php`, `MonitoringController.php`, `StaffPayroll`, `.classes`, `PhaseTwoDashboardAuthTest`, `SuperAdminDashboardTest`, `Illuminate\Console\Command`, `.app`, `.shootingDates`, `CvPantauStafTest`, `AttendanceController.php`, `ClientAksesProyekTest`, `BpTahapanKandidatTest`, `BkJadwalBentrokTest`, `CiDuaTest`, `PublicEventLinkTest`, `CvTambahStafDialogTest`, `SuperAdminPersetujuanTest`, `CuBugVisualTest`, `QaGemini2Tugas3Dan5Dan6Test`, `CwKartuPerOrangTest`, `ActivityLogController.php`, `Carbon\Carbon`, `BaKartuExtrasTest`, `BeGetMurniBacaTest`, `CqPeriodeFilterTest`, `GradeClientKategoriTest`, `GreenlightKonsolidasiTest`, `UserFactory.php`, `ApplicantGradeFilterTest.php`, `CeUndangExtrasTest.php`, `JadwalModulTest`, `Illuminate\Support\Facades\DB`, `BjDashboardExtrasTest`, `CastingProjectApplyTest`, `CdHubungiWaTest`, `CariChipsInlineTest`, `CoDashboardSaTest`, `PaymentAddonTest`, `QaGemini2Tugas2PdfViewerTest.php`, `GreenlightGridTest`, `ReminderH1ShootingCommandTest`, `AyKomunikasiTest`, `BeKuotaAntrianTest`, `BnKodeProyekTest`, `GantiPenugasanNotifikasiTest`, `AuditDTest`, `CqPeriodeFilterTest.php`?**
-  _High betweenness centrality (0.056) - this node is a cross-community bridge._
+- **Why does `TestCase` connect `Illuminate\Foundation\Testing\RefreshDatabase` to `User`, `CastingProject`, `ExtrasProfile`, `connectSSE`, `connectSSE`, `ProyekKeuanganTest`, `Admin/CastingProjectController.php`, `AuditAGuardTest`, `.agents/skills/impeccable/scripts/modern-screenshot.umd.js`, `.claude/skills/impeccable/scripts/modern-screenshot.umd.js`, `CastingProject.php`, `BjTagBebasTest`, `FilterAkun.php`, `Illuminate\Database\Migrations\Migration`, `Illuminate\Support\Collection`, `DemoLengkapSeeder`, `ClSimpanPerBagianTest.php`, `Illuminate\Console\Command`, `Illuminate\Support\Collection`, `actOnAgentTarget`, `actOnAgentTarget`, `package.json`, `onAnnotDown`, `createLiveBrowserDomHelpers`, `Admin/DashboardController.php`, `.assertNotifikasi`, `scheduleAcceptCleanup`, `ActivityLogController.php`, `CreateExtrasManualTest`, `RebrandSicastiTest`, `SuperAdminDashboardTest`, `.app`, `AdminEditExtrasProfileTest`, `PaymentStatusGateTest`, `AttendanceTest`, `BkJadwalBentrokTest`, `CiDuaTest`, `NegoFeeGateSetelahKontrakTest`, `PublicEventLinkTest`, `LengkapiKtpTest`, `NegoFeeGateSetelahKontrakTest`, `PublicEventLinkTest`, `2026_09_30_300003_bm3_rename_cd_jadi_client.php`, `AyP0GuardsTest`, `CoDashboardSaTest`, `WhatsAppService`, `CbLandingTanpaDuplikatTest`, `CaSelesaikanSengketaTest`, `CaSelesaikanSengketaTest`, `KarakterKriteriaTest`, `QaGemini2Tugas3Dan5Dan6Test`, `SeoMetaTest`, `landing-page.tsx`, `CatatanKandidatDanLapanganValidasiTest`, `ClientKeputusanDanPengajuanValidasiTest`, `CnPengajuanClientLengkapTest`, `CqPeriodeFilterTest`, `CvDaftarProyekTest`, `ErrorPagesIndonesiaTest.php`, `ExtrasProfileUpdateTest`, `GradeClientKategoriTest`, `GreenlightKonsolidasiTest`, `PrivasiConsentTest`, `SuperAdminClientManagementTest`, `SuperAdminPersetujuanTest`, `composer.json`, `scripts`, `composer.json`, `ApresiasiTest`, `ClientAkunTest`, `DemoSeederTest`, `JadwalModulTest`, `LoginUsernameTest`, `BnFavoritTest.php`, `PwaManifestTest`, `DemoSeederTest`, `extras.blade.php`, `AuditDTest`, `BjDashboardExtrasTest`, `BrRapikanTagTest`, `CallinganCardTest`, `CastingProjectApplyTest`, `CcNegoTerbukaTest`, `CdHubungiWaTest`, `BnMangkrakTerjadwalTest`, `MediaFotoAksesAkunNonaktifTest`, `CallinganCardTest`, `PhaseTwoDashboardAuthTest`, `PublicExtrasProfileGateTest`, `StagingStorageServeTest`, `MediaFotoAksesAkunNonaktifTest`, `BatalkanAuthorizationTest`, `BjBahasaTest`, `BjFotoSectionTest`, `BrandRebrandTest.php`, `DevSuperAdminProtectionTest`, `BjBahasaTest`, `GreenlightGridTest`, `CvTambahStafDialogTest`, `OperationalModulesTest`, `2026_12_13_000001_add_da5b_account_safety_fields_to_users_table.php`, `event.blade.php`, `StatusLabelsTest`, `AyKomunikasiTest`, `2026_09_30_200002_add_riwayat_pengalaman_to_extras_profiles_table.php`, `2026_12_13_000001_add_da5b_account_safety_fields_to_users_table.php`, `BrOverflowMobileTest`, `FieldNoteTest`, `LinkGrupTampilTest`, `admins/show.blade.php`, `BeEditClientPicTest`, `2026_11_02_100001_add_dicabut_at_to_admin_project_assignments_table.php`, `2026_11_24_000001_add_privasi_disetujui_at_to_users_table.php`, `SuperAdminHonorRecapTest`, `admin/dashboard.blade.php`, `2026_08_31_113001_create_cd_project_assignments_table.php`?**
+  _High betweenness centrality (0.052) - this node is a cross-community bridge._
 - **Should `.claude/skills/impeccable/scripts/live-browser.js` be split into smaller, more focused modules?**
   _Cohesion score 0.030514096185737978 - nodes in this community are weakly interconnected._

@@ -37,6 +37,15 @@
 @push('styles')
 <style>
 .exd-kanan { display: contents; }
+@media (max-width: 640px) {
+    .exd-grid { display: flex !important; flex-direction: column; }
+    .exd-grid > div:first-child { order: 0; }
+    .exd-grid > section[data-dash="pendaftaran"] { order: 1; }
+    .exd-grid > .exd-kanan { display: contents; }
+    .exd-grid [data-dash="jadwal"] { order: 2; }
+    .exd-grid [data-dash="casting-call"] { order: 3; }
+    .exd-grid [data-dash="status-talenta"], .exd-grid .dash-perlu { display: none !important; }
+}
 .exd-grid .dash-stat-card.is-closed .dash-hover-popover {
     display: none !important; opacity: 0 !important; visibility: hidden !important;
     transform: translateY(6px) !important; pointer-events: none !important;
@@ -607,39 +616,6 @@
     @empty
         <div class="dash-sub" style="text-align: center; padding: 12px 0;">Belum ada lowongan terbuka. Nanti kami kabari kalau ada yang baru.</div>
     @endforelse
-</div>
-
-<div class="card" data-dash="status-talenta">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
-        <div class="exd-judul" style="font-size: 14px; font-weight: 600;">
-            <i class="ti ti-activity"></i> Status Talenta & Linimasa Aktivitas
-        </div>
-    </div>
-    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.45;">
-        Riwayat aktivitas dan status akun kamu tercatat di bawah ini.
-    </p>
-
-    @if ($aktivitasSaya->isNotEmpty())
-        <div style="display: flex; flex-direction: column; gap: 8px;">
-            @foreach ($aktivitasSaya as $log)
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; padding: 8px 10px; background: var(--bg-secondary, rgba(0,0,0,.03)); border-radius: 6px; font-size: 12.5px; gap: 10px;">
-                    <div>
-                        <div style="font-weight: 500;">
-                            <i class="ti ti-point"></i> <span title="{{ $log->action }}">{{ \App\Models\ActivityLog::actionLabel($log->action) }}</span>
-                        </div>
-                        <div style="font-size: var(--fs-xs); color: var(--text-secondary); margin-top: 2px;">{{ $log->description }}</div>
-                    </div>
-                    <div style="font-size: var(--fs-xs); color: var(--text-muted); white-space: nowrap;">
-                        {{ $log->created_at?->diffForHumans() }}
-                    </div>
-                </div>
-            @endforeach
-        </div>
-    @else
-        <div style="font-size: 12px; color: var(--text-muted); text-align: center; padding: 12px 0;">
-            Belum ada catatan aktivitas akun.
-        </div>
-    @endif
 </div>
 
 @if ($riwayatAbsensi->isNotEmpty())

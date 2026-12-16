@@ -251,19 +251,19 @@ class ExtrasProfile extends Model
     }
 
     /**
-     * URL embed video jika profil memiliki video YouTube (di video_profil_path atau tautan_tambahan).
+     * URL embed video jika profil memiliki video YouTube atau Google Drive.
      */
     public function videoEmbedUrl(): ?string
     {
         $candidate = null;
 
-        if ($this->video_profil_path && (str_contains($this->video_profil_path, 'youtube.com') || str_contains($this->video_profil_path, 'youtu.be'))) {
+        if ($this->video_profil_path && $this->tautanVideoDidukung($this->video_profil_path)) {
             $candidate = $this->video_profil_path;
         }
 
         if (! $candidate && ! empty($this->tautan_tambahan)) {
             foreach ($this->tautan_tambahan as $t) {
-                if (! empty($t['url']) && (str_contains($t['url'], 'youtube.com') || str_contains($t['url'], 'youtu.be'))) {
+                if (! empty($t['url']) && $this->tautanVideoDidukung($t['url'])) {
                     $candidate = $t['url'];
                     break;
                 }
@@ -278,7 +278,25 @@ class ExtrasProfile extends Model
             return 'https://www.youtube-nocookie.com/embed/'.$match[1];
         }
 
+        $host = parse_url($candidate, PHP_URL_HOST);
+        if (in_array($host, ['drive.google.com', 'www.drive.google.com'], true)) {
+            $path = parse_url($candidate, PHP_URL_PATH) ?? '';
+            parse_str((string) parse_url($candidate, PHP_URL_QUERY), $query);
+            $id = preg_match('~/file/d/([A-Za-z0-9_-]+)~', $path, $driveMatch) ? $driveMatch[1] : ($query['id'] ?? null);
+
+            if ($id && preg_match('/^[A-Za-z0-9_-]{10,}$/', $id)) {
+                return 'https://drive.google.com/file/d/'.$id.'/preview';
+            }
+        }
+
         return null;
+    }
+
+    private function tautanVideoDidukung(string $url): bool
+    {
+        $host = parse_url($url, PHP_URL_HOST);
+
+        return in_array($host, ['youtube.com', 'www.youtube.com', 'youtube-nocookie.com', 'www.youtube-nocookie.com', 'youtu.be', 'drive.google.com', 'www.drive.google.com'], true);
     }
 
     /**

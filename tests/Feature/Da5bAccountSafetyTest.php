@@ -2,12 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\Admin\UserManagementController;
 use App\Models\ActivityLog;
 use App\Models\CastingProject;
 use App\Models\ExtrasProfile;
 use App\Models\ProjectApplication;
 use App\Models\User;
-use App\Http\Controllers\Admin\UserManagementController;
 use Illuminate\Database\Eloquent\MassAssignmentException;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;

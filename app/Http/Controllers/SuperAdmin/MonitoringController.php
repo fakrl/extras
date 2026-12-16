@@ -19,7 +19,7 @@ use Illuminate\Validation\Rule;
 // SPEC BL/CV.1: pratinjau + pantau Admin/Korlap, murni baca. Aksi lewat "Masuk mode" (BD.6) atau Ingatkan.
 class MonitoringController extends Controller
 {
-    public function admin()
+    public function admin(Request $request)
     {
         $ringkasan = AdminRingkasan::untuk();
         $tahapan = AdminRingkasan::tahapan();
@@ -47,7 +47,15 @@ class MonitoringController extends Controller
             return $u;
         });
 
+        $contextAdminId = null;
+        if ($request->user()?->isDevSuperAdmin() && $request->session()->get('dev_context_role') === User::ROLE_ADMIN) {
+            $contextAdminId = User::query()->whereKey($request->session()->get('dev_context_user_id'))
+                ->where('role', User::ROLE_ADMIN)->where('status', 'aktif')->where('is_protected', false)
+                ->bukanDevSuperAdmin()->value('id');
+        }
+
         $proyek = CastingProject::where(fn ($q) => $q->diTahap('berjalan')->orWhere(fn ($q) => $q->diTahap('mendatang')))
+            ->when($contextAdminId, fn ($q) => $q->where('admin_id', $contextAdminId))
             ->with(['admin:id,name', 'client', 'shootingDates', 'adminAssignments.user'])
             ->withCount([
                 'applications',
