@@ -43,7 +43,7 @@
         font-weight: 800; letter-spacing: -0.045em;
     }
     .hp-sec-title, .lp-hero-title, .services-left-title, .contact-left-title, .tentang-title {
-        line-height: .98;
+        line-height: .94;
     }
     .hp-accent-serif { font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400; color: var(--primary); letter-spacing: 0; }
 
@@ -79,6 +79,11 @@
     }
     .hp-eyebrow-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--primary); flex-shrink: 0; }
     .hp-stats { display: flex; gap: 32px; flex-wrap: wrap; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
+    .landing-signal-section { max-width: 1180px; margin: 0 auto; padding: 28px 5%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, .8fr); gap: clamp(24px, 5vw, 72px); align-items: center; border-bottom: 1px solid var(--hp-line); }
+    .landing-signal-section .hp-stats { margin-top: 12px; padding-top: 16px; }
+    .landing-signal-section .lp-hero-jobs { margin: 0; }
+    .hp-stat-heading { margin: 0; color: var(--hp-muted); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+    @media (max-width: 700px) { .landing-signal-section { grid-template-columns: 1fr; gap: 12px; padding-block: 22px; } .landing-signal-section .hp-stats { gap: 20px; } }
     .hp-stat-num { font-size: 1.9rem; font-weight: 800; color: var(--fg); line-height: 1; }
     .hp-stat-label { display: block; margin-top: 4px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-fg); }
 
@@ -120,6 +125,11 @@
         content: counter(chapter, decimal-leading-zero); display: block; margin-bottom: 10px;
         font-size: 13px; font-weight: 800; letter-spacing: .05em; color: var(--muted-fg);
     }
+    .lp-service-note { position: absolute; top: 18px; right: 18px; display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--border); border-radius: 50%; background: transparent; color: var(--muted-fg); font: inherit; font-weight: 800; cursor: pointer; }
+    .lp-service-note:hover, .lp-service-note[aria-expanded="true"] { color: var(--primary); border-color: var(--primary); }
+    .lp-service-tooltip { position: absolute; z-index: 5; top: 50px; right: 14px; width: min(280px, calc(100% - 28px)); margin: 0; padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); color: var(--fg); box-shadow: 0 12px 30px rgba(0,0,0,.16); font-size: 13px; line-height: 1.55; opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity .18s ease, transform .18s ease, visibility .18s; }
+    .lp-chapter-col:hover .lp-service-tooltip, .lp-chapter-col:focus-within .lp-service-tooltip, .lp-chapter-col.is-note-open .lp-service-tooltip { opacity: 1; visibility: visible; transform: translateY(0); }
+    @media (prefers-reduced-motion: reduce) { .lp-service-tooltip { transition: none; transform: none; } }
     @media (hover: hover) and (prefers-reduced-motion: no-preference) {
         .lp-chapter-col { transition: transform .2s, border-color .2s; }
         .lp-chapter-col:hover { transform: translateY(-2px); border-color: var(--primary); }
@@ -164,4 +174,55 @@
 
     /* ── Kolaborasi: satu-satunya band kontras tegas di halaman (pengganti band gelap lama) ── */
     .lp-inquiry-box { background: #0B1410; border-radius: 24px; border-color: rgba(255, 255, 255, .12); }
+
+    /* Floating portfolio system: generous type, soft depth, restrained teal. */
+    .hero { min-height: min(880px, calc(100svh - 64px)); border-top: 0; }
+    .hero-inner { padding-block: clamp(72px, 10vw, 144px) 72px; }
+    .lp-hero-title { max-width: 11ch; font-size: clamp(3.5rem, 8vw, 7.25rem); line-height: .9; letter-spacing: -.075em; }
+    .lp-hero-desc { max-width: 30em; font-size: clamp(1rem, 1.4vw, 1.2rem); line-height: 1.7; }
+    .lp-hero-grid { gap: clamp(36px, 7vw, 104px); }
+    .hp-hero-visual { border: 8px solid var(--card); border-radius: 30px; box-shadow: 0 26px 70px rgba(20, 45, 43, .16); }
+    .hp-sec-title, .services-left-title, .contact-left-title { font-size: clamp(2.5rem, 5vw, 4.75rem); }
+    .hp-sec-head { margin-bottom: 40px; }
+    .cast-card, .lp-job-card, .lp-chapter-col, .porto-card, .contact-block {
+        border: 1px solid color-mix(in srgb, var(--hp-line) 80%, transparent);
+        border-radius: 24px;
+        background: var(--hp-card);
+        box-shadow: 0 12px 34px rgba(20, 45, 43, .08);
+    }
+    .cast-card { overflow: hidden; padding: 8px 8px 14px; }
+    .cast-card .cast-photo-wrap { border-radius: 18px; }
+    .cast-card .cast-name, .cast-card .cast-tags { margin-inline: 6px; }
+    .lp-job-card { box-shadow: 0 16px 38px rgba(20, 45, 43, .09); }
+    .porto-static-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 1180px; }
+    .porto-card { overflow: hidden; box-shadow: 0 18px 44px rgba(20, 45, 43, .12); }
+    .porto-img { aspect-ratio: 2 / 3; border-radius: 0; }
+    .porto-caption { padding: 72px 18px 20px; }
+    .porto-caption .porto-title { font-family: var(--font-editorial, Georgia, serif); font-size: clamp(1.2rem, 2vw, 1.8rem); line-height: 1; }
+    .lowongan-item { box-shadow: 0 8px 24px rgba(20, 45, 43, .06); }
+    @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+        .cast-card, .lp-job-card, .lp-chapter-col, .porto-card, .contact-block {
+            transition: transform 220ms cubic-bezier(.2,.75,.25,1), box-shadow 220ms ease, border-color 220ms ease;
+        }
+        .cast-card:hover, .lp-job-card:hover, .lp-chapter-col:hover, .porto-card:hover, .contact-block:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 22px 44px rgba(20, 45, 43, .15);
+            border-color: color-mix(in srgb, var(--hp-accent) 48%, var(--hp-line));
+        }
+    }
+    @media (max-width: 767px) {
+        .hero { min-height: 0; }
+        .hero-inner { padding-block: 72px 48px; }
+        .lp-hero-title { max-width: 10ch; font-size: clamp(3.2rem, 15vw, 5rem); }
+        .hp-hero-visual { border-width: 5px; border-radius: 24px; }
+        .hp-sec-title, .services-left-title, .contact-left-title { font-size: clamp(2.35rem, 11vw, 3.25rem); }
+        .porto-static-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding-inline: 5%; }
+        .cast-card, .lp-job-card, .lp-chapter-col, .porto-card, .contact-block { border-radius: 20px; }
+    }
+    @media (max-width: 480px) {
+        .porto-static-grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .cast-card, .lp-job-card, .lp-chapter-col, .porto-card, .contact-block { transition: none !important; transform: none !important; }
+    }
 </style>

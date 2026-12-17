@@ -86,4 +86,19 @@ class OfflineAttendanceQueueTest extends TestCase
             'submission_uuid' => 'af97edc3-e2f1-432e-b5f1-b0a188933a71',
         ])->assertUnprocessable()->assertJsonValidationErrors('event_shooting_date_id');
     }
+
+    public function test_extras_lain_ditolak_mengirim_selfie_untuk_pendaftaran_pemilik(): void
+    {
+        $application = $this->application();
+        $otherUser = User::factory()->create(['role' => 'extras']);
+        ExtrasProfile::create(['user_id' => $otherUser->id]);
+        $event = $application->castingProject->shootingDates()->create(['tanggal' => today()]);
+
+        $this->actingAs($otherUser)->postJson(route('extras.absensi.selfie', $application), [
+            'foto' => UploadedFile::fake()->image('selfie.jpg'),
+            'event_shooting_date_id' => $event->id,
+        ])->assertForbidden();
+
+        $this->assertDatabaseMissing('attendances', ['project_application_id' => $application->id]);
+    }
 }

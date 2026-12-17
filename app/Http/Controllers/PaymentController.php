@@ -150,8 +150,7 @@ class PaymentController extends Controller
     public function buktiStream(Request $request, ProjectApplication $application): StreamedResponse
     {
         $user = $request->user();
-        $isOwnerExtras = $user->role === 'extras' && $application->extras_id === $user->extrasProfile?->id;
-        abort_unless($user->bisaSebagaiAdmin() || $isOwnerExtras, 403);
+        abort_unless($application->bolehDilihatOleh($user), 403);
 
         $path = $application->payment?->bukti_transfer_path;
         abort_unless($path && Storage::disk('local')->exists($path), 404);

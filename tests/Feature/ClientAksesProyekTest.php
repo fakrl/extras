@@ -78,6 +78,36 @@ class ClientAksesProyekTest extends TestCase
         $this->actingAs($klienB)->get(route('invoices.show', $project1))->assertStatus(403);
     }
 
+    public function test_admin_non_pic_ditolak_membaca_invoice_honor_dan_kontrak(): void
+    {
+        $pic = User::factory()->create(['role' => 'admin']);
+        $adminLain = User::factory()->create(['role' => 'admin']);
+        $project = $this->buatProyek($pic);
+        $project->invoices()->create(['nominal' => 123456]);
+        $application = $this->buatApplicationDiajukanKeClient($project);
+        $application->update(['status_partisipasi' => 'lolos']);
+        $application->payment()->create(['status' => 'belum_dibayar', 'bukti_transfer_path' => 'payments/private.pdf']);
+
+        $this->actingAs($adminLain)->get(route('invoices.show', $project))->assertForbidden();
+        $this->actingAs($adminLain)->get(route('payments.show', $application))->assertForbidden();
+        $this->actingAs($adminLain)->get(route('payments.bukti', $application))->assertForbidden();
+        $this->actingAs($adminLain)->get(route('contracts.show', $application))->assertForbidden();
+    }
+
+    public function test_extras_ditolak_membaca_honor_dan_kontrak_ekstras_lain(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $project = $this->buatProyek($admin);
+        $application = $this->buatApplicationDiajukanKeClient($project, 'pemilik_aplikasi');
+        $application->update(['status_partisipasi' => 'lolos']);
+        $application->payment()->create(['status' => 'belum_dibayar']);
+        $extrasLain = User::factory()->create(['role' => 'extras']);
+        ExtrasProfile::create(['user_id' => $extrasLain->id]);
+
+        $this->actingAs($extrasLain)->get(route('payments.show', $application))->assertForbidden();
+        $this->actingAs($extrasLain)->get(route('contracts.show', $application))->assertForbidden();
+    }
+
     public function test_client_tanpa_assignment_sama_sekali_ditolak_akses_invoice(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);

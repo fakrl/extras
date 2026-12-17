@@ -32,6 +32,52 @@
         </div>
     </section>
 
+    <details open aria-labelledby="landing-copy-title" style="margin-bottom: 28px;">
+        <summary id="landing-copy-title" style="font-size: 18px; font-weight: 600; cursor: pointer; padding: 8px 0;">Copy landing</summary>
+        <p class="text-muted">Atur tulisan pendukung landing. Data statistik, lowongan, roster, dan poster tetap mengikuti database serta pilihan di bawah.</p>
+        @php
+            $copyFields = [
+                'hero_eyebrow' => ['Label hero', 100],
+                'hero_title' => ['Judul hero, gunakan *kata* untuk aksen serif', 180],
+                'hero_description' => ['Deskripsi hero', 500],
+                'stats_title' => ['Judul statistik', 120],
+                'roster_title' => ['Judul roster', 120],
+                'roster_note' => ['Keterangan roster publik', 300],
+                'jobs_title' => ['Judul lowongan', 120],
+                'portfolio_title' => ['Judul portofolio', 120],
+                'services_title' => ['Judul layanan', 120],
+                'services_description' => ['Keterangan layanan', 300],
+                'faq_title' => ['Judul FAQ', 120],
+                'collaboration_title' => ['Judul kolaborasi talent', 160],
+                'collaboration_description' => ['Keterangan kolaborasi talent', 600],
+                'client_title' => ['Judul layanan client', 160],
+                'client_description' => ['Keterangan layanan client', 600],
+                'contact_title' => ['Judul kontak proyek', 160],
+            ];
+        @endphp
+        <div style="display:grid; gap:12px;">
+            @foreach ($copyFields as $key => [$label, $limit])
+                <label style="display:grid; gap:6px;">{{ $label }}
+                    @if (str_contains($key, 'description') || $key === 'roster_note')
+                        <textarea name="copy[{{ $key }}]" rows="2" maxlength="{{ $limit }}">{{ old('copy.'.$key, $settings['copy'][$key]) }}</textarea>
+                    @else
+                        <input type="text" name="copy[{{ $key }}]" maxlength="{{ $limit }}" value="{{ old('copy.'.$key, $settings['copy'][$key]) }}">
+                    @endif
+                    @error('copy.'.$key)<span class="field-error">{{ $message }}</span>@enderror
+                </label>
+            @endforeach
+            @foreach ($settings['copy']['services'] as $index => $service)
+                <fieldset style="border:1px solid var(--border-color); border-radius:12px; padding:12px; display:grid; gap:8px;">
+                    <legend>Layanan {{ $index + 1 }}</legend>
+                    <label>Judul<input type="text" name="copy[services][{{ $index }}][title]" maxlength="120" value="{{ old('copy.services.'.$index.'.title', $service['title']) }}"></label>
+                    @error('copy.services.'.$index.'.title')<span class="field-error">{{ $message }}</span>@enderror
+                    <label>Penjelasan<textarea name="copy[services][{{ $index }}][body]" rows="3" maxlength="600">{{ old('copy.services.'.$index.'.body', $service['body']) }}</textarea></label>
+                    @error('copy.services.'.$index.'.body')<span class="field-error">{{ $message }}</span>@enderror
+                </fieldset>
+            @endforeach
+        </div>
+    </details>
+
     <details open aria-labelledby="landing-faq-title" style="margin-bottom: 28px;">
         <summary id="landing-faq-title" style="font-size: 18px; font-weight: 600; cursor: pointer; padding: 8px 0;">FAQ utama</summary>
         <p class="text-muted" style="margin: 0 0 14px;">Isi 5 sampai 7 pertanyaan utama.</p>

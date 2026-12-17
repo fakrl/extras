@@ -24,9 +24,9 @@
     @if ($castExtras->isEmpty())
         <p class="cast-empty">Belum ada talent untuk kategori ini. <a href="{{ route('home') }}#cast" data-cast-chip data-kategori="">Tampilkan semua</a></p>
     @else
-        <div class="cast-grid">
+        <div class="cast-grid" data-motion-stagger="roster">
             @foreach ($castExtras as $ex)
-                <a href="{{ route('public.extras.profile', $ex->share_token) }}" class="cast-card" data-cast-id="{{ $ex->id }}">
+                <a href="{{ route('public.extras.profile', $ex->share_token) }}" class="cast-card" data-cast-id="{{ $ex->id }}" data-motion-stagger-item>
                     <div class="cast-photo-wrap">
                         <img src="{{ route('public.extras.foto', $ex->share_token) }}?thumb=1" alt="Foto {{ '@'.$ex->user->username }}" class="cast-photo" loading="lazy" width="300" height="400">
                         @if (in_array((int) $ex->id, $castFeaturedIds ?? [], true))

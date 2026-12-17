@@ -122,4 +122,24 @@ class MotionUiTest extends TestCase
         $this->assertStringContainsString('index * 40', $appContent);
         $this->assertStringContainsString('.dash-stat-card strong', $appContent);
     }
+
+    public function test_dashboard_chart_transition_has_reduced_motion_aware_weekly_schedule_and_tabs(): void
+    {
+        $sa = User::factory()->create(['role' => 'super_admin']);
+        $project = CastingProject::factory()->create([
+            'nama_produksi' => 'Jadwal Kalender Motion',
+            'client_request_status' => 'disetujui',
+        ]);
+        $project->shootingDates()->create(['tanggal' => today()->startOfWeek()->addDays(2)->toDateString()]);
+
+        $saHtml = $this->actingAs($sa)->get(route('super-admin.dashboard'))->assertOk()->getContent();
+        $this->assertStringContainsString('data-stat-tab="populasi"', $saHtml);
+        $this->assertStringContainsString('data-stat-panel="finansial"', $saHtml);
+        $this->assertStringContainsString('prefers-reduced-motion: reduce', $saHtml);
+        $this->assertStringContainsString('Jadwal Kalender Motion', $saHtml);
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $adminHtml = $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()->getContent();
+        $this->assertStringContainsString("animation: { duration: 520, easing: 'easeOutCubic' }", $adminHtml);
+    }
 }

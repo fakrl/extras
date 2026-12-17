@@ -203,7 +203,17 @@ class SuperAdminDashboardTest extends TestCase
 
         $r = $this->actingAs($this->sa)->get(route('super-admin.dashboard'));
 
-        $r->assertOk()->assertSee('Jadwal Minggu Ini')->assertSee('Minggu ini');
+        $r->assertOk()
+            ->assertSee('Jadwal Minggu Ini')
+            ->assertSee('Minggu ini')
+            ->assertSee('data-motion-stagger="jadwal-mingguan"', false)
+            ->assertSee('aria-label="Jadwal shooting mingguan"', false)
+            ->assertSee('data-stat-tab="populasi"', false)
+            ->assertSee('data-stat-tab="proyek"', false)
+            ->assertSee('data-stat-tab="finansial"', false)
+            ->assertSee('data-stat-tab="kandidat"', false)
+            ->assertSee('sa-stat-morph', false);
+        $this->assertSame(7, substr_count($r->getContent(), 'class="agenda-week-day'));
         $this->assertSame('minggu', $r->viewData('skala'));
     }
 

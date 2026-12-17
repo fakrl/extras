@@ -34,6 +34,29 @@ class LandingPageSettings
             'shortcut_profile_ids' => [],
             'portfolio_poster' => null,
             'portfolio_project_ids' => null,
+            'copy' => [
+                'hero_eyebrow' => 'Untuk talent extras',
+                'hero_title' => 'Profilmu bisa jadi bagian dari *cerita*.',
+                'hero_description' => 'Kenalkan dirimu lewat profil yang kamu izinkan untuk tampil. Pilih lowongan yang cocok, lalu pantau kabar sampai hari syuting.',
+                'stats_title' => 'Cerita yang sedang berjalan',
+                'roster_title' => 'Kenalan dengan talent extras',
+                'roster_note' => 'Yang tampil di sini hanya profil extras yang mengizinkan profilnya dilihat publik.',
+                'jobs_title' => 'Lowongan casting terbuka',
+                'portfolio_title' => 'Poster portofolio',
+                'services_title' => 'Cara kerja casting extras',
+                'services_description' => 'Alur dari pendaftaran sampai penerimaan honor syuting.',
+                'services' => [
+                    ['title' => 'Lengkapi profil lookbook', 'body' => 'Daftar akun gratis dan lengkapi data fisik: foto lookbook (disarankan tiga foto: close-up, setengah badan, seluruh badan), tinggi badan, usia, dan nomor WhatsApp aktif.'],
+                    ['title' => 'Lamar lowongan yang cocok', 'body' => 'Pilih peran yang sesuai dengan fisik dan jadwalmu di halaman lowongan. Jika sutradara atau pengarah peran memilih profilmu, kamu akan menerima panggilan jadwal syuting.'],
+                    ['title' => 'Syuting dan pencairan honor', 'body' => 'Tanda tangani kontrak kerja digital sebelum syuting. Hadir di lokasi dan lakukan presensi dengan foto selfie. Setelah produksi selesai, pantau status pembayaran dan konfirmasi penerimaan honor di aplikasi.'],
+                ],
+                'faq_title' => 'Pertanyaan yang sering ditanyakan',
+                'collaboration_title' => 'Ingin ikut syuting film atau iklan?',
+                'collaboration_description' => 'Daftar akun gratis, lengkapi foto lookbook profil, dan lamar peran casting yang sedang buka. Kontrak kerja tercatat di aplikasi dan pencairan honor ditransfer langsung ke rekening bank kamu.',
+                'client_title' => 'Kebutuhan extras untuk produksi film?',
+                'client_description' => 'Dapatkan data talent dengan spesifikasi fisik jelas, koordinasi oleh koordinator lapangan di lokasi set, presensi kehadiran berbasis foto selfie, serta administrasi kontrak kerja terpusat.',
+                'contact_title' => 'Hubungi kami',
+            ],
         ];
     }
 
@@ -58,7 +81,39 @@ class LandingPageSettings
             'portfolio_project_ids' => array_key_exists('portfolio_project_ids', $stored)
                 ? array_values(array_unique(array_map('intval', is_array($stored['portfolio_project_ids']) ? $stored['portfolio_project_ids'] : [])))
                 : null,
+            'copy' => self::normalizeCopy($stored['copy'] ?? []),
         ];
+    }
+
+    private static function normalizeCopy(mixed $stored): array
+    {
+        $copy = self::defaults()['copy'];
+        if (! is_array($stored)) {
+            return $copy;
+        }
+        $services = is_array($stored['services'] ?? null) ? $stored['services'] : [];
+
+        foreach ($copy as $key => $default) {
+            if ($key === 'services') {
+                foreach ($default as $index => $service) {
+                    foreach (['title', 'body'] as $field) {
+                        $value = is_array($services[$index] ?? null) ? ($services[$index][$field] ?? null) : null;
+                        if (is_string($value) && trim($value) !== '') {
+                            $copy['services'][$index][$field] = trim($value);
+                        }
+                    }
+                }
+
+                continue;
+            }
+
+            $value = $stored[$key] ?? null;
+            if (is_string($value) && trim($value) !== '') {
+                $copy[$key] = trim($value);
+            }
+        }
+
+        return $copy;
     }
 
     public static function save(array $settings): void

@@ -261,7 +261,7 @@ class AttendanceController extends Controller
         $user = $request->user();
         $project = $attendance->projectApplication->castingProject;
 
-        abort_unless($user->bisaSebagaiAdmin() || $user->bisaSebagaiKorlap() || $project->milikClient($user), 403);
+        abort_unless($project->dikelolaOleh($user) || $project->milikClient($user), 403);
         abort_unless($attendance->foto_path && Storage::disk('local')->exists($attendance->foto_path), 404);
 
         return Storage::disk('local')->response($attendance->foto_path);

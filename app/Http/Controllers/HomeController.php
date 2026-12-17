@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 
 class HomeController extends Controller
 {
-    const CAST_TAMPIL = 6;
+    const CAST_TAMPIL = 12;
 
     const PORTO_MAKS = 8;
 
@@ -46,6 +46,9 @@ class HomeController extends Controller
         } else {
             $portofolioQuery->where('tampil_portofolio', true);
         }
+        if (! $landingSettings['portfolio_poster']) {
+            $portofolioQuery->whereNotNull('poster_path');
+        }
         $portofolio = $portofolioQuery->select(['id', 'nama_produksi', 'client_id', 'poster_path', 'portofolio_judul', 'portofolio_jenis', 'portofolio_tahun', 'tampilkan_nama_client'])
             ->with('client:id,name,nama_perusahaan')
             ->orderByDesc('portofolio_tahun')
@@ -68,6 +71,7 @@ class HomeController extends Controller
         ), $cast, [
             'landingSections' => $landingSections,
             'landingFaqs' => $landingSettings['faqs'],
+            'landingCopy' => $landingSettings['copy'],
             'landingPortfolioPoster' => $landingSettings['portfolio_poster'],
         ]));
     }
@@ -97,7 +101,7 @@ class HomeController extends Controller
             ->take(self::CAST_TAMPIL)
             ->values();
 
-        if ($totalPool < 4 && $selectedExtras->isEmpty()) {
+        if ($totalPool === 0 && $selectedExtras->isEmpty()) {
             return ['castTampil' => false, 'castExtras' => collect(), 'castChips' => collect(), 'castKategoriAktif' => null, 'castAdaLebih' => false, 'castFeaturedIds' => []];
         }
 
@@ -158,7 +162,7 @@ class HomeController extends Controller
             ->take(8);
 
         return [
-            'castTampil' => $totalPool >= 4 || $selectedExtras->isNotEmpty(),
+            'castTampil' => $totalPool > 0 || $selectedExtras->isNotEmpty(),
             'castExtras' => $castExtras,
             'castChips' => $castChips,
             'castKategoriAktif' => $kategoriAktif,

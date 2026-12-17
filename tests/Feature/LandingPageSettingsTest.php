@@ -84,6 +84,29 @@ class LandingPageSettingsTest extends TestCase
         $this->assertStringContainsString('class="cast-featured-label">Pilihan</span>', $html);
     }
 
+    public function test_dev_can_edit_landing_copy_and_the_homepage_renders_it(): void
+    {
+        config(['app.dev_super_admin_email' => 'dev@example.test']);
+        $dev = User::factory()->create(['email' => 'dev@example.test', 'role' => 'super_admin']);
+        $copy = LandingPageSettings::defaults()['copy'];
+        $copy['hero_eyebrow'] = 'Talent untuk cerita baru';
+        $copy['services'][0]['title'] = 'Kenalkan profilmu';
+        $copy['services'][0]['body'] = 'Pilih foto yang kamu izinkan untuk tampil.';
+
+        $this->actingAs($dev)->put(route('super-admin.landing-settings'), [
+            'sections' => array_fill_keys(array_keys(LandingPageSettings::defaults()['sections']), '1'),
+            'copy' => $copy,
+            'faq_questions' => [],
+            'faq_answers' => [],
+        ])->assertRedirect(route('super-admin.landing-settings'))->assertSessionHasNoErrors();
+
+        $this->assertSame('Talent untuk cerita baru', LandingPageSettings::current()['copy']['hero_eyebrow']);
+        $html = $this->get('/')->assertOk()->getContent();
+        $this->assertStringContainsString('Talent untuk cerita baru', $html);
+        $this->assertStringContainsString('Kenalkan profilmu', $html);
+        $this->assertStringContainsString('Pilih foto yang kamu izinkan untuk tampil.', $html);
+    }
+
     public function test_dev_selects_at_most_six_portfolio_posters_and_the_landing_uses_only_selected_ones(): void
     {
         config(['app.dev_super_admin_email' => 'dev@example.test']);

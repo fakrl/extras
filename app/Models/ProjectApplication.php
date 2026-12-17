@@ -738,7 +738,7 @@ class ProjectApplication extends Model
 
     public function bolehDilihatOleh(User $user): bool
     {
-        return $user->bisaSebagaiAdmin()
+        return ($user->bisaSebagaiAdmin() && $this->castingProject->dikelolaOleh($user))
             || ($user->role === 'extras' && $this->extras_id === $user->extrasProfile?->id);
     }
 

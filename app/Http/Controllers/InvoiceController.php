@@ -168,6 +168,8 @@ class InvoiceController extends Controller
         if ($user->isClient()) {
             abort_unless($castingProject->milikClient($user), 403);
             abort_unless($castingProject->client_request_status === 'disetujui', 404);
+        } else {
+            abort_unless($castingProject->dikelolaOleh($user), 403, 'Proyek ini bukan tanggung jawab Anda.');
         }
     }
 

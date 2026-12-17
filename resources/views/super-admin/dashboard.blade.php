@@ -13,12 +13,25 @@
 .sa-card + .sa-card { margin-top: 16px; }
 .sa-card + .dashboard-grid-2col { margin-top: 16px; }
 .dashboard-grid-2col .sa-card + .sa-card { margin-top: 0; }
+.sa-stats-tabs { display:flex; gap:6px; margin:0 0 10px; overflow-x:auto; }
+.sa-stats-tabs button { border:1px solid var(--border-color); border-radius:999px; padding:8px 13px; background:var(--bg-card); color:var(--text-secondary); font:inherit; font-size:12px; cursor:pointer; transition:color 180ms ease-out, background 180ms ease-out, transform 180ms ease-out; }
+.sa-stats-tabs button[aria-selected="true"] { color:#fff; background:var(--accent); border-color:var(--accent); }
+.sa-stats-tabs button:active { transform:scale(.97); }
+.sa-stats-tabs + .dash-pulse-strip { display:grid; grid-template-columns:minmax(0,1fr); }
+.sa-stats-tabs + .dash-pulse-strip > [data-stat-panel] { grid-column:1; grid-row:1; }
+.sa-stats-tabs + .dash-pulse-strip > [data-stat-panel][hidden] { display:none !important; }
+.sa-stat-morph-in { animation:sa-stat-morph 240ms cubic-bezier(.2,.75,.25,1) both; }
+@keyframes sa-stat-morph { from { opacity:0; transform:translateY(7px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
 @media (max-width: 860px) {
     .sa-command-grid, .dashboard-grid-2col { grid-template-columns: minmax(0, 1fr); }
     .sa-command-grid > *, .dashboard-grid-2col > * { min-width: 0; }
 }
 @media (max-width: 640px) {
     .sa-head-judul { font-size: 16px; margin-bottom: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .sa-stats-tabs button, .sa-stat-morph-in { animation:none !important; transition:none !important; }
+    .sa-stats-tabs button:active { transform:none; }
 }
 </style>
 @endpush
@@ -34,8 +47,14 @@
 </div>
 
 {{-- Ikhtisar Ekosistem & Finansial Sistem --}}
-<div class="dash-pulse-strip">
-    <div class="dash-stat-card" tabindex="0">
+<div class="sa-stats-tabs" role="tablist" aria-label="Ringkasan statistik">
+    <button type="button" role="tab" id="sa-stat-tab-populasi" aria-selected="true" aria-controls="sa-stat-panels" data-stat-tab="populasi">Akun</button>
+    <button type="button" role="tab" id="sa-stat-tab-proyek" aria-selected="false" aria-controls="sa-stat-panels" data-stat-tab="proyek" tabindex="-1">Proyek</button>
+    <button type="button" role="tab" id="sa-stat-tab-finansial" aria-selected="false" aria-controls="sa-stat-panels" data-stat-tab="finansial" tabindex="-1">Finansial</button>
+    <button type="button" role="tab" id="sa-stat-tab-kandidat" aria-selected="false" aria-controls="sa-stat-panels" data-stat-tab="kandidat" tabindex="-1">Lamaran</button>
+</div>
+<div class="dash-pulse-strip" id="sa-stat-panels" role="tabpanel" aria-labelledby="sa-stat-tab-populasi">
+    <div class="dash-stat-card" data-stat-panel="populasi" tabindex="0">
         <div>
             <div style="font-size: 11.5px; letter-spacing: 0.02em; color: var(--text-muted); font-weight: 600;">
                 <i class="ti ti-users"></i> Populasi Akun
@@ -93,7 +112,7 @@
         </div>
     </div>
 
-    <div class="dash-stat-card" tabindex="0">
+    <div class="dash-stat-card" data-stat-panel="proyek" tabindex="0" hidden>
         <div>
             <div style="font-size: 11.5px; letter-spacing: 0.02em; color: var(--text-muted); font-weight: 600;">
                 <i class="ti ti-movie"></i> Ekosistem Proyek
@@ -153,7 +172,7 @@
         </div>
     </div>
 
-    <div class="dash-stat-card" tabindex="0">
+    <div class="dash-stat-card" data-stat-panel="finansial" tabindex="0" hidden>
         <div>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; padding-right: 26px;">
                 <div style="font-size: 11.5px; letter-spacing: 0.02em; color: var(--text-muted); font-weight: 600;">
@@ -216,7 +235,7 @@
         </div>
     </div>
 
-    <div class="dash-stat-card is-right-aligned" tabindex="0">
+    <div class="dash-stat-card is-right-aligned" data-stat-panel="kandidat" tabindex="0" hidden>
         <div>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; padding-right: 26px;">
                 <div style="font-size: 11.5px; letter-spacing: 0.02em; color: var(--text-muted); font-weight: 600;">
@@ -280,6 +299,42 @@
     </div>
 </div>
 
+<script>
+(function () {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-stat-tab]'));
+    var panels = Array.prototype.slice.call(document.querySelectorAll('[data-stat-panel]'));
+    function activate(tab, focus) {
+        tabs.forEach(function (item) {
+            var active = item === tab;
+            item.setAttribute('aria-selected', active ? 'true' : 'false');
+            item.tabIndex = active ? 0 : -1;
+        });
+        panels.forEach(function (panel) {
+            var active = panel.dataset.statPanel === tab.dataset.statTab;
+            panel.hidden = !active;
+            if (active) {
+                panel.classList.remove('sa-stat-morph-in');
+                void panel.offsetWidth;
+                panel.classList.add('sa-stat-morph-in');
+            }
+        });
+        var wrapper = document.getElementById('sa-stat-panels');
+        if (wrapper) wrapper.setAttribute('aria-labelledby', tab.id);
+        if (focus) tab.focus();
+    }
+    tabs.forEach(function (tab, index) {
+        tab.addEventListener('click', function () { activate(tab, false); });
+        tab.addEventListener('keydown', function (event) {
+            if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+            event.preventDefault();
+            var next = tabs[(index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+            activate(next, true);
+        });
+    });
+    if (tabs.length) activate(tabs[0], false);
+})();
+</script>
+
 <div class="card sa-card" style="border-top: 4px solid var(--warning, #D97706); margin: 16px 0 0;">
     <div class="card-title" style="display: flex; align-items: center; gap: 6px;">
         <span><i class="ti ti-alert-circle"></i> Butuh keputusan Anda</span>
@@ -319,7 +374,7 @@
     <div class="card sa-card" style="margin: 0; min-width: 0;">
         <div class="card-title"><i class="ti ti-calendar-event"></i> Jadwal &amp; Agenda Shooting</div>
         <x-navigasi-timeline :dari="$dariJadwal" :sampai="$sampaiJadwal" :skala="$skala" :action="route('super-admin.dashboard')" />
-        <x-agenda :events="$agendaEvents" />
+        <x-agenda :events="$agendaEvents" :dari="$dariJadwal" :sampai="$sampaiJadwal" :skala="$skala" />
         <a href="{{ route('admin.projects.index') }}" class="sa-lihat-semua">Lihat semua{{ $totalHariJadwal > 5 ? ' ('.$totalHariJadwal.')' : '' }} <i class="ti ti-arrow-right"></i></a>
     </div>
 </div>
@@ -359,4 +414,4 @@
         <x-kosong ikon="activity" teks="Belum ada catatan aktivitas sistem." />
     @endif
 </div>
-@endsection
+@endsection\n

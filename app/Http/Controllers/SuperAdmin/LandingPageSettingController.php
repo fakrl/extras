@@ -32,6 +32,11 @@ class LandingPageSettingController extends Controller
     {
         $this->authorizeDev();
 
+        $request->merge(['copy' => array_replace_recursive(
+            LandingPageSettings::current()['copy'],
+            is_array($request->input('copy')) ? $request->input('copy') : [],
+        )]);
+
         $validated = $request->validate([
             'sections' => ['nullable', 'array'],
             'sections.*' => ['boolean'],
@@ -44,6 +49,26 @@ class LandingPageSettingController extends Controller
             'shortcut_profile_ids.*' => ['integer', 'distinct'],
             'portfolio_project_ids' => ['nullable', 'array', 'max:6'],
             'portfolio_project_ids.*' => ['integer', 'distinct', 'exists:casting_projects,id'],
+            'copy' => ['required', 'array'],
+            'copy.hero_eyebrow' => ['required', 'string', 'max:100'],
+            'copy.hero_title' => ['required', 'string', 'max:180'],
+            'copy.hero_description' => ['required', 'string', 'max:500'],
+            'copy.stats_title' => ['required', 'string', 'max:120'],
+            'copy.roster_title' => ['required', 'string', 'max:120'],
+            'copy.roster_note' => ['required', 'string', 'max:300'],
+            'copy.jobs_title' => ['required', 'string', 'max:120'],
+            'copy.portfolio_title' => ['required', 'string', 'max:120'],
+            'copy.services_title' => ['required', 'string', 'max:120'],
+            'copy.services_description' => ['required', 'string', 'max:300'],
+            'copy.services' => ['required', 'array', 'size:3'],
+            'copy.services.*.title' => ['required', 'string', 'max:120'],
+            'copy.services.*.body' => ['required', 'string', 'max:600'],
+            'copy.faq_title' => ['required', 'string', 'max:120'],
+            'copy.collaboration_title' => ['required', 'string', 'max:160'],
+            'copy.collaboration_description' => ['required', 'string', 'max:600'],
+            'copy.client_title' => ['required', 'string', 'max:160'],
+            'copy.client_description' => ['required', 'string', 'max:600'],
+            'copy.contact_title' => ['required', 'string', 'max:160'],
         ], [
             'faq_questions.*.max' => 'Pertanyaan FAQ maksimal 180 karakter.',
             'faq_answers.*.max' => 'Jawaban FAQ maksimal 1.200 karakter.',
@@ -101,6 +126,7 @@ class LandingPageSettingController extends Controller
             'shortcut_profile_ids' => $shortcutIds,
             'portfolio_poster' => $request->file('portfolio_poster')?->store('landing', 'public') ?? LandingPageSettings::current()['portfolio_poster'],
             'portfolio_project_ids' => array_values(array_unique(array_map('intval', $validated['portfolio_project_ids'] ?? []))),
+            'copy' => $validated['copy'],
         ]);
 
         return to_route('super-admin.landing-settings')->with('status', 'Pengaturan landing berhasil disimpan.');

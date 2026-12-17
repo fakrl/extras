@@ -34,6 +34,15 @@
     .lp-footer-bottom-legal { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
     .lp-footer-bottom a { color: var(--hp-muted); text-decoration: none; display: inline-flex; align-items: center; min-height: 28px; }
     .lp-footer-bottom a:hover { color: var(--hp-fg); }
+    @if ($isHome)
+    .lp-footer-cols { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); text-align: center; }
+    .lp-footer-cols > div { display: flex; flex-direction: column; align-items: center; }
+    .lp-footer-brand { justify-content: center; }
+    .lp-footer-desc { margin-inline: auto; }
+    .lp-footer-links { align-items: center; }
+    .lp-footer-bottom { justify-content: center; padding-right: 0; text-align: center; }
+    .lp-footer-bottom-legal { justify-content: center; }
+    @endif
     @media (max-width: 768px) {
         .lp-footer-cols { grid-template-columns: 1fr; gap: 28px; }
         .lp-footer { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }

@@ -100,7 +100,7 @@
             </button>
             @auth
                 <details class="navbar-user-menu" id="navbar-user-menu">
-                    <summary class="avatar-badge-summary" aria-label="Menu akun">
+                    <summary class="avatar-badge-summary" aria-label="Profil">
                         @if (auth()->user()->extrasProfile?->foto_profil_path)
                             <img src="{{ route('extras.media.foto', auth()->user()->extrasProfile) }}" class="avatar-badge avatar-badge-img" alt="Foto profil">
                         @else
@@ -116,7 +116,7 @@
                     </div>
                 </details>
             @else
-                <a href="{{ route('login') }}" class="btn-brand">Masuk</a>
+                <a href="{{ route('login') }}" class="btn-brand nav-profile-action" aria-label="Profil">Profil</a>
             @endauth
         </div>
     </div>
@@ -136,7 +136,7 @@
                 </form>
             </li>
         @else
-            <li><a href="{{ route('login') }}" class="pill-mobile-masuk">Masuk</a></li>
+            <li><a href="{{ route('login') }}" class="pill-mobile-masuk nav-profile-action">Profil</a></li>
         @endauth
     </ul>
 </div>

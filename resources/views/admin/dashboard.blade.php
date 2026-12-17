@@ -32,7 +32,7 @@
                 <span>Jadwal Shooting</span>
             </div>
             <x-navigasi-timeline :dari="$dari" :sampai="$sampai" :skala="$skala" :action="route('admin.dashboard')" />
-            <x-agenda :events="$agendaEvents" />
+            <x-agenda :events="$agendaEvents" :dari="$dari" :sampai="$sampai" :skala="$skala" />
         </div>
 
         <div class="card dash-perlu {{ $jumlahTindakan ? '' : 'is-aman' }}">
@@ -281,9 +281,10 @@
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            animation: { duration: 520, easing: 'easeOutCubic' },
             plugins: { legend: { position: 'bottom', labels: { color: textColor } } }
         }
     });
 </script>
 @endpush
-@endif
+@endif\n

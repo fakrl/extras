@@ -357,10 +357,10 @@
     "semantic_hash": "27901d57a11cae63eb649a00dba8a400"
   },
   "app/Http/Controllers/Extras/AttendanceSelfieController.php": {
-    "mtime": 1795866111.3316824,
-    "seen": 1797240674.489424,
-    "ast_hash": "051a1b52024098e90fffe6417a900426",
-    "semantic_hash": "051a1b52024098e90fffe6417a900426"
+    "mtime": 1797405000.8982477,
+    "seen": 1797405030.2772522,
+    "ast_hash": "8081b7c5efe8085488d6d91f9936f2dd",
+    "semantic_hash": ""
   },
   "app/Http/Controllers/Extras/CastingProjectController.php": {
     "mtime": 1794139019.5899458,
@@ -561,10 +561,10 @@
     "semantic_hash": "fb27d83beb5200e67313345381dd5e54"
   },
   "app/Models/Attendance.php": {
-    "mtime": 1794977146.7934928,
-    "seen": 1797240674.5024307,
-    "ast_hash": "16b2f65d511dea995b8db0f22bf232f8",
-    "semantic_hash": "16b2f65d511dea995b8db0f22bf232f8"
+    "mtime": 1797405000.961013,
+    "seen": 1797405030.2782524,
+    "ast_hash": "d9e7f27e11db44eccb7c8ce93251eb8e",
+    "semantic_hash": ""
   },
   "app/Models/Cancellation.php": {
     "mtime": 1789964726.0215206,
@@ -1457,10 +1457,10 @@
     "semantic_hash": "d8eda274115af5fd2aaa8230af329ef7"
   },
   "public/sw.js": {
-    "mtime": 1796060874.07794,
-    "seen": 1797240674.5544248,
-    "ast_hash": "be047b60404d7814b16e2a59871a205e",
-    "semantic_hash": "be047b60404d7814b16e2a59871a205e"
+    "mtime": 1797404954.4680007,
+    "seen": 1797405030.2782524,
+    "ast_hash": "4f0893b4491257b6eb9837c57733f8d5",
+    "semantic_hash": ""
   },
   "resources/css/app.css": {
     "mtime": 1773704580.0,
@@ -1896,10 +1896,10 @@
     "semantic_hash": "08be681801b7dbbe991c7f4ffeb86216"
   },
   "resources/views/extras/dashboard.blade.php": {
-    "mtime": 1797397146.074614,
-    "seen": 1797398479.9888206,
-    "ast_hash": "1d80f32222fcb37fa8b9284379529b70",
-    "semantic_hash": "1d80f32222fcb37fa8b9284379529b70"
+    "mtime": 1797404785.6346016,
+    "seen": 1797405030.2782524,
+    "ast_hash": "5592933cf38909cd73c6950a93d1b402",
+    "semantic_hash": ""
   },
   "resources/views/extras/lengkapi-ktp.blade.php": {
     "mtime": 1793984211.1740587,
@@ -1956,10 +1956,10 @@
     "semantic_hash": "d1ed22d42ee10923b6c2f3bc4558422e"
   },
   "resources/views/layouts/app.blade.php": {
-    "mtime": 1797397191.5235293,
-    "seen": 1797398479.9948225,
-    "ast_hash": "e0184d54b2069fc4648794502cdd99e4",
-    "semantic_hash": "e0184d54b2069fc4648794502cdd99e4"
+    "mtime": 1797404817.671049,
+    "seen": 1797405030.2782524,
+    "ast_hash": "18eeca44f52739a25ed6b66e115c428c",
+    "semantic_hash": ""
   },
   "resources/views/layouts/auth.blade.php": {
     "mtime": 1797394165.7126691,
@@ -1998,10 +1998,10 @@
     "semantic_hash": "50ff0be0f99030c411c997833b150da2"
   },
   "resources/views/partials/cast-fragment.blade.php": {
-    "mtime": 1797402976.007111,
-    "seen": 1797403370.2963412,
-    "ast_hash": "0f9b175f5dc76988dad0c6835d29ecfb",
-    "semantic_hash": "0f9b175f5dc76988dad0c6835d29ecfb"
+    "mtime": 1797409419.1422906,
+    "seen": 1797409508.4987803,
+    "ast_hash": "330d7337d719cf1aa49e0ad0c0186a6c",
+    "semantic_hash": ""
   },
   "resources/views/partials/client-baru-modal.blade.php": {
     "mtime": 1793476681.1532626,
@@ -2076,10 +2076,10 @@
     "semantic_hash": "49e5e5cf1963376aca46cb4dddbcd62c"
   },
   "resources/views/partials/landing-sections-style.blade.php": {
-    "mtime": 1797186303.5112083,
-    "seen": 1797240674.588425,
-    "ast_hash": "ebe07474d99b9f85ace2492f004ccb4e",
-    "semantic_hash": "ebe07474d99b9f85ace2492f004ccb4e"
+    "mtime": 1797409268.7171035,
+    "seen": 1797409508.4987803,
+    "ast_hash": "315b9cad4ece381e9adb0704e50edb85",
+    "semantic_hash": ""
   },
   "resources/views/partials/list-group-style.blade.php": {
     "mtime": 1797095509.6121294,
@@ -2382,10 +2382,10 @@
     "semantic_hash": "edab96bfd597ad1f16017de16d454cda"
   },
   "resources/views/welcome.blade.php": {
-    "mtime": 1797403263.6060188,
-    "seen": 1797403370.3243394,
-    "ast_hash": "5852543adb50b245df0f7e933a32de8f",
-    "semantic_hash": "5852543adb50b245df0f7e933a32de8f"
+    "mtime": 1797409414.7098427,
+    "seen": 1797409508.4997785,
+    "ast_hash": "71f0499755edfe4c2323eb60badac823",
+    "semantic_hash": ""
   },
   "routes/console.php": {
     "mtime": 1790773491.0609677,
@@ -2491,10 +2491,10 @@
     "semantic_hash": "69448b834ed639aff6973afd2c621ce6"
   },
   "tests/Feature/AuditAGuardTest.php": {
-    "mtime": 1794996080.311655,
-    "seen": 1797240674.6114259,
-    "ast_hash": "ba42bb48a6b2c5e5fe8d256f10c81c09",
-    "semantic_hash": "ba42bb48a6b2c5e5fe8d256f10c81c09"
+    "mtime": 1797404797.412359,
+    "seen": 1797405030.2792523,
+    "ast_hash": "87a159614767116ecbd0e54fe737d427",
+    "semantic_hash": ""
   },
   "tests/Feature/AuditBFondasiTest.php": {
     "mtime": 1792093354.7685606,
@@ -2905,10 +2905,10 @@
     "semantic_hash": "3abf271c2b0695f65d1f2b511afa387c"
   },
   "tests/Feature/CkLandingRingkasTest.php": {
-    "mtime": 1797403161.7412045,
-    "seen": 1797403370.3613384,
-    "ast_hash": "72d2830403080c980103493afbf21c0b",
-    "semantic_hash": "72d2830403080c980103493afbf21c0b"
+    "mtime": 1797409390.2564735,
+    "seen": 1797409508.5007858,
+    "ast_hash": "ccaecced94e1cb907f4bbcc82e7d4f09",
+    "semantic_hash": ""
   },
   "tests/Feature/ClSimpanPerBagianTest.php": {
     "mtime": 1792099010.1578705,
@@ -3379,10 +3379,10 @@
     "semantic_hash": "70e071a2e7008c16482bd2c537332bef"
   },
   "tests/Feature/PwaManifestTest.php": {
-    "mtime": 1795396396.382671,
-    "seen": 1797240674.6804311,
-    "ast_hash": "63fe087ae994a740575e8cfc638ce77c",
-    "semantic_hash": "63fe087ae994a740575e8cfc638ce77c"
+    "mtime": 1797405001.2595668,
+    "seen": 1797405030.2792523,
+    "ast_hash": "301d4cb57f5adbf879b44094a02c61ca",
+    "semantic_hash": ""
   },
   "tests/Feature/QaGemini2ProyekSelesaiTertahanTest.php": {
     "mtime": 1796299376.141489,
@@ -5382,12 +5382,6 @@
     "ast_hash": "162665b8800836e7d4727ee079881f46",
     "semantic_hash": "162665b8800836e7d4727ee079881f46"
   },
-  "whatsapp-service/package-lock.json": {
-    "mtime": 1788854320.0507512,
-    "seen": 1797240674.7024295,
-    "ast_hash": "9f4cb84ac205873c424bb81c5528ee3c",
-    "semantic_hash": "9f4cb84ac205873c424bb81c5528ee3c"
-  },
   "database/seeders/SeribuAkunSkenarioSeeder.php": {
     "mtime": 1797400813.3874176,
     "seen": 1797400864.744406,
@@ -5399,5 +5393,23 @@
     "seen": 1797400864.8889904,
     "ast_hash": "68488261ee30281e8124e0f6176c60fe",
     "semantic_hash": "68488261ee30281e8124e0f6176c60fe"
+  },
+  "database/migrations/2026_12_16_120000_add_submission_uuid_to_attendances_table.php": {
+    "mtime": 1797405000.9920115,
+    "seen": 1797405030.2782524,
+    "ast_hash": "7cafeab17d39ee4ec6907b7bfd19ab24",
+    "semantic_hash": ""
+  },
+  "tests/Feature/OfflineAttendanceQueueTest.php": {
+    "mtime": 1797405001.1253061,
+    "seen": 1797405030.2792523,
+    "ast_hash": "825a03064b1431ca1bfb5efbf2a6d3db",
+    "semantic_hash": ""
+  },
+  "whatsapp-service/package-lock.json": {
+    "mtime": 1788854320.0507512,
+    "seen": 1797240674.7024295,
+    "ast_hash": "9f4cb84ac205873c424bb81c5528ee3c",
+    "semantic_hash": "9f4cb84ac205873c424bb81c5528ee3c"
   }
 }

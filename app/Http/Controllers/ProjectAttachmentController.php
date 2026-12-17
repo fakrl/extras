@@ -15,7 +15,7 @@ class ProjectAttachmentController extends Controller
 {
     public static function bolehAkses(User $user, CastingProject $project): bool
     {
-        return $user->isSuperAdmin() || $user->isAdmin()
+        return $user->isSuperAdmin() || ($user->isAdmin() && $project->dikelolaOleh($user))
             || $project->milikClient($user);
     }
 
@@ -53,8 +53,9 @@ class ProjectAttachmentController extends Controller
         // B3 (temuan reviewer): pengunggah sendiri selalu boleh hapus uploadnya, termasuk kalau
         // sudah tidak mengelola proyek lagi. Selain pengunggah, cuma Super Admin - BUKAN sekadar
         // dikelolaOleh, karena itu bikin Admin PIC bisa hapus lampiran yang diunggah Client/orang lain.
-        $bolehHapus = (int) $projectAttachment->uploaded_by === $user->id || $user->isSuperAdmin();
-        abort_unless(self::bolehAkses($user, $project) && $bolehHapus, 403, 'Hanya pengunggah atau Super Admin yang bisa menghapus lampiran ini.');
+        $pengunggah = (int) $projectAttachment->uploaded_by === $user->id;
+        $bolehHapus = $pengunggah || $user->isSuperAdmin();
+        abort_unless(($pengunggah || self::bolehAkses($user, $project)) && $bolehHapus, 403, 'Hanya pengunggah atau Super Admin yang bisa menghapus lampiran ini.');
 
         Storage::disk('local')->delete($projectAttachment->path);
         $projectAttachment->delete();

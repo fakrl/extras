@@ -104,6 +104,19 @@ class ProjectAttachmentTest extends TestCase
         $this->assertSame(1, $project->attachments()->count());
     }
 
+    public function test_admin_non_pic_ditolak_membaca_lampiran_proyek(): void
+    {
+        $pic = User::factory()->create(['role' => 'admin']);
+        $adminLain = User::factory()->create(['role' => 'admin']);
+        $project = CastingProject::factory()->create(['admin_id' => $pic->id]);
+        $file = $this->lampiran($project, $pic);
+
+        $this->actingAs($adminLain)->get(route('project-attachments.download', $file))->assertForbidden();
+        $this->actingAs($adminLain)->post(route('project-attachments.store', $project), [
+            'files' => [UploadedFile::fake()->create('bocor.pdf', 10, 'application/pdf')],
+        ])->assertForbidden();
+    }
+
     // B3 (temuan reviewer): hapus lampiran = pengunggah sendiri atau Super Admin, BUKAN sekadar dikelolaOleh
     // - supaya Admin PIC/ditugaskan tidak bisa hapus lampiran milik Client atau Admin lain.
     public function test_hapus_hanya_pengunggah_atau_super_admin(): void

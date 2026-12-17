@@ -88,6 +88,41 @@ class MediaFotoAksesAkunNonaktifTest extends TestCase
         $this->actingAs($korlap)->get(route('admin.absensi.foto', $attendance))->assertOk();
     }
 
+    public function test_korlap_tidak_bisa_lihat_selfie_proyek_yang_tidak_ditugaskan(): void
+    {
+        Storage::fake('local');
+        $profile = $this->profilNonaktif();
+        $admin = User::factory()->create(['role' => 'admin']);
+        $korlapLain = User::factory()->create(['role' => 'korlap']);
+        $project = CastingProject::factory()->create(['admin_id' => $admin->id]);
+        $application = ProjectApplication::create([
+            'casting_project_id' => $project->id,
+            'extras_id' => $profile->id,
+            'status_partisipasi' => 'kontrak_ditandatangani',
+        ]);
+        $shootingDate = EventShootingDate::create(['casting_project_id' => $project->id, 'tanggal' => now()->addDay()]);
+        $attendance = Attendance::create([
+            'project_application_id' => $application->id,
+            'event_shooting_date_id' => $shootingDate->id,
+            'status' => 'hadir',
+            'dicatat_oleh' => $admin->id,
+            'foto_path' => 'absensi/private.jpg',
+        ]);
+        Storage::disk('local')->put('absensi/private.jpg', 'private');
+
+        $this->actingAs($korlapLain)->get(route('admin.absensi.foto', $attendance))->assertForbidden();
+        $this->actingAs($korlapLain)->get(route('client.absensi.foto', $attendance))->assertForbidden();
+    }
+
+    public function test_extras_tidak_bisa_membaca_foto_profil_extras_lain(): void
+    {
+        $profile = $this->profilNonaktif();
+        $lain = User::factory()->create(['role' => 'extras']);
+        ExtrasProfile::create(['user_id' => $lain->id]);
+
+        $this->actingAs($lain)->get(route('extras.media.foto', $profile))->assertForbidden();
+    }
+
     public function test_anonymous_akses_rute_internal_diarahkan_login_bukan_404(): void
     {
         $profile = $this->profilNonaktif();

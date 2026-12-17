@@ -104,6 +104,11 @@
                 radial-gradient(ellipse at 50% -20%, color-mix(in srgb, var(--hp-accent) 12%, transparent), transparent 70%);
         }
         .hero-inner { position: relative; z-index: 2; max-width: 1140px; margin: 0 auto; width: 100%; padding: 64px 32px 56px; }
+        .hero::before {
+            content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+            background-image: linear-gradient(90deg, color-mix(in srgb, var(--hp-bg) 98%, transparent) 0%, color-mix(in srgb, var(--hp-bg) 84%, transparent) 56%, color-mix(in srgb, var(--hp-bg) 48%, transparent) 100%), var(--hero-roster-image, none);
+            background-position: center, right center; background-size: cover; opacity: .34;
+        }
         .hero-headline {
             font-family: var(--font-editorial, 'Newsreader', Georgia, 'Times New Roman', serif);
             font-size: clamp(2.5rem, 5.2vw, 4.2rem);
@@ -128,29 +133,18 @@
         .lp-hero-job span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .lp-hero-job i { flex: 0 0 auto; color: var(--hp-accent); }
         .lp-hero-job:hover span { text-decoration: underline; text-underline-offset: 3px; }
+        .lp-hero-greeting { display: block; color: var(--hp-accent); font-size: .38em; line-height: 1.1; letter-spacing: .01em; margin-bottom: .2em; }
+        .cast-info-button { display: inline-grid; place-items: center; width: 34px; height: 34px; flex: 0 0 auto; border: 1px solid var(--hp-line); border-radius: 50%; background: var(--hp-card); color: var(--hp-accent); font: inherit; font-weight: 800; cursor: pointer; }
+        .cast-info-note { max-width: 360px; margin: 10px 0 0 auto; padding: 12px 15px; border: 1px solid var(--hp-line); border-radius: 14px; background: var(--hp-card); color: var(--hp-muted); font-size: 13px; line-height: 1.55; box-shadow: 0 12px 32px rgba(20,45,43,.1); }
+        .cast-info-note[hidden] { display: none; }
+        .cast-info-button:hover + .cast-info-note, .cast-info-button:focus-visible + .cast-info-note { display: block; }
         @media (max-width: 767px) {
             .hero { min-height: 480px; }
             .hero-inner { padding: 48px 20px 40px; }
             .hero-headline { font-size: clamp(2.1rem, 7.8vw, 3rem); }
+            .hero::before { background-image: radial-gradient(ellipse at 75% 20%, color-mix(in srgb, var(--hp-accent) 18%, transparent), transparent 68%); opacity: 1; }
         }
 
-        /* ── Carousel (BH.2/BH.3): geser manual (drag mouse/trackpad/swipe), bukan auto-animasi ── */
-        .marquee { position: relative; max-width: var(--hp-reel, 1440px); margin-inline: auto; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; cursor: grab; }
-        .marquee::-webkit-scrollbar { display: none; }
-        .marquee.is-dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
-        .marquee::before, .marquee::after { content: ''; position: absolute; top: 0; bottom: 0; width: 80px; z-index: 2; pointer-events: none; }
-        .marquee::before { left: 0; background: linear-gradient(to right, var(--hp-bg), transparent); }
-        .marquee::after { right: 0; background: linear-gradient(to left, var(--hp-bg), transparent); }
-        .marquee-track { display: flex; width: max-content; gap: 20px; padding: 4px 32px; }
-        .marquee-track > * { scroll-snap-align: start; }
-        .marquee-wrap { position: relative; }
-        .marquee-nav { display: none; }
-        @media (min-width: 861px) {
-            .marquee-nav { display: flex; position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; width: 36px; height: 36px; border-radius: 50%; align-items: center; justify-content: center; background: var(--hp-card); border: 1px solid var(--hp-line); color: var(--hp-fg); font-size: 18px; line-height: 1; cursor: pointer; }
-            .marquee-nav.prev { left: 8px; }
-            .marquee-nav.next { right: 8px; }
-            .marquee-nav:hover { background: var(--hp-accent); color: var(--hp-accent-on); }
-        }
         .hp-sec-head { max-width: 1080px; margin: 0 auto; padding-inline: 5%; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px 24px; flex-wrap: wrap; }
         .hp-sec-title { font-family: var(--font-editorial, 'Newsreader', Georgia, 'Times New Roman', serif); font-weight: 400; letter-spacing: -0.04em; margin: 0; color: var(--hp-fg); }
         .hp-sec-note { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--hp-muted); }
@@ -175,6 +169,9 @@
         .cast-card:focus-visible { outline: 2px solid var(--hp-accent); outline-offset: 4px; }
         .cast-photo-wrap { aspect-ratio: 3 / 4; overflow: hidden; background: var(--hp-card); position: relative; border-radius: 24px; }
         .cast-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .lp-collage-img { transition: opacity .45s ease; }
+        .lp-collage-img.is-rotating { opacity: 0; }
+        @media (prefers-reduced-motion: reduce) { .lp-collage-img { transition: none; } }
         .cast-featured-label { position: absolute; top: 10px; left: 10px; z-index: 1; display: inline-flex; align-items: center; min-height: 30px; padding: 0 10px; border-radius: 999px; background: var(--hp-accent); color: var(--hp-accent-on); font-size: 12px; font-weight: 700; }
         .cast-name { font-family: var(--font-editorial, 'Newsreader', Georgia, 'Times New Roman', serif); font-size: 1.1rem; letter-spacing: -0.03em; margin-top: 12px; color: var(--hp-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .cast-tags { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
@@ -262,7 +259,7 @@
         .porto-card { flex: 0 0 380px; margin: 0; }
         .porto-static-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 380px)); gap: 24px; max-width: 1080px; margin: 24px auto 0; padding-inline: 5%; }
         .porto-static-grid .porto-card { min-width: 0; }
-        .porto-img { aspect-ratio: 1.28; overflow: hidden; border-radius: 4px; position: relative; background: linear-gradient(135deg, color-mix(in srgb, var(--hp-accent) 35%, var(--hp-card)), var(--hp-card) 70%); transition: box-shadow .3s ease; }
+        .porto-img { aspect-ratio: 3 / 4; overflow: hidden; border-radius: 24px; position: relative; background: linear-gradient(135deg, color-mix(in srgb, var(--hp-accent) 35%, var(--hp-card)), var(--hp-card) 70%); transition: box-shadow .3s ease; }
         .porto-card:hover .porto-img { box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25); }
         .porto-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s cubic-bezier(0.2, 0, 0, 1), filter .3s ease; }
         .porto-card:hover .porto-img img { transform: scale(1.06); filter: brightness(1.04); }
@@ -302,79 +299,33 @@
     <main>
     {{-- Hero 2-Kolom (Faktual, Bahasa Sehari-hari, Foto Roster Nyata) --}}
     @if ($landingSections['hero'] ?? true)
-    <div class="hero" id="beranda">
+    @php
+        $heroRosterPhoto = $castExtras->first();
+        $heroRosterPhotoUrl = $heroRosterPhoto ? route('public.extras.foto', $heroRosterPhoto->share_token).'?thumb=1' : null;
+        $heroRosterPhotoUrls = $castExtras->map(fn ($profile) => route('public.extras.foto', $profile->share_token).'?thumb=1')->values()->all();
+    @endphp
+    <div class="hero" id="beranda" @if ($heroRosterPhotoUrl) style="--hero-roster-image: url('{{ e($heroRosterPhotoUrl) }}')" @endif>
         <div class="hero-inner">
             <div class="lp-hero-grid{{ $castExtras->isEmpty() ? ' lp-hero-grid-no-photos' : '' }}">
                 <div>
-                    <span class="hp-eyebrow-pill"><span class="dot" aria-hidden="true"></span>Untuk talent extras</span>
+                    <span class="hp-eyebrow-pill"><span class="dot" aria-hidden="true"></span>{{ $landingCopy['hero_eyebrow'] }}</span>
                     @php
-                        $heroTitleRaw = config('brand.hero_title');
+                        $heroTitleRaw = $landingCopy['hero_title'];
                         $heroTitleHtml = preg_replace('/\*(.+?)\*/', '<span class="hp-accent-serif">$1</span>', e($heroTitleRaw));
                     @endphp
-                    <h1 class="lp-hero-title">{!! $heroTitleHtml !!}</h1>
+                    <h1 class="lp-hero-title"><span class="lp-hero-greeting" data-auth-greeting>Selamat datang</span>{!! $heroTitleHtml !!}</h1>
                     <p class="lp-hero-desc">
-                        Kenalkan dirimu lewat profil yang kamu izinkan untuk tampil. Pilih lowongan yang cocok, lalu pantau kabar sampai hari syuting.
+                        {{ $landingCopy['hero_description'] }}
                     </p>
-                    <div class="cta-row">
-                        @guest
-                            <a href="{{ route('register') }}" class="btn-brand">Daftar jadi extras <i class="ti ti-arrow-right"></i></a>
-                            <a href="{{ ($landingSections['jobs'] ?? true) ? '#lowongan' : route('register') }}" class="btn-outline">Lihat lowongan <i class="ti ti-arrow-down"></i></a>
-                        @else
-                            @if (auth()->user()->role === 'extras')
-                                <a href="{{ ($landingSections['jobs'] ?? true) ? '#lowongan' : route('extras.projects.index') }}" class="btn-brand">Lihat lowongan <i class="ti ti-arrow-right"></i></a>
-                            @else
-                                <a href="/dashboard" class="btn-brand">Buka dashboard <i class="ti ti-arrow-right"></i></a>
-                            @endif
-                        @endguest
-                    </div>
-                    @if ($totalCastingDibuka > 0 || $totalPeranDibuka > 0 || $totalTalentTerdaftar > 0)
-                        <div class="hp-stats">
-                            @if ($totalCastingDibuka > 0)
-                                <div><span class="hp-stat-num">{{ $totalCastingDibuka }}</span><span class="hp-stat-label">Casting dibuka</span></div>
-                            @endif
-                            @if ($totalPeranDibuka > 0)
-                                <div><span class="hp-stat-num">{{ $totalPeranDibuka }}</span><span class="hp-stat-label">Peran dibuka</span></div>
-                            @endif
-                            @if ($totalTalentTerdaftar > 0)
-                                <div><span class="hp-stat-num">{{ $totalTalentTerdaftar }}</span><span class="hp-stat-label">Talent terdaftar</span></div>
-                            @endif
-                        </div>
-                    @endif
-                    @if ($proyekTerbuka->isNotEmpty())
-                        <div class="lp-hero-jobs" id="hero-lowongan" aria-label="Lowongan aktif">
-                            <div class="lp-hero-jobs-head">
-                                <strong>{{ $totalCastingDibuka }} lowongan aktif</strong>
-                                @if ($landingSections['jobs'] ?? true)
-                                    <a href="#lowongan">Semua lowongan</a>
-                                @else
-                                    <a href="{{ route('login') }}">Masuk untuk melihat</a>
-                                @endif
-                            </div>
-                            @foreach ($proyekTerbuka->take(2) as $proyek)
-                                <a class="lp-hero-job" href="{{ auth()->guest() ? route('register') : (auth()->user()->role === 'extras' ? route('extras.projects.show', $proyek) : '/dashboard') }}">
-                                    <span>{{ $proyek->nama_produksi }}</span>
-                                    <i class="ti ti-arrow-up-right" aria-hidden="true"></i>
-                                </a>
-                            @endforeach
-                        </div>
-                    @endif
-                    @if ($castExtras->isEmpty() && $totalCastingDibuka > 0)
-                        <div class="hp-hero-float">
-                            <strong>Sedang dibuka {{ $totalCastingDibuka }} peran</strong>
-                            @if ($rentangDeadline)
-                                <span>Batas daftar {{ $rentangDeadline }}</span>
-                            @endif
-                        </div>
-                    @endif
                 </div>
 
                 @if ($castExtras->isNotEmpty())
                     <div class="hp-hero-visual" aria-hidden="true">
                         <span class="orb orb-a"></span>
                         <span class="orb orb-b"></span>
-                        <div class="lp-hero-collage">
+                        <div class="lp-hero-collage" data-motion-stagger="hero-roster" data-roster-photos="{{ e(json_encode($heroRosterPhotoUrls)) }}">
                             @foreach ($castExtras->take(3) as $ex)
-                                <div class="lp-collage-item">
+                                <div class="lp-collage-item" data-motion-stagger-item>
                                     <img src="{{ route('public.extras.foto', $ex->share_token) . '?thumb=1' }}" alt="" class="lp-collage-img" loading="{{ $loop->first ? 'eager' : 'lazy' }}" width="300" height="400">
                                 </div>
                             @endforeach
@@ -394,12 +345,44 @@
     </div>
     @endif
 
+    @if ($totalCastingDibuka > 0 || $totalPeranDibuka > 0 || $totalTalentTerdaftar > 0 || $proyekTerbuka->isNotEmpty())
+    <section class="landing-signal-section" aria-labelledby="landing-signal-title">
+        @if ($totalCastingDibuka > 0 || $totalPeranDibuka > 0 || $totalTalentTerdaftar > 0)
+            <div class="landing-signal-stats">
+                <h2 class="hp-stat-heading" id="landing-signal-title">{{ $landingCopy['stats_title'] }}</h2>
+                <div class="hp-stats">
+                    @if ($totalCastingDibuka > 0)<div><span class="hp-stat-num" data-motion-roll>{{ $totalCastingDibuka }}</span><span class="hp-stat-label">Casting dibuka</span></div>@endif
+                    @if ($totalPeranDibuka > 0)<div><span class="hp-stat-num" data-motion-roll>{{ $totalPeranDibuka }}</span><span class="hp-stat-label">Peran dibuka</span></div>@endif
+                    @if ($totalTalentTerdaftar > 0)<div><span class="hp-stat-num" data-motion-roll>{{ $totalTalentTerdaftar }}</span><span class="hp-stat-label">Talent terdaftar</span></div>@endif
+                </div>
+            </div>
+        @endif
+        @if ($proyekTerbuka->isNotEmpty())
+            <div class="lp-hero-jobs" id="hero-lowongan" aria-label="Lowongan aktif">
+                <div class="lp-hero-jobs-head">
+                    <strong>{{ $totalCastingDibuka }} lowongan aktif</strong>
+                    @if ($landingSections['jobs'] ?? true)<a href="#lowongan">Semua lowongan</a>@else<a href="{{ route('login') }}">Masuk untuk melihat</a>@endif
+                </div>
+                @foreach ($proyekTerbuka->take(2) as $proyek)
+                    <a class="lp-hero-job" href="{{ auth()->guest() ? route('register') : (auth()->user()->role === 'extras' ? route('extras.projects.show', $proyek) : '/dashboard') }}">
+                        <span>{{ $proyek->nama_produksi }}</span><i class="ti ti-arrow-up-right" aria-hidden="true"></i>
+                    </a>
+                @endforeach
+            </div>
+        @endif
+    </section>
+    @endif
+
     {{-- Roster talent, featured profiles are marked in the same grid. --}}
     @if (($landingSections['roster'] ?? true) && $castTampil)
     <section class="cast-section" id="cast" aria-labelledby="cast-judul">
         <div class="hp-sec-head">
             <div>
-                <h2 class="hp-sec-title font-editorial" id="cast-judul">Kenalan dengan talent extras</h2>
+                <h2 class="hp-sec-title font-editorial" id="cast-judul">{{ $landingCopy['roster_title'] }}</h2>
+            </div>
+            <div class="cast-info-wrap">
+                <button type="button" class="cast-info-button" aria-label="Info tentang roster publik" aria-expanded="false" aria-controls="cast-info-note">i</button>
+                <p class="cast-info-note" id="cast-info-note" hidden>{{ $landingCopy['roster_note'] }}</p>
             </div>
         </div>
         @include('partials.cast-fragment')
@@ -419,25 +402,19 @@
         <div class="services-inner">
             <div class="services-split-head">
                 <div>
-                    <h2 class="services-left-title font-editorial">Cara kerja casting extras</h2>
+                    <h2 class="services-left-title font-editorial">{{ $landingCopy['services_title'] }}</h2>
                 </div>
-                <p class="section-body">Alur dari pendaftaran sampai penerimaan honor syuting.</p>
+                <p class="section-body">{{ $landingCopy['services_description'] }}</p>
             </div>
             <div class="lp-chapters-grid">
-                <div class="lp-chapter-col">
-                    <h3 class="lp-chapter-title">Lengkapi profil lookbook</h3>
-                    <p class="lp-chapter-desc">Daftar akun gratis dan lengkapi data fisik: foto lookbook (disarankan tiga foto: close-up, setengah badan, seluruh badan), tinggi badan, usia, dan nomor WhatsApp aktif.</p>
-                </div>
-
-                <div class="lp-chapter-col">
-                    <h3 class="lp-chapter-title">Lamar lowongan yang cocok</h3>
-                    <p class="lp-chapter-desc">Pilih peran yang sesuai dengan fisik dan jadwalmu di halaman lowongan. Jika sutradara atau pengarah peran memilih profilmu, kamu akan menerima panggilan jadwal syuting.</p>
-                </div>
-
-                <div class="lp-chapter-col">
-                    <h3 class="lp-chapter-title">Syuting dan pencairan honor</h3>
-                    <p class="lp-chapter-desc">Tanda tangani kontrak kerja digital sebelum syuting. Hadir di lokasi dan lakukan presensi dengan foto selfie. Setelah produksi selesai, pantau status pembayaran dan konfirmasi penerimaan honor di aplikasi.</p>
-                </div>
+                @foreach ($landingCopy['services'] as $index => $service)
+                    <div class="lp-chapter-col">
+                        <span class="services-num">{{ str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT) }}</span>
+                        <h3 class="lp-chapter-title">{{ $service['title'] }}</h3>
+                        <button type="button" class="lp-service-note" aria-label="Info {{ $service['title'] }}" aria-expanded="false"><span aria-hidden="true">!</span></button>
+                        <p class="lp-service-tooltip" role="tooltip">{{ $service['body'] }}</p>
+                    </div>
+                @endforeach
             </div>
         </div>
     </div>
@@ -449,7 +426,7 @@
         <div class="lowongan-inner">
             <div class="lp-lowongan-header">
                 <div>
-                    <h2 class="section-title font-editorial">Lowongan casting terbuka</h2>
+                    <h2 class="section-title font-editorial">{{ $landingCopy['jobs_title'] }}</h2>
                 </div>
                 <div class="lp-lowongan-right">
                     <span class="lp-count-pill">{{ $proyekTerbuka->count() }} lowongan sedang menerima pendaftaran</span>
@@ -538,30 +515,15 @@
     <section class="porto-section" id="portofolio" aria-labelledby="porto-judul">
         <div class="hp-sec-head">
             <div>
-                <h2 class="hp-sec-title font-editorial" id="porto-judul">Proyek yang pernah dikerjakan</h2>
+                <h2 class="hp-sec-title font-editorial" id="porto-judul">{{ $landingCopy['portfolio_title'] }}</h2>
             </div>
-            @if ($portofolio->count() > 2)
-                <span class="hp-sec-note">Geser untuk melihat proyek <i class="ti ti-arrows-left-right"></i></span>
-            @endif
         </div>
-        @if ($portofolio->count() > 2)
-            <div class="marquee-wrap">
-                <button type="button" class="marquee-nav prev" data-dir="-1" aria-label="Sebelumnya"><i class="ti ti-chevron-left"></i></button>
-                <button type="button" class="marquee-nav next" data-dir="1" aria-label="Berikutnya"><i class="ti ti-chevron-right"></i></button>
-                <div class="marquee" data-carousel tabindex="0" aria-label="Daftar portofolio, geser untuk lihat semua">
-                    <div class="marquee-track">
-        @else
-            <div class="porto-static-grid">
-        @endif
+        <div class="porto-static-grid" data-motion-stagger="portfolio">
                     @foreach ($portofolio as $p)
                         @php $gambar = $landingPortfolioPoster ?: $p->poster_path; @endphp
-                        <article class="porto-card">
+                        <article class="porto-card" data-motion-stagger-item>
                             <div class="porto-img">
-                                @if ($gambar)
-                                    <img src="{{ asset('storage/'.$gambar) }}" alt="" loading="lazy">
-                                @else
-                                    <i class="ti ti-movie" aria-hidden="true"></i>
-                                @endif
+                                <img src="{{ asset('storage/'.$gambar) }}" alt="" loading="lazy">
                                 <div class="porto-caption">
                                     <h3 class="porto-title font-editorial">{{ $p->portofolio_judul ?: $p->nama_produksi }}</h3>
                                     <div class="porto-sub">{{ implode(' · ', array_filter([$p->portofolio_jenis, $p->portofolio_tahun, $p->tampilkan_nama_client ? $p->namaClient() : null])) }}</div>
@@ -569,13 +531,7 @@
                             </div>
                         </article>
                     @endforeach
-        @if ($portofolio->count() > 2)
-                    </div>
-                </div>
-            </div>
-        @else
-            </div>
-        @endif
+        </div>
     </section>
     @endif
 
@@ -584,7 +540,7 @@
     <div class="lowongan-section" id="faq" aria-label="Pertanyaan umum">
         <div class="lowongan-inner" style="max-width: 780px;">
             <div style="text-align: center; margin-bottom: 28px;">
-                <h2 class="section-title font-editorial">Pertanyaan yang sering ditanyakan</h2>
+                <h2 class="section-title font-editorial">{{ $landingCopy['faq_title'] }}</h2>
             </div>
             <div class="lowongan-list">
                 @foreach ($landingFaqs as $faq)
@@ -613,11 +569,9 @@
                     <div class="lp-inquiry-col lp-inquiry-col-left">
                         <div>
                             <h3 class="lp-inquiry-title">
-                                Ingin ikut syuting film atau iklan?
+                                {{ $landingCopy['collaboration_title'] }}
                             </h3>
-                            <p class="lp-inquiry-desc">
-                                Daftar akun gratis, lengkapi foto lookbook profil, dan lamar peran casting yang sedang buka. Kontrak kerja tercatat di aplikasi dan pencairan honor ditransfer langsung ke rekening bank kamu.
-                            </p>
+                            <p class="lp-inquiry-desc">{{ $landingCopy['collaboration_description'] }}</p>
                         </div>
                         <div>
                             @guest
@@ -637,11 +591,9 @@
                     <div class="lp-inquiry-col">
                         <div>
                             <h3 class="lp-inquiry-title">
-                                Kebutuhan extras untuk produksi film?
+                                {{ $landingCopy['client_title'] }}
                             </h3>
-                            <p class="lp-inquiry-desc">
-                                Dapatkan data talent dengan spesifikasi fisik jelas, koordinasi oleh koordinator lapangan di lokasi set, presensi kehadiran berbasis foto selfie, serta administrasi kontrak kerja terpusat.
-                            </p>
+                            <p class="lp-inquiry-desc">{{ $landingCopy['client_description'] }}</p>
                         </div>
                         <div style="display: flex; gap: 12px; flex-wrap: wrap;">
                             @guest
@@ -669,7 +621,7 @@
     <section class="contact-section" id="kontak" aria-label="Hubungi kami">
         <div class="contact-inner">
             <div>
-                <div class="contact-left-title">Hubungi kami</div>
+                <div class="contact-left-title">{{ $landingCopy['contact_title'] }}</div>
             </div>
             <div class="contact-grid">
                 <div class="contact-block">
@@ -701,71 +653,6 @@
     @include('partials.landing-footer', ['page' => 'home', 'landingSections' => $landingSections])
 
     <script>
-    // Carousel geser manual: drag mouse/trackpad, swipe native di touch.
-    document.querySelectorAll('[data-carousel]').forEach(function (el) {
-        var dragging = false, moved = false, startX, startScroll, pointerId, captured = false;
-        // Browser nge-drag <img>/<a> secara native by default - itu nyegat pointermove
-        // sebelum logika drag kita sempat jalan, jadi geser mouse kelihatan nggak ngapa-ngapain.
-        el.addEventListener('dragstart', function (e) { e.preventDefault(); });
-        el.addEventListener('pointerdown', function (e) {
-            dragging = true; moved = false; captured = false;
-            startX = e.clientX; startScroll = el.scrollLeft;
-            pointerId = e.pointerId;
-        });
-        el.addEventListener('pointermove', function (e) {
-            if (!dragging) return;
-            var dx = e.clientX - startX;
-            if (!moved && Math.abs(dx) > 3) {
-                moved = true;
-                el.classList.add('is-dragging');
-                // Capture baru dipasang setelah benar-benar drag, dan cuma untuk mouse -
-                // biar klik polos (tanpa drag) tetap membuka tautan kartu, dan swipe
-                // sentuh/pen tetap pakai scroll native.
-                if (e.pointerType === 'mouse') { el.setPointerCapture(pointerId); captured = true; }
-            }
-            if (moved) el.scrollLeft = startScroll - dx;
-        });
-        function stop(e) {
-            dragging = false;
-            el.classList.remove('is-dragging');
-            if (captured) { try { el.releasePointerCapture(pointerId); } catch (err) {} captured = false; }
-        }
-        el.addEventListener('pointerup', stop);
-        el.addEventListener('pointercancel', stop);
-        el.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
-
-        var wrap = el.closest('.marquee-wrap');
-        if (wrap) {
-            wrap.querySelectorAll('.marquee-nav').forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                    pauseAuto(); resumeAutoLater();
-                    el.scrollBy({ left: Number(btn.dataset.dir) * el.clientWidth * 0.8, behavior: 'smooth' });
-                });
-            });
-        }
-
-        // Auto-geser pulang-pergi pas idle, berhenti saat disentuh/di-hover/digeser manual.
-        var autoDir = 1, autoPaused = false, resumeTimer;
-        function pauseAuto() { autoPaused = true; clearTimeout(resumeTimer); }
-        function resumeAutoLater() { clearTimeout(resumeTimer); resumeTimer = setTimeout(function () { autoPaused = false; }, 2500); }
-        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            el.addEventListener('pointerdown', pauseAuto);
-            el.addEventListener('pointerup', resumeAutoLater);
-            el.addEventListener('pointercancel', resumeAutoLater);
-            el.addEventListener('mouseenter', pauseAuto);
-            el.addEventListener('mouseleave', resumeAutoLater);
-            (function tick() {
-                var max = el.scrollWidth - el.clientWidth;
-                if (!autoPaused && max > 2) {
-                    el.scrollLeft += autoDir * 0.6;
-                    if (el.scrollLeft >= max) autoDir = -1;
-                    else if (el.scrollLeft <= 0) autoDir = 1;
-                }
-                requestAnimationFrame(tick);
-            })();
-        }
-    });
-    </script>
     <script>
     // Cast (BH.4): klik chip kategori/"Acak lagi" -> fetch fragmen, ganti grid+chip tanpa reload.
     // Gagal fetch -> fallback navigasi penuh ke href asal (chip tetap jalan sebagai <a> biasa).
@@ -814,6 +701,21 @@
     </script>
     <script>
     (function () {
+        var authGreeting = document.querySelector('[data-auth-greeting]');
+        if (authGreeting) {
+            var authHour = new Date().getHours();
+            authGreeting.textContent = authHour < 11 ? 'Selamat pagi' : (authHour < 15 ? 'Selamat siang' : (authHour < 18 ? 'Selamat sore' : 'Selamat malam'));
+        }
+
+        var castInfoButton = document.querySelector('.cast-info-button');
+        var castInfoNote = document.getElementById('cast-info-note');
+        if (castInfoButton && castInfoNote) {
+            castInfoButton.addEventListener('click', function () {
+                castInfoNote.hidden = !castInfoNote.hidden;
+                castInfoButton.setAttribute('aria-expanded', String(!castInfoNote.hidden));
+            });
+        }
+
         var icon = document.getElementById('theme-icon');
         var tema = document.getElementById('theme-toggle');
         function ikon(t) { icon.className = t === 'dark' ? 'ti ti-sun' : 'ti ti-moon'; tema.setAttribute('aria-pressed', t === 'dark'); }
@@ -853,6 +755,36 @@
                     if (filterEmpty) filterEmpty.style.display = tampil === 0 ? '' : 'none';
                 });
             });
+        }
+
+        document.querySelectorAll('.lp-service-note').forEach(function (button) {
+            button.addEventListener('click', function () {
+                var card = button.closest('.lp-chapter-col');
+                var expanded = button.getAttribute('aria-expanded') === 'true';
+                button.setAttribute('aria-expanded', String(!expanded));
+                card.classList.toggle('is-note-open', !expanded);
+            });
+        });
+
+        var rosterCollage = document.querySelector('.lp-hero-collage[data-roster-photos]');
+        var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        if (rosterCollage && !reducedMotion.matches) {
+            var rosterPhotos = [];
+            try { rosterPhotos = JSON.parse(rosterCollage.getAttribute('data-roster-photos') || '[]'); } catch (e) {}
+            var collageImages = Array.from(rosterCollage.querySelectorAll('.lp-collage-img'));
+            var nextPhoto = collageImages.length;
+            var activeImage = 0;
+            if (rosterPhotos.length > collageImages.length && collageImages.length > 0) {
+                window.setInterval(function () {
+                    var image = collageImages[activeImage++ % collageImages.length];
+                    var next = rosterPhotos[nextPhoto++ % rosterPhotos.length];
+                    image.classList.add('is-rotating');
+                    window.setTimeout(function () {
+                        image.src = next;
+                        window.requestAnimationFrame(function () { image.classList.remove('is-rotating'); });
+                    }, 180);
+                }, 2400);
+            }
         }
     })();
     </script>
