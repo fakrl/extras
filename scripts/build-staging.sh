@@ -40,11 +40,54 @@ rm -rf "$OUT/whatsapp-service" "$OUT/ct-screenshots" "$OUT/docs" "$OUT/README.md
     "$OUT/.claude" "$OUT/.impeccable" "$OUT/AGENTS.md" "$OUT/skills-lock.json"
 
 echo "==> composer install --no-dev (di bundle, bukan repo kerja)"
-(cd "$OUT" && composer install --no-interaction --no-dev --optimize-autoloader)
+# Matikan optimized classmap sebelum install supaya tidak dibuat sama sekali:
+# classmap ribuan class aws-sdk-php membuat autoload_static.php >1MB.
+# Hanya salinan composer.json di bundle yang diubah, repo tidak disentuh.
+(cd "$OUT" && composer config optimize-autoloader false \
+    && composer install --no-interaction --no-dev)
+
+echo "==> Prune data AWS SDK: SiCasti hanya memakai S3-compatible (R2)"
+# league/flysystem-aws-s3-v3 menarik aws-sdk-php utuh. Data model ratusan
+# service lain tidak pernah dimuat runtime SiCasti, dan sebagian file PHP-nya
+# melewati batas upload InfinityFree 1MB (mis. data ec2 api-2.json.php 1,6MB).
+# Yang dipertahankan: data s3 + file manifest/endpoint/partitions di root
+# data/ yang dipakai S3Client untuk resolve service. Class AWS tidak dibuang,
+# jadi jalur credential/signature/endpoint SDK tetap utuh.
+AWS_DATA="$OUT/vendor/aws/aws-sdk-php/src/data"
+if [ -d "$AWS_DATA" ]; then
+    find "$AWS_DATA" -mindepth 1 -maxdepth 1 -type d ! -name s3 -exec rm -rf {} +
+fi
 
 echo "==> Trim vendor/: buang tests/docs/examples/.github & file non-runtime (README/LICENSE/CHANGELOG/phpunit.xml/.gitattributes/.gitignore)"
 find "$OUT/vendor" -depth -type d \( -iname tests -o -iname docs -o -iname doc -o -iname examples -o -iname .github \) -exec rm -rf {} +
 find "$OUT/vendor" -type f \( -iname '*.md' -o -iname 'phpunit.xml*' -o -iname '.gitattributes' -o -iname '.gitignore' -o -iname 'CHANGELOG*' -o -iname 'LICENSE*' \) -delete
+
+echo "==> Regenerasi autoload setelah prune/trim (tanpa optimized classmap)"
+# PSR-4 mapping tetap lengkap tanpa classmap hasil scan vendor.
+(cd "$OUT" && composer dump-autoload --no-interaction --no-dev)
+
+echo "==> Smoke S3 client R2 dari bundle hasil prune"
+(cd "$OUT" && php <<'PHP'
+<?php
+require getcwd().'/vendor/autoload.php';
+$client = new Aws\S3\S3Client([
+    'version' => 'latest',
+    'region' => 'auto',
+    'endpoint' => 'https://example.r2.cloudflarestorage.com',
+    'use_path_style_endpoint' => true,
+    'credentials' => ['key' => 'dummy', 'secret' => 'dummy'],
+]);
+if (! $client instanceof Aws\S3\S3ClientInterface) {
+    fwrite(STDERR, "GAGAL: S3Client tidak terbentuk\n");
+    exit(1);
+}
+if (! class_exists(League\Flysystem\AwsS3V3\AwsS3V3Adapter::class)) {
+    fwrite(STDERR, "GAGAL: AwsS3V3Adapter tidak ditemukan\n");
+    exit(1);
+}
+echo "S3Client + AwsS3V3Adapter OK\n";
+PHP
+)
 
 echo "==> storage/ skeleton kosong (staging = data dummy, bukan isi dev lokal)"
 mkdir -p "$OUT"/storage/app/public \
