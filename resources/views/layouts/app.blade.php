@@ -15,7 +15,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <script>document.documentElement.classList.add('no-anim'); try { document.documentElement.setAttribute('data-theme', localStorage.getItem('jbtb-theme-v2') || @json(auth()->user()?->theme_preference ?? 'light')); if (localStorage.getItem('jbtb-sidebar') === 'ringkas') document.documentElement.classList.add('sb-ringkas'); } catch (e) {}</script>
-    <title>@yield('title', config('brand.name'))</title>
+    @php $judulKonteks = (request()->attributes->get('dev_super_admin_actor') && session('dev_context_user_id') && auth()->id() !== request()->attributes->get('dev_super_admin_actor')->id) ? ' (konteks '.auth()->user()->name.')' : ''; @endphp
+    <title>@yield('title', config('brand.name')){{ $judulKonteks }} | {{ config('brand.name') }}</title>
     <link rel="icon" href="{{ asset('images/brand/favicon.png') }}" type="image/png">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@tabler/icons-webfont@3.48.0/dist/tabler-icons.min.css">
@@ -128,7 +129,7 @@
             display: flex; align-items: center; gap: 12px;
             padding: 10px 16px; border-radius: var(--md-shape-full, 9999px);
             color: var(--md-on-surface-variant, var(--text-secondary)); font-size: 13.5px;
-            min-height: 44px; text-decoration: none;
+            min-height: 44px; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
             transition: background 0.15s ease, color 0.15s ease;
         }
         .sidebar-link i { font-size: 18px; }
@@ -1170,11 +1171,23 @@
             overflow:hidden;
         }
     </style>
+    <style>
+        @media print {
+            .sidebar, .topbar, .nav-backdrop, .dev-context-banner, .sa-mode-banner { display: none !important; }
+            .main-area, .content { margin: 0 !important; padding: 0 !important; }
+        }
+    </style>
     @stack('styles')
 </head>
 @php
     $devSuperAdminActor = request()->attributes->get('dev_super_admin_actor');
     $navRole = ($devSuperAdminActor?->isDevSuperAdmin() || auth()->user()?->isDevSuperAdmin()) ? 'dev' : (auth()->user()?->modeSa() ?? auth()->user()?->role ?? 'guest');
+    // Invoice lintas role: menu aktif mengikuti konteks asal. Dibuka dari
+    // proyek Admin berarti sidebar Admin, bukan Client, kecuali akunnya
+    // memang Client.
+    if (request()->routeIs('invoices.*') && auth()->check() && ! auth()->user()->isClient() && $navRole === 'client') {
+        $navRole = 'admin';
+    }
     $laci = ! in_array($navRole, ['extras', 'guest'], true);
     $isCompact = in_array($navRole, ['admin', 'super_admin'], true);
     $appDock = in_array($navRole, ['extras', 'korlap'], true) ? config('app-dock.'.$navRole) : null;
@@ -1290,16 +1303,17 @@
                         </div>
                         <details class="navbar-user-menu" id="topbar-user-menu">
                             <summary class="avatar-badge-summary" aria-label="Menu akun">
-                                @if (auth()->user()->isExtras() && auth()->user()->extrasProfile?->foto_profil_path)
-                                    <img src="{{ route('extras.media.foto', auth()->user()->extrasProfile) }}" class="avatar-badge avatar-badge-img" alt="Foto profil">
+                                @php $akunHeader = $devSuperAdminActor ?? auth()->user(); @endphp
+                                @if ($akunHeader->isExtras() && $akunHeader->extrasProfile?->foto_profil_path)
+                                    <img src="{{ route('extras.media.foto', $akunHeader->extrasProfile) }}" class="avatar-badge avatar-badge-img" alt="Foto profil">
                                 @else
-                                    <div class="avatar-badge">{{ strtoupper(substr(auth()->user()->name, 0, 2)) }}</div>
+                                    <div class="avatar-badge">{{ strtoupper(substr($akunHeader->name, 0, 2)) }}</div>
                                 @endif
                             </summary>
                             <div class="navbar-user-menu-dropdown">
                                 <div class="navbar-user-menu-info">
-                                    <strong>{{ auth()->user()->name }}</strong>
-                                    <span>{{ auth()->user()->label() }}</span>
+                                    <strong>{{ ($devSuperAdminActor ?? auth()->user())->name }}</strong>
+                                    <span>{{ ($devSuperAdminActor ?? auth()->user())->label() }}</span>
                                     @isset($saMonitoring)
                                         <span><i class="ti ti-eye"></i> Mode: {{ \App\Models\User::LABELS[$saMonitoring['mode']] }}</span>
                                     @endisset
@@ -2050,6 +2064,27 @@
                 });
             });
         }
+    </script>
+    <script>
+    (function () {
+        var sidebar = document.getElementById('app-sidebar');
+        if (!sidebar) return;
+        var kunci = 'sicasti-sidebar-state-' + {{ auth()->id() ?? 0 }};
+        var tersimpan = {};
+        try { tersimpan = JSON.parse(localStorage.getItem(kunci) || '{}'); } catch (e) {}
+        sidebar.querySelectorAll('details.sidebar-dropdown').forEach(function (d, i) {
+            var nama = (d.querySelector('summary') ? d.querySelector('summary').textContent.trim() : '') || String(i);
+            if (Object.prototype.hasOwnProperty.call(tersimpan, nama) && !d.querySelector('.active')) {
+                d.open = !!tersimpan[nama];
+            }
+            d.addEventListener('toggle', function () {
+                tersimpan[nama] = d.open;
+                try { localStorage.setItem(kunci, JSON.stringify(tersimpan)); } catch (e) {}
+            });
+        });
+        var aktif = sidebar.querySelector('.sidebar-link.active');
+        if (aktif) aktif.scrollIntoView({ block: 'center' });
+    })();
     </script>
 </body>
 </html>

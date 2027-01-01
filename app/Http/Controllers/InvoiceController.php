@@ -6,6 +6,7 @@ use App\Models\ActivityLog;
 use App\Models\CastingProject;
 use App\Services\KeuanganService;
 use App\Services\PdfGeneratorService;
+use App\Support\MediaDisk;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -79,7 +80,7 @@ class InvoiceController extends Controller
         }
 
         $filename = "invoices/signatures/{$castingProject->id}-{$role}-".Str::random(8).'.png';
-        Storage::disk('local')->put($filename, $png);
+        Storage::disk(MediaDisk::privateName())->put($filename, $png);
 
         $invoice->update([
             $role === 'client' ? 'ttd_client_signature_path' : 'ttd_admin_signature_path' => $filename,
@@ -110,11 +111,11 @@ class InvoiceController extends Controller
             'custom_doc' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png,docx,xlsx', 'max:10240'],
         ]);
 
-        $path = $request->file('custom_doc')->store("invoices/custom/{$castingProject->id}", 'local');
+        $path = $request->file('custom_doc')->store("invoices/custom/{$castingProject->id}", MediaDisk::privateName());
 
         $invoice = $castingProject->invoices()->firstOrCreate([]);
         if ($invoice->custom_doc_path) {
-            Storage::disk('local')->delete($invoice->custom_doc_path);
+            Storage::disk(MediaDisk::privateName())->delete($invoice->custom_doc_path);
         }
 
         $invoice->update([
@@ -136,9 +137,9 @@ class InvoiceController extends Controller
         $this->pastikanBolehLihat($request, $castingProject);
 
         $invoice = $castingProject->invoices()->first();
-        abort_unless($invoice && $invoice->custom_doc_path && Storage::disk('local')->exists($invoice->custom_doc_path), 404);
+        abort_unless($invoice && $invoice->custom_doc_path && Storage::disk(MediaDisk::privateName())->exists($invoice->custom_doc_path), 404);
 
-        return Storage::disk('local')->download($invoice->custom_doc_path);
+        return Storage::disk(MediaDisk::privateName())->download($invoice->custom_doc_path);
     }
 
     public function downloadPdf(Request $request, CastingProject $castingProject)
@@ -146,17 +147,17 @@ class InvoiceController extends Controller
         $this->pastikanBolehLihat($request, $castingProject);
 
         $invoice = $castingProject->invoices()->first();
-        abort_unless($invoice && $invoice->pdf_path && Storage::disk('local')->exists($invoice->pdf_path), 404, 'Invoice PDF belum tersedia.');
+        abort_unless($invoice && $invoice->pdf_path && Storage::disk(MediaDisk::privateName())->exists($invoice->pdf_path), 404, 'Invoice PDF belum tersedia.');
 
         $filename = 'Invoice-JBTB-'.Str::slug($castingProject->nama_produksi).'.pdf';
         if ($request->boolean('preview')) {
-            return Storage::disk('local')->response($invoice->pdf_path, $filename, [
+            return Storage::disk(MediaDisk::privateName())->response($invoice->pdf_path, $filename, [
                 'Content-Type' => 'application/pdf',
                 'Content-Disposition' => 'inline; filename="'.$filename.'"',
             ]);
         }
 
-        return Storage::disk('local')->download($invoice->pdf_path, $filename);
+        return Storage::disk(MediaDisk::privateName())->download($invoice->pdf_path, $filename);
     }
 
     private function pastikanBolehLihat(Request $request, CastingProject $castingProject): void

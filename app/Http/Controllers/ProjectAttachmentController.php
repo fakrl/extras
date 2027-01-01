@@ -6,6 +6,7 @@ use App\Models\ActivityLog;
 use App\Models\CastingProject;
 use App\Models\ProjectAttachment;
 use App\Models\User;
+use App\Support\MediaDisk;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -43,7 +44,7 @@ class ProjectAttachmentController extends Controller
     {
         abort_unless(self::bolehAkses($request->user(), $projectAttachment->castingProject), 403);
 
-        return Storage::disk('local')->download($projectAttachment->path, $projectAttachment->nama_asli);
+        return Storage::disk(MediaDisk::privateName())->download($projectAttachment->path, $projectAttachment->nama_asli);
     }
 
     public function destroy(Request $request, ProjectAttachment $projectAttachment): RedirectResponse
@@ -57,7 +58,7 @@ class ProjectAttachmentController extends Controller
         $bolehHapus = $pengunggah || $user->isSuperAdmin();
         abort_unless(($pengunggah || self::bolehAkses($user, $project)) && $bolehHapus, 403, 'Hanya pengunggah atau Super Admin yang bisa menghapus lampiran ini.');
 
-        Storage::disk('local')->delete($projectAttachment->path);
+        Storage::disk(MediaDisk::privateName())->delete($projectAttachment->path);
         $projectAttachment->delete();
 
         ActivityLog::record(

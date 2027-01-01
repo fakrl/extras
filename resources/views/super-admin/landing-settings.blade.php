@@ -106,27 +106,49 @@
         <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:16px;">
             @foreach ($portfolioProjects as $project)
                 <label style="display:grid; gap:7px; border:1px solid var(--border-color); border-radius:12px; padding:10px;">
-                    <img src="{{ $project->poster_path ? asset('storage/'.$project->poster_path) : asset('images/placeholder-poster.png') }}" alt="Poster {{ $project->nama_produksi }}" style="width:100%; aspect-ratio:3/4; object-fit:cover; border-radius:8px;">
+                    <img src="{{ $project->poster_path ? \App\Support\MediaDisk::publicUrl($project->poster_path) : asset('images/placeholder-poster.png') }}" alt="Poster {{ $project->nama_produksi }}" style="width:100%; aspect-ratio:3/4; object-fit:cover; border-radius:8px;">
                     <span><input type="checkbox" name="portfolio_project_ids[]" value="{{ $project->id }}" data-portfolio-choice @checked(in_array($project->id, $selectedPortfolioProjectIds, true))> {{ $project->nama_produksi }}</span>
                 </label>
             @endforeach
         </div>
         @error('portfolio_project_ids')<span class="field-error">{{ $message }}</span>@enderror
         @error('portfolio_project_ids.*')<span class="field-error">{{ $message }}</span>@enderror
+        <p class="text-muted">Poster yang dipilih persis yang tampil di landing. Kosong berarti section portofolio disembunyikan.</p>
         <p class="text-muted">Ganti gambar utama di bagian portofolio film.</p>
-        @if ($settings['portfolio_poster'])<img src="{{ asset('storage/'.$settings['portfolio_poster']) }}" alt="Poster portofolio saat ini" style="max-width: 260px; display:block; margin-bottom:12px">@endif
-        <input type="file" name="portfolio_poster" accept="image/*">
+        @if ($settings['portfolio_poster'])<img src="{{ \App\Support\MediaDisk::publicUrl($settings['portfolio_poster']) }}" alt="Poster portofolio saat ini" style="max-width: 260px; display:block; margin-bottom:12px">@endif
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <label for="portfolio-poster" class="btn btn-sm btn-tonal" style="cursor:pointer;">Pilih berkas</label>
+            <span id="portfolio-poster-nama" style="font-size:12.5px;color:var(--text-muted);">Belum ada berkas dipilih</span>
+        </div>
+        <input type="file" name="portfolio_poster" id="portfolio-poster" accept="image/jpeg,image/png,image/webp" class="sr-only" onchange="document.getElementById('portfolio-poster-nama').textContent = this.files[0] ? this.files[0].name : 'Belum ada berkas dipilih'">
+        <span style="font-size:12px;color:var(--text-muted);display:block;margin-top:4px;">Format JPG, PNG, atau WebP.</span>
         @error('portfolio_poster')<span class="field-error">{{ $message }}</span>@enderror
     </section>
 
     <details open aria-labelledby="landing-shortcuts-title" style="margin-bottom: 24px;">
         <summary id="landing-shortcuts-title" style="font-size: 18px; font-weight: 600; cursor: pointer; padding: 8px 0;">Shortcut profil extras pilihan</summary>
-        <p class="text-muted" style="margin: 0 0 12px;">Hanya profil yang sudah mengizinkan dan disetujui tampil di halaman publik. Pilih maksimal 6.</p>
-        <p class="text-muted" data-profile-count style="margin:0 0 8px;">Dipilih {{ count(old('shortcut_profile_ids', $settings['shortcut_profile_ids'])) }} dari 6</p>
+        <p class="text-muted" style="margin: 0 0 12px;">Hanya profil yang sudah mengizinkan dan disetujui tampil di halaman publik. Pilih maksimal 12. Yang dipilih di sini persis yang tampil di roster landing. Kosong berarti section roster disembunyikan.</p>
+        <p class="text-muted" data-profile-count style="margin:0 0 8px;">Dipilih {{ count(old('shortcut_profile_ids', $settings['shortcut_profile_ids'])) }} dari 12</p>
         <div style="display:grid; gap:8px;">
             @foreach ($profiles as $profile)
                 <label><input type="checkbox" name="shortcut_profile_ids[]" value="{{ $profile->id }}" data-profile-choice @checked(in_array($profile->id, array_map('intval', old('shortcut_profile_ids', $settings['shortcut_profile_ids'])), true))> {{ $profile->nama_panggilan ?: $profile->nama_asli ?: $profile->user->name }}{{ $profile->user->username ? ' · @'.$profile->user->username : '' }}</label>
             @endforeach
+        </div>
+        @php $pratinjauRoster = $profiles->whereIn('id', $settings['shortcut_profile_ids']); @endphp
+        <div style="margin-top:16px;">
+            <div style="font-weight:600;margin-bottom:8px;">Pratinjau roster di landing</div>
+            @if ($pratinjauRoster->isEmpty())
+                <p class="text-muted">Roster kosong, section roster tidak tampil di landing.</p>
+            @else
+                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;">
+                    @foreach ($pratinjauRoster as $profile)
+                        <figure style="margin:0;">
+                            <img src="{{ route('public.extras.foto', $profile->share_token) }}?thumb=1" alt="Foto {{ '@'.$profile->user->username }}" loading="lazy" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;display:block;">
+                            <figcaption style="font-size:12px;margin-top:4px;">{{ '@'.$profile->user->username }}</figcaption>
+                        </figure>
+                    @endforeach
+                </div>
+            @endif
         </div>
         @error('shortcut_profile_ids')<span class="field-error">{{ $message }}</span>@enderror
         @error('shortcut_profile_ids.*')<span class="field-error">{{ $message }}</span>@enderror
@@ -137,19 +159,19 @@
 @push('scripts')
 <script>
 (function () {
-    function limitChoices(selector, countSelector, label) {
+    function limitChoices(selector, countSelector, maks) {
         var choices = Array.from(document.querySelectorAll(selector));
         var count = document.querySelector(countSelector);
         function update() {
             var checked = choices.filter(function (input) { return input.checked; }).length;
-            choices.forEach(function (input) { input.disabled = checked >= 6 && !input.checked; });
-            if (count) count.textContent = 'Dipilih ' + checked + ' dari 6';
+            choices.forEach(function (input) { input.disabled = checked >= maks && !input.checked; });
+            if (count) count.textContent = 'Dipilih ' + checked + ' dari ' + maks;
         }
         choices.forEach(function (input) { input.addEventListener('change', update); });
         update();
     }
-    limitChoices('[data-portfolio-choice]', '[data-portfolio-count]', 'poster');
-    limitChoices('[data-profile-choice]', '[data-profile-count]', 'profil');
+    limitChoices('[data-portfolio-choice]', '[data-portfolio-count]', 6);
+    limitChoices('[data-profile-choice]', '[data-profile-count]', 12);
 }());
 </script>
 @endpush

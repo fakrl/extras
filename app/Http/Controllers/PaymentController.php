@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ActivityLog;
 use App\Models\ProjectApplication;
 use App\Notifications\InAppNotification;
+use App\Support\MediaDisk;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -69,7 +70,7 @@ class PaymentController extends Controller
             'bukti_transfer' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
         ]);
 
-        $path = $request->file('bukti_transfer')->store('payments/bukti-transfer', 'local');
+        $path = $request->file('bukti_transfer')->store('payments/bukti-transfer', MediaDisk::privateName());
 
         $application->payment->tandaiDitransfer($path);
 
@@ -153,9 +154,9 @@ class PaymentController extends Controller
         abort_unless($application->bolehDilihatOleh($user), 403);
 
         $path = $application->payment?->bukti_transfer_path;
-        abort_unless($path && Storage::disk('local')->exists($path), 404);
+        abort_unless($path && Storage::disk(MediaDisk::privateName())->exists($path), 404);
 
-        return Storage::disk('local')->response($path);
+        return Storage::disk(MediaDisk::privateName())->response($path);
     }
 
     public function sengketa(Request $request, ProjectApplication $application): RedirectResponse
@@ -212,7 +213,7 @@ class PaymentController extends Controller
         $transferUlang = $request->hasFile('bukti_transfer');
         $application->payment->selesaikanSengketa(
             $data['catatan'],
-            $transferUlang ? $request->file('bukti_transfer')->store('payments/bukti-transfer', 'local') : null
+            $transferUlang ? $request->file('bukti_transfer')->store('payments/bukti-transfer', MediaDisk::privateName()) : null
         );
 
         ActivityLog::record(

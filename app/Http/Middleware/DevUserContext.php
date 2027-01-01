@@ -35,9 +35,11 @@ class DevUserContext
             : null;
         $mode = match (true) {
             $adminOrKorlapPage => $requestedAdminContext
-                ?? ($request->routeIs('admin.riwayat-kerja*', 'admin.work-history', 'admin.work-history.*')
-                    ? User::ROLE_ADMIN
-                    : ($request->is('admin/absensi', 'admin/absensi/*') ? User::ROLE_KORLAP : User::ROLE_ADMIN)),
+                ?? (in_array($request->session()->get('dev_context_role'), [User::ROLE_ADMIN, User::ROLE_KORLAP], true)
+                    ? $request->session()->get('dev_context_role')
+                    : ($request->routeIs('admin.riwayat-kerja*', 'admin.work-history', 'admin.work-history.*')
+                        ? User::ROLE_ADMIN
+                        : ($request->is('admin/absensi', 'admin/absensi/*') ? User::ROLE_KORLAP : User::ROLE_ADMIN))),
             $request->routeIs('korlap.*') => User::ROLE_KORLAP,
             $request->routeIs('admin.*') => User::ROLE_ADMIN,
             $request->routeIs('client.*') => User::ROLE_CLIENT,
@@ -56,7 +58,16 @@ class DevUserContext
             ->bukanDevSuperAdmin()
             ->first();
 
-        if (! $target || $request->session()->get('dev_context_role') !== $mode) {
+        if ($request->session()->get('dev_context_role') !== $mode) {
+            // Konteks role lain tidak dihapus diam-diam: tetap tersimpan di
+            // session dan pulih saat kembali ke role itu. Halaman ini saja
+            // yang belum punya konteks, picker yang menanganinya.
+            $request->session()->put('dev_context_picker_role', $mode);
+
+            return $next($request);
+        }
+
+        if (! $target) {
             $request->session()->forget(['dev_context_user_id', 'dev_context_role']);
             $request->session()->put('dev_context_picker_role', $mode);
 

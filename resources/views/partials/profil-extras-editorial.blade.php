@@ -46,7 +46,9 @@
 .pe-act { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--pe-line); border-radius: 8px; background: transparent; color: var(--pe-fg); font: inherit; font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; }
 .pe-act:hover { border-color: var(--pe-accent); color: var(--pe-accent); }
 .pe-hero { display: grid; gap: 28px; }
-.pe-foto { position: relative; aspect-ratio: 2 / 3; overflow: hidden; background: var(--pe-soft); display: flex; align-items: center; justify-content: center; border-radius: 4px; transition: box-shadow .3s ease; }
+.pe-foto { position: relative; aspect-ratio: 2 / 3; overflow: hidden; background: linear-gradient(110deg, var(--pe-soft) 40%, var(--pe-line, var(--pe-soft)) 50%, var(--pe-soft) 60%); background-size: 200% 100%; animation: pe-skeleton 1.4s ease-in-out infinite; display: flex; align-items: center; justify-content: center; border-radius: 4px; transition: box-shadow .3s ease; }
+@keyframes pe-skeleton { from { background-position: 120% 0; } to { background-position: -80% 0; } }
+@media (prefers-reduced-motion: reduce) { .pe-foto { animation: none; } }
 .pe-foto:hover { box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25); }
 .pe-foto img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s cubic-bezier(0.2, 0, 0, 1), filter .3s ease; }
 .pe-foto:hover img, .pe-foto:focus-within img { transform: scale(1.04); filter: brightness(1.03); }

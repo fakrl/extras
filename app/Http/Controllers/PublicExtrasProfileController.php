@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ExtrasCategory;
 use App\Models\ExtrasProfile;
+use App\Support\MediaDisk;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
@@ -71,24 +72,24 @@ class PublicExtrasProfileController extends Controller
     {
         if ($request->boolean('thumb')) {
             $thumbPath = ExtrasProfile::thumbPath($path);
-            if (! Storage::disk('local')->exists($thumbPath)) {
-                Storage::disk('local')->put($thumbPath, ExtrasProfile::buatThumbDariPath($path));
+            if (! Storage::disk(MediaDisk::privateName())->exists($thumbPath)) {
+                Storage::disk(MediaDisk::privateName())->put($thumbPath, ExtrasProfile::buatThumbDariPath($path));
             }
             $path = $thumbPath;
         } elseif ($request->boolean('og')) {
             $ogPath = $this->ogImagePath($path);
-            if (! Storage::disk('local')->exists($ogPath)) {
+            if (! Storage::disk(MediaDisk::privateName())->exists($ogPath)) {
                 $data = $this->buatOgDariPath($path);
                 // File asli korup/format tak didukung: 404, JANGAN simpan apa pun ke disk.
                 abort_if($data === null, 404);
-                Storage::disk('local')->put($ogPath, $data);
+                Storage::disk(MediaDisk::privateName())->put($ogPath, $data);
             }
             $path = $ogPath;
         }
 
-        $response = Storage::disk('local')->response($path);
-        $response->setEtag(md5($path.Storage::disk('local')->lastModified($path)));
-        $response->setLastModified(now()->createFromTimestamp(Storage::disk('local')->lastModified($path)));
+        $response = Storage::disk(MediaDisk::privateName())->response($path);
+        $response->setEtag(md5($path.Storage::disk(MediaDisk::privateName())->lastModified($path)));
+        $response->setLastModified(now()->createFromTimestamp(Storage::disk(MediaDisk::privateName())->lastModified($path)));
         $response->setPublic();
         $response->setMaxAge(86400);
         $response->isNotModified($request);
@@ -103,6 +104,8 @@ class PublicExtrasProfileController extends Controller
     private function abortUnlessAktif(ExtrasProfile $profile): void
     {
         abort_unless($profile->user?->status === 'aktif', 404);
+        // Akun seed/demo (*.test) tidak tampil di permukaan publik mana pun.
+        abort_if(str_ends_with((string) $profile->user?->email, '.test'), 404);
     }
 
     /** Path varian Open Graph (1200x630) untuk sebuah path foto. */
@@ -120,7 +123,7 @@ class PublicExtrasProfileController extends Controller
      */
     private function buatOgDariPath(string $path): ?string
     {
-        $asli = @imagecreatefromstring(Storage::disk('local')->get($path));
+        $asli = @imagecreatefromstring(Storage::disk(MediaDisk::privateName())->get($path));
         if ($asli === false) {
             return null;
         }
@@ -174,7 +177,9 @@ class PublicExtrasProfileController extends Controller
             return $gambar;
         }
 
-        $exif = @exif_read_data(Storage::disk('local')->path($path));
+        // Disk R2 tidak punya path lokal; EXIF dibaca dari isi berkas.
+        $isi = Storage::disk(MediaDisk::privateName())->get($path);
+        $exif = $isi ? @exif_read_data('data://image/jpeg;base64,'.base64_encode($isi)) : null;
         $orientasi = $exif['Orientation'] ?? null;
         $sudutRotasi = ['3' => 180, '6' => -90, '8' => 90][$orientasi] ?? null;
 

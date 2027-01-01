@@ -13,10 +13,15 @@
             <input type="hidden" name="account_settings" value="1">
             <div style="margin-bottom:16px;">
                 @if (auth()->user()->profile_photo_path)
-                    <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url(auth()->user()->profile_photo_path) }}" alt="Foto profil" width="72" height="72" style="object-fit:cover; border-radius:50%; margin-bottom:10px;">
+                    <img src="{{ \Illuminate\Support\Facades\Storage::disk(\App\Support\MediaDisk::publicName())->url(auth()->user()->profile_photo_path) }}" alt="Foto profil" width="72" height="72" style="object-fit:cover; border-radius:50%; margin-bottom:10px;">
                 @endif
                 <label for="profile-photo">Foto profil</label>
-                <input type="file" name="profile_photo" id="profile-photo" accept="image/*">
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                    <label for="profile-photo" class="btn btn-sm btn-tonal" style="cursor:pointer;">Pilih berkas</label>
+                    <span id="profile-photo-nama" style="font-size:12.5px;color:var(--text-muted);">Belum ada berkas dipilih</span>
+                </div>
+                <input type="file" name="profile_photo" id="profile-photo" accept="image/jpeg,image/png,image/webp" class="sr-only" onchange="document.getElementById('profile-photo-nama').textContent = this.files[0] ? this.files[0].name : 'Belum ada berkas dipilih'">
+                <span style="font-size:12px;color:var(--text-muted);display:block;margin-top:4px;">Format JPG, PNG, atau WebP, maksimal 2 MB.</span>
                 @error('profile_photo')<span style="color:var(--danger); font-size:12px;">{{ $message }}</span>@enderror
             </div>
             <div style="margin-bottom:16px;">

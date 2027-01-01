@@ -8,6 +8,7 @@ use App\Models\CastingProject;
 use App\Models\ProjectAttachment;
 use App\Models\User;
 use App\Notifications\InAppNotification;
+use App\Support\MediaDisk;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -149,7 +150,7 @@ class ProjectRequestController extends Controller
 
     private function simpanPoster(Request $request): ?string
     {
-        return $request->hasFile('poster_path') ? $request->file('poster_path')->store('posters', 'public') : null;
+        return $request->hasFile('poster_path') ? $request->file('poster_path')->store('posters', MediaDisk::publicName()) : null;
     }
 
     private function simpanPeranDanJadwal(CastingProject $project, array $data): void

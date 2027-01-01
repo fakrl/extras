@@ -79,6 +79,9 @@ class CkLandingRingkasTest extends TestCase
         ]);
         $profile->forceFill(['izin_tampil_publik' => true, 'tampil_di_beranda' => true])->save();
         $profile->generateShareToken();
+        $settings = LandingPageSettings::defaults();
+        $settings['shortcut_profile_ids'] = [$profile->id];
+        LandingPageSettings::save($settings);
 
         $this->get('/')->assertOk()->assertSee('<div class="lp-hero-collage"', false);
     }
@@ -119,13 +122,17 @@ class CkLandingRingkasTest extends TestCase
 
     public function test_portofolio_lebih_dari_dua_tetap_grid_dengan_stagger_dan_hover_ringan(): void
     {
+        $ids = [];
         foreach (range(1, 4) as $number) {
-            CastingProject::factory()->create([
+            $ids[] = CastingProject::factory()->create([
                 'nama_produksi' => 'Film Portofolio '.$number,
                 'tampil_portofolio' => true,
                 'poster_path' => 'portofolio/'.$number.'.jpg',
-            ]);
+            ])->id;
         }
+        $settings = LandingPageSettings::defaults();
+        $settings['portfolio_project_ids'] = $ids;
+        LandingPageSettings::save($settings);
 
         $html = $this->get('/')->assertOk()->getContent();
 

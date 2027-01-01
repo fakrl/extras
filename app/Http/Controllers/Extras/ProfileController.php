@@ -9,6 +9,7 @@ use App\Models\ExtrasCategory;
 use App\Models\ExtrasProfile;
 use App\Models\ProjectApplication;
 use App\Services\ExtrasProfileEditor;
+use App\Support\MediaDisk;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -127,8 +128,11 @@ class ProfileController extends Controller
         // token itu di-set, lalu hilang, jadi aman dipanggil di sini juga
         // untuk edit profil biasa berikutnya (session key sudah kosong).
         $eventToken = $request->session()->pull('intended_event_token');
-        if ($eventToken) {
-            $project = CastingProject::where('share_token', $eventToken)->first();
+        $castingId = $request->session()->pull('intended_casting_id');
+        if ($eventToken || $castingId) {
+            $project = $castingId
+                ? CastingProject::find($castingId)
+                : CastingProject::where('share_token', $eventToken)->first();
 
             if ($project && $project->menerimaPendaftaran()) {
                 return redirect()->route('extras.projects.show', $project)
@@ -300,9 +304,9 @@ class ProfileController extends Controller
      */
     private function fotoResponse(Request $request, string $path): StreamedResponse
     {
-        $response = Storage::disk('local')->response($path);
-        $response->setEtag(md5($path.Storage::disk('local')->lastModified($path)));
-        $response->setLastModified(now()->createFromTimestamp(Storage::disk('local')->lastModified($path)));
+        $response = Storage::disk(MediaDisk::privateName())->response($path);
+        $response->setEtag(md5($path.Storage::disk(MediaDisk::privateName())->lastModified($path)));
+        $response->setLastModified(now()->createFromTimestamp(Storage::disk(MediaDisk::privateName())->lastModified($path)));
         $response->setPrivate();
         $response->setMaxAge(21600);
         $response->isNotModified($request);
@@ -322,8 +326,8 @@ class ProfileController extends Controller
         }
 
         $thumbPath = ExtrasProfile::thumbPath($path);
-        if (! Storage::disk('local')->exists($thumbPath)) {
-            Storage::disk('local')->put($thumbPath, ExtrasProfile::buatThumbDariPath($path));
+        if (! Storage::disk(MediaDisk::privateName())->exists($thumbPath)) {
+            Storage::disk(MediaDisk::privateName())->put($thumbPath, ExtrasProfile::buatThumbDariPath($path));
         }
 
         return $thumbPath;
@@ -338,7 +342,7 @@ class ProfileController extends Controller
 
         abort_unless($extrasProfile->video_profil_path, 404);
 
-        return Storage::disk('local')->response($extrasProfile->video_profil_path);
+        return Storage::disk(MediaDisk::privateName())->response($extrasProfile->video_profil_path);
     }
 
     private function pastikanBolehLihatMedia(Request $request, ExtrasProfile $extrasProfile): void

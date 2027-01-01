@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\CastingProject;
 use App\Models\ExtrasProfile;
 use App\Models\User;
+use App\Support\LandingPageSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -53,11 +54,12 @@ class HeroSorotTest extends TestCase
         $html = $this->get('/')->assertOk()->getContent();
 
         $this->assertStringContainsString('class="hp-stats"', $html);
-        $this->assertStringContainsString('<span class="hp-stat-num">1</span><span class="hp-stat-label">Casting dibuka</span>', $html);
-        $this->assertStringContainsString('<span class="hp-stat-num">5</span><span class="hp-stat-label">Peran dibuka</span>', $html);
-        $this->assertStringContainsString('<span class="hp-stat-num">1</span><span class="hp-stat-label">Talent terdaftar</span>', $html);
+        $this->assertMatchesRegularExpression('/hp-stat-num" data-motion-roll>1<\/span><span class="hp-stat-label">Casting dibuka/', $html);
+        $this->assertMatchesRegularExpression('/hp-stat-num" data-motion-roll>1<\/span><span class="hp-stat-label">Peran dibuka/', $html);
+        $this->assertMatchesRegularExpression('/hp-stat-num" data-motion-roll>5<\/span><span class="hp-stat-label">Kuota talent dibutuhkan/', $html);
+        $this->assertMatchesRegularExpression('/hp-stat-num" data-motion-roll>1<\/span><span class="hp-stat-label">Talent terdaftar/', $html);
         $this->assertStringContainsString('class="hp-hero-float"', $html);
-        $this->assertStringContainsString('Sedang dibuka 1 peran', $html);
+        $this->assertStringContainsString('Sedang dibuka 1 casting, 1 peran', $html);
     }
 
     public function test_lowongan_aktif_muncul_di_hero_sebelum_daftar_lowongan(): void
@@ -115,6 +117,9 @@ class HeroSorotTest extends TestCase
             'tampil_di_beranda_at' => now(),
         ])->save();
         $privateProfile->generateShareToken();
+        $settings = LandingPageSettings::defaults();
+        $settings['shortcut_profile_ids'] = $allowedProfiles->pluck('id')->all();
+        LandingPageSettings::save($settings);
 
         $html = $this->get('/')->assertOk()->getContent();
 

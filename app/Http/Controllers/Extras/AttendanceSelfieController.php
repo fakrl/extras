@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Attendance;
 use App\Models\ProjectApplication;
+use App\Support\MediaDisk;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -61,7 +62,7 @@ class AttendanceSelfieController extends Controller
                 : back()->with('error', 'Absensi hari ini sudah divalidasi Korlap.');
         }
 
-        $path = $request->file('foto')->store('absensi/'.$application->id, 'local');
+        $path = $request->file('foto')->store('absensi/'.$application->id, MediaDisk::privateName());
 
         $attendance = Attendance::updateOrCreate(
             [

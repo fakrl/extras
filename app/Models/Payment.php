@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\MediaDisk;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -124,7 +125,7 @@ class Payment extends Model
         $data = ['status' => 'ditransfer', 'catatan_penyelesaian' => $catatan];
         if ($buktiBaru) {
             if ($this->bukti_transfer_path) {
-                Storage::disk('local')->delete($this->bukti_transfer_path);
+                Storage::disk(MediaDisk::privateName())->delete($this->bukti_transfer_path);
             }
             $data += ['bukti_transfer_path' => $buktiBaru, 'ditransfer_at' => now()];
         }

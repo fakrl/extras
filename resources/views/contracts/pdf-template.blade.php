@@ -73,14 +73,14 @@
         <div class="signature-box">
             <p>Pihak Agensi (Admin)</p>
             @if ($application->contract->ttd_admin_signature_path)
-                <img src="{{ storage_path('app/private/' . $application->contract->ttd_admin_signature_path) }}">
+                <img src="{{ \App\Support\MediaDisk::privateDataUri($application->contract->ttd_admin_signature_path) }}">
             @endif
             <div class="signature-line">Admin PT. JBTB Casting Creative Group</div>
         </div>
         <div class="signature-box" style="float:right">
             <p>Pihak Talent</p>
             @if ($application->contract->ttd_extras_signature_path)
-                <img src="{{ storage_path('app/private/' . $application->contract->ttd_extras_signature_path) }}">
+                <img src="{{ \App\Support\MediaDisk::privateDataUri($application->contract->ttd_extras_signature_path) }}">
             @endif
             <div class="signature-line">{{ $application->extras->nama_asli }}</div>
         </div>

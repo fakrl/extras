@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\MediaDisk;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Storage;
 
@@ -17,7 +18,7 @@ class PdfGeneratorService
     {
         $pdf = Pdf::loadView($view, $data);
 
-        Storage::disk('local')->put($storagePath, $pdf->output());
+        Storage::disk(MediaDisk::privateName())->put($storagePath, $pdf->output());
 
         return $storagePath;
     }

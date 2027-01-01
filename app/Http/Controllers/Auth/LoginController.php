@@ -21,6 +21,9 @@ class LoginController extends Controller
         if ($request->query('event')) {
             $request->session()->put('intended_event_token', $request->query('event'));
         }
+        if ($request->query('casting')) {
+            $request->session()->put('intended_casting_id', (int) $request->query('casting'));
+        }
 
         return view('auth.entry', ['authMode' => 'login']);
     }
@@ -75,8 +78,11 @@ class LoginController extends Controller
         // eksplisit yang cuma terisi kalau login ini datang dari link event
         // publik. Kosong = behavior tidak berubah sama sekali dari sebelumnya.
         $eventToken = $request->session()->pull('intended_event_token');
-        if ($eventToken) {
-            $project = CastingProject::where('share_token', $eventToken)->first();
+        $castingId = $request->session()->pull('intended_casting_id');
+        if ($eventToken || $castingId) {
+            $project = $castingId
+                ? CastingProject::find($castingId)
+                : CastingProject::where('share_token', $eventToken)->first();
 
             if ($project && $project->menerimaPendaftaran() && Auth::user()->isExtras()) {
                 return redirect()->route('extras.projects.show', $project);

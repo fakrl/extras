@@ -5,7 +5,7 @@
     $hrefCaraKerja = $isHome ? '#cara-kerja' : route('home').'#cara-kerja';
     $hrefFaq = $isHome ? '#faq' : route('home').'#faq';
     $landingSectionVisible = fn (string $section): bool => ! $isHome || ! isset($landingSections) || ($landingSections[$section] ?? true);
-    $kontakWa = config('app.kontak.wa');
+    $kontakWa = config('app.kontak.wa_resmi') ? config('app.kontak.wa') : null;
     $kontakEmail = config('app.kontak.email');
 @endphp
 <style>
@@ -91,7 +91,6 @@
         <span>&copy; {{ date('Y') }} {{ config('brand.name') }}</span>
         <div class="lp-footer-bottom-legal">
             <span>PT. JBTB Casting Creative Group &middot; NIB terdaftar OSS</span>
-            <a href="{{ route('tentang') }}">Tentang {{ config('brand.name') }}</a>
             <a href="#atas">Kembali ke atas</a>
         </div>
     </div>

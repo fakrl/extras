@@ -10,6 +10,7 @@ use App\Models\EventShootingDate;
 use App\Models\ProjectApplication;
 use App\Models\User;
 use App\Support\KorlapRingkasan;
+use App\Support\MediaDisk;
 use App\Support\Timeline;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -137,7 +138,7 @@ class AttendanceController extends Controller
         }
 
         $fotoPath = $request->hasFile('foto')
-            ? $request->file('foto')->store('attendances', 'local')
+            ? $request->file('foto')->store('attendances', MediaDisk::privateName())
             : null;
 
         $updatePayload = [
@@ -182,7 +183,7 @@ class AttendanceController extends Controller
             return back()->with('error', 'Tanggal shooting tidak valid.');
         }
 
-        $fotoPath = $request->file('foto')->store('attendances', 'local');
+        $fotoPath = $request->file('foto')->store('attendances', MediaDisk::privateName());
 
         Attendance::updateOrCreate(
             [
@@ -251,9 +252,9 @@ class AttendanceController extends Controller
     public function fotoStream(Request $request, Attendance $attendance): StreamedResponse
     {
         $this->pastikanBolehLihat($request->user(), $attendance->projectApplication->castingProject);
-        abort_unless($attendance->foto_path && Storage::disk('local')->exists($attendance->foto_path), 404);
+        abort_unless($attendance->foto_path && Storage::disk(MediaDisk::privateName())->exists($attendance->foto_path), 404);
 
-        return Storage::disk('local')->response($attendance->foto_path);
+        return Storage::disk(MediaDisk::privateName())->response($attendance->foto_path);
     }
 
     public function clientFotoStream(Request $request, Attendance $attendance): StreamedResponse
@@ -262,8 +263,8 @@ class AttendanceController extends Controller
         $project = $attendance->projectApplication->castingProject;
 
         abort_unless($project->dikelolaOleh($user) || $project->milikClient($user), 403);
-        abort_unless($attendance->foto_path && Storage::disk('local')->exists($attendance->foto_path), 404);
+        abort_unless($attendance->foto_path && Storage::disk(MediaDisk::privateName())->exists($attendance->foto_path), 404);
 
-        return Storage::disk('local')->response($attendance->foto_path);
+        return Storage::disk(MediaDisk::privateName())->response($attendance->foto_path);
     }
 }

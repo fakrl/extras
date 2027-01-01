@@ -35,13 +35,13 @@
         <div class="signature-box">
             <p>PT. JBTB Casting Creative Group</p>
             @if ($invoice->ttd_admin_signature_path)
-                <img src="{{ storage_path('app/private/' . $invoice->ttd_admin_signature_path) }}">
+                <img src="{{ \App\Support\MediaDisk::privateDataUri($invoice->ttd_admin_signature_path) }}">
             @endif
         </div>
         <div class="signature-box" style="float:right">
             <p>Client</p>
             @if ($invoice->ttd_client_signature_path)
-                <img src="{{ storage_path('app/private/' . $invoice->ttd_client_signature_path) }}">
+                <img src="{{ \App\Support\MediaDisk::privateDataUri($invoice->ttd_client_signature_path) }}">
             @endif
         </div>
     </div>

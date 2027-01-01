@@ -5,7 +5,7 @@
     <script>try { document.documentElement.setAttribute('data-theme', localStorage.getItem('jbtb-theme-v2') || 'light'); } catch (e) {}</script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="dark light">
-    <title>Syarat &amp; Ketentuan | JBTB Casting</title>
+    <title>Syarat &amp; Ketentuan | {{ config('brand.name') }}</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.48.0/dist/tabler-icons.min.css">
     @include('partials.theme-style')
@@ -63,7 +63,7 @@
         <div class="tos-header-inner">
             <a href="{{ route('home') }}" class="tos-brand">
                 <span class="symbol-mark" role="img" aria-label="SiCasti"></span>
-                <span>JBTB Casting</span>
+                <span>{{ config('brand.name') }}</span>
             </a>
             <div style="display: flex; align-items: center; gap: 8px;">
                 <button type="button" class="tos-btn-icon" id="theme-toggle" aria-label="Ganti tema tampilan" title="Ganti mode terang/gelap">
@@ -84,7 +84,7 @@
         <p>
             Harga yang kamu lihat dan setujui di sistem ini (lewat negosiasi fee maupun di kontrak) adalah fee bersih
             yang sudah dipotong imbalan jasa agensi sebesar <strong>25% (dua puluh lima persen)</strong> dari nilai yang
-            ditetapkan oleh Client kepada JBTB Casting untuk proyek tersebut.
+            ditetapkan oleh Client kepada mitra pengelola SiCasti untuk proyek tersebut.
         </p>
         <div class="tos-callout">
             Contoh: Client menetapkan nilai Rp 500.000 untuk satu peran. Setelah dipotong jasa agensi 25%, Talent
@@ -112,7 +112,7 @@
 
         <h2>4. Kontak</h2>
         <p>
-            Ada pertanyaan soal Syarat &amp; Ketentuan ini? Hubungi Admin JBTB Casting lewat kontak resmi yang tertera
+            Ada pertanyaan soal Syarat &amp; Ketentuan ini? Hubungi Admin SiCasti lewat kontak resmi yang tertera
             di <a href="{{ route('privacy-policy') }}">Kebijakan Privasi</a>.
         </p>
     </main>

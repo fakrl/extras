@@ -15,7 +15,7 @@
 .agenda-tgl-label:first-child { margin-top: 0; }
 .agenda-kosong { margin: 0; }
 .agenda-card-row:hover { background: var(--bg-card-hover) !important; border-color: var(--accent) !important; }
-.agenda-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.agenda-week { display: grid; grid-template-columns: repeat(7, minmax(150px, 1fr)); gap: 8px; overflow-x: auto; padding-bottom: 6px; }
 .agenda-week-day { min-width: 0; min-height: 112px; padding: 8px; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-card); }
 .agenda-week-day.is-today { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .agenda-week-head { display:flex; align-items:baseline; justify-content:space-between; gap:4px; margin-bottom:8px; color:var(--text-secondary); font-size:11px; }
@@ -23,7 +23,7 @@
 .agenda-project-block { display:block; width:100%; border:0; border-radius:8px; padding:7px; margin:0 0 6px; background:var(--bg-card-hover); color:var(--text-primary); text-align:left; cursor:pointer; transition:transform 180ms ease-out, box-shadow 180ms ease-out; }
 .agenda-week .agenda-card-row { display:none !important; }
 .agenda-project-block:hover { transform:translateY(-2px); box-shadow:0 5px 14px rgba(0,0,0,.1); }
-.agenda-project-block strong { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11px; }
+.agenda-project-block strong { display:block; overflow-wrap:anywhere; font-size:11px; line-height:1.35; }
 .agenda-project-block span { display:block; margin-top:3px; color:var(--text-muted); font-size:10px; }
 .agenda-week-empty { padding:14px 4px; text-align:center; color:var(--text-muted); font-size:11px; }
 @media(max-width:760px) { .agenda-week { grid-template-columns:repeat(2,minmax(0,1fr)); } }
@@ -67,4 +67,4 @@
             <p class="dash-sub agenda-kosong">Tidak ada kegiatan di periode ini.</p>
         @endforelse
     </div>
-@endif\n
+@endif

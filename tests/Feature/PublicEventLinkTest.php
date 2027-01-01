@@ -187,14 +187,14 @@ class PublicEventLinkTest extends TestCase
         $guestResponse->assertOk();
         $guestResponse->assertDontSee('welcome-modal', false);
         $guestResponse->assertSee('Proyek Event Test'); // kartu lowongan terbuka muncul
-        $guestResponse->assertSee('Daftar untuk melamar'); // CTA per kartu lowongan buat guest
+        $guestResponse->assertSee('Lihat detail dan lamar'); // CTA per kartu lowongan buat guest, ke detail publik dulu
 
         $extrasUser = $this->buatExtras();
         $loggedInResponse = $this->actingAs($extrasUser)->get('/');
         $loggedInResponse->assertOk();
         $loggedInResponse->assertDontSee('welcome-modal', false);
         $loggedInResponse->assertSee('Dashboard');
-        $loggedInResponse->assertDontSee('Daftar untuk melamar'); // extras lihat "Lihat detail lowongan", bukan CTA guest
+        $loggedInResponse->assertDontSee('Lihat detail dan lamar'); // extras lihat CTA lowongan akun, bukan CTA guest
     }
 
     // K.3: homepage menampilkan proyek yang menerimaPendaftaran() = true di lowongan section.

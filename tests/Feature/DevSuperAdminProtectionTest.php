@@ -29,7 +29,7 @@ class DevSuperAdminProtectionTest extends TestCase
 
         $html = $this->get('/')->assertOk()->getContent();
 
-        $this->assertTrue(str_contains($html, '<span class="hp-stat-num">1</span><span class="hp-stat-label">Talent terdaftar</span>'), 'Statistik publik harus mengecualikan akun dev.');
+        $this->assertTrue(preg_match('/data-motion-roll>1<\/span><span class="hp-stat-label">Talent terdaftar/', $html) === 1, 'Statistik publik harus mengecualikan akun dev.');
     }
 
     public function test_dev_super_admin_sees_each_role_menu_without_changing_role(): void

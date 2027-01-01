@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\MediaDisk;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -38,9 +39,9 @@ class UbahPasswordController extends Controller
             $changes = ['name' => $data['name']];
             if ($request->hasFile('profile_photo')) {
                 $oldPhoto = $user->profile_photo_path;
-                $changes['profile_photo_path'] = $request->file('profile_photo')->store('profile-photos', 'public');
+                $changes['profile_photo_path'] = $request->file('profile_photo')->store('profile-photos', MediaDisk::publicName());
                 if ($oldPhoto) {
-                    Storage::disk('public')->delete($oldPhoto);
+                    Storage::disk(MediaDisk::publicName())->delete($oldPhoto);
                 }
             }
 

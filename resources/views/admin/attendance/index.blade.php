@@ -141,7 +141,7 @@
                 @if ($absen && $absen->foto_path)
                     <div role="cell" data-label="Foto Selfie" style="text-align: center; font-size: var(--fs-xs);">
                         <a href="{{ route('admin.absensi.foto', $absen) }}" target="_blank" style="display: block;">
-                            <img src="{{ route('admin.absensi.foto', $absen) }}" alt="Selfie" style="width: 120px; height: 120px; border-radius: 8px; object-fit: cover; border: 2px solid var(--accent, #3b82f6);">
+                            <img src="{{ route('admin.absensi.foto', $absen) }}" alt="Selfie" loading="lazy" onerror="this.outerHTML='<span style=&quot;display:inline-flex;width:120px;height:120px;align-items:center;justify-content:center;border-radius:8px;background:var(--bg-card-hover);color:var(--text-muted);&quot; role=&quot;img&quot; aria-label=&quot;Foto selfie gagal dimuat&quot;><i class=&quot;ti ti-photo-off&quot; style=&quot;font-size:28px;&quot;></i></span>'" style="width: 120px; height: 120px; border-radius: 8px; object-fit: cover; border: 2px solid var(--accent, #3b82f6); background: var(--bg-card-hover);">
                         </a>
                         <span style="color: var(--text-muted);">Selfie Extras</span>
                     </div>
@@ -237,7 +237,7 @@
         </dialog>
         </div>
     @empty
-        <div class="card" style="text-align:center; color: var(--text-muted); padding: 30px 0;">Tidak ada Extras aktif di proyek ini.</div>
+        <div class="card" style="text-align:center; color: var(--text-muted); padding: 30px 0;">Belum ada extras pada proyek ini.</div>
     @endforelse
     </div>
     <div id="search-extras-kosong" class="card" style="display: none; text-align:center; color: var(--text-muted); padding: 30px 0;">Tidak ada extras yang cocok dengan pencarian.</div>
@@ -266,9 +266,13 @@
                 <span class="dash-sub">Cek <i class="ti ti-arrow-right"></i></span>
             </a>
         @endif
-        @unless ($rekap['menunggu'])
-            <div class="dash-aman" role="status"><i class="ti ti-circle-check"></i> Semua sudah diabsen &amp; divalidasi.</div>
-        @endunless
+        @if ($rekap['total'] === 0)
+            <div class="dash-sub" role="status">Belum ada extras pada proyek ini.</div>
+        @elseif ($belumDiabsen->count() === $rekap['total'])
+            <div class="dash-sub" role="status">Belum ada absensi masuk (0/{{ $rekap['total'] }}).</div>
+        @elseif (! $rekap['menunggu'] && $belumDiabsen->isEmpty())
+            <div class="dash-aman" role="status"><i class="ti ti-circle-check"></i> Semua extras sudah tervalidasi ({{ $rekap['total'] }}/{{ $rekap['total'] }}).</div>
+        @endif
     </div>
 @endif
 

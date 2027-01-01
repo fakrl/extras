@@ -287,4 +287,4 @@
     });
 </script>
 @endpush
-@endif\n
+@endif

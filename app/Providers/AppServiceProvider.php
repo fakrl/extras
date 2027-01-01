@@ -44,9 +44,13 @@ class AppServiceProvider extends ServiceProvider
 
         View::composer('layouts.auth', function ($view) {
             $view->with([
+                // Layout ini juga dipakai halaman error. Statistik tidak boleh
+                // membuat 404/500 ikut crash saat database belum siap.
                 'authStats' => [
-                    'talent' => User::query()->bukanDevSuperAdmin()->where('role', User::ROLE_EXTRAS)->where('status', 'aktif')->count(),
-                    'lowongan' => CastingProject::lowonganTerbuka()->count(),
+                    'talent' => rescue(fn () => User::query()->bukanDevSuperAdmin()
+                        ->where(fn ($q) => $q->whereNull('email')->orWhere('email', 'not like', '%.test'))
+                        ->where('role', User::ROLE_EXTRAS)->where('status', 'aktif')->count(), 0, false),
+                    'lowongan' => rescue(fn () => CastingProject::lowonganTerbuka()->count(), 0, false),
                 ],
                 'authQuote' => Arr::random(config('brand.quotes', ['Tiap cerita dimulai dari satu kesempatan.'])),
             ]);

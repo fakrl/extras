@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\ExtrasProfile;
+use App\Support\MediaDisk;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
 
@@ -28,20 +29,20 @@ class GenerateThumbnailsCommand extends Command
                     ));
 
                     foreach ($paths as $path) {
-                        if (! Storage::disk('local')->exists($path)) {
+                        if (! Storage::disk(MediaDisk::privateName())->exists($path)) {
                             $kosong++;
 
                             continue;
                         }
 
                         $thumbPath = ExtrasProfile::thumbPath($path);
-                        if (! $this->option('force') && Storage::disk('local')->exists($thumbPath)) {
+                        if (! $this->option('force') && Storage::disk(MediaDisk::privateName())->exists($thumbPath)) {
                             $dilewati++;
 
                             continue;
                         }
 
-                        Storage::disk('local')->put($thumbPath, ExtrasProfile::buatThumbDariPath($path));
+                        Storage::disk(MediaDisk::privateName())->put($thumbPath, ExtrasProfile::buatThumbDariPath($path));
                         $dibuat++;
                     }
                 }

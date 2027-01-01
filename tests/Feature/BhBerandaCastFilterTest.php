@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\ExtrasCategory;
 use App\Models\ExtrasProfile;
 use App\Models\User;
+use App\Support\LandingPageSettings;
 use Database\Seeders\ExtrasCategorySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -21,6 +22,11 @@ class BhBerandaCastFilterTest extends TestCase
         $profile = ExtrasProfile::create(['user_id' => $user->id, 'foto_profil_path' => 'x/'.$username.'.jpg']);
         $profile->forceFill(['izin_tampil_publik' => true, 'tampil_di_beranda' => true, 'tampil_di_beranda_at' => now()])->save();
         $profile->generateShareToken();
+        if ($profile->izin_tampil_publik && $profile->tampil_di_beranda) {
+            $settings = LandingPageSettings::current();
+            $settings['shortcut_profile_ids'] = array_values(array_unique([...$settings['shortcut_profile_ids'], $profile->id]));
+            LandingPageSettings::save($settings);
+        }
         if ($tags) {
             $profile->categories()->sync(ExtrasCategory::whereIn('nama', $tags)->pluck('id'));
         }

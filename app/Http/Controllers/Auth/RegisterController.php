@@ -25,6 +25,9 @@ class RegisterController extends Controller
         if ($request->query('event')) {
             $request->session()->put('intended_event_token', $request->query('event'));
         }
+        if ($request->query('casting')) {
+            $request->session()->put('intended_casting_id', (int) $request->query('casting'));
+        }
 
         return view('auth.entry', ['authMode' => 'register']);
     }

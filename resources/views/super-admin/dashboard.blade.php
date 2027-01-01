@@ -414,4 +414,4 @@
         <x-kosong ikon="activity" teks="Belum ada catatan aktivitas sistem." />
     @endif
 </div>
-@endsection\n
+@endsection

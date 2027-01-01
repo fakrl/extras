@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 // 'share_token' TETAP masuk $fillable, tapi proteksinya bukan dari sini,
 // sama pola dengan ExtrasProfile::foto_profil_path: cuma whitelist teknis,
@@ -290,6 +291,12 @@ class CastingProject extends Model
     }
 
     /** Target kuota untuk ditampilkan bareng terisiKuota(): jumlah kuota_kelas, atau kuota level-proyek. */
+    /** Slug publik stabil tanpa kolom baru: id + nama produksi. */
+    public function slugPublik(): string
+    {
+        return $this->id.'-'.Str::slug($this->nama_produksi ?: 'casting');
+    }
+
     public function totalKuota(): int
     {
         $classes = $this->relationLoaded('classes') ? $this->classes : $this->classes()->get();

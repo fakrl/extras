@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
 use App\Models\ProjectApplication;
+use App\Support\MediaDisk;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -73,7 +74,7 @@ class ContractController extends Controller
         $filename = "contracts/signatures/{$application->id}-{$role}-".Str::random(8).'.png';
 
         $base64 = preg_replace('#^data:image/\w+;base64,#', '', $data['signature']);
-        Storage::disk('local')->put($filename, base64_decode($base64));
+        Storage::disk(MediaDisk::privateName())->put($filename, base64_decode($base64));
 
         $contract->update([$kolomTtd => $filename]);
 
@@ -98,13 +99,13 @@ class ContractController extends Controller
         abort_unless($application->contract, 404, 'Kontrak belum dibuat.');
 
         // Record sudah ada, file PDF cuma cache: render ulang kalau belum ada/hilang.
-        if (! $application->contract->pdf_path || ! Storage::disk('local')->exists($application->contract->pdf_path)) {
+        if (! $application->contract->pdf_path || ! Storage::disk(MediaDisk::privateName())->exists($application->contract->pdf_path)) {
             $application->renderKontrakPdf();
         }
 
         $filename = 'Kontrak-JBTB-'.Str::slug($application->castingProject->nama_produksi).'.pdf';
         if ($request->boolean('preview')) {
-            return Storage::disk('local')->response(
+            return Storage::disk(MediaDisk::privateName())->response(
                 $application->contract->pdf_path,
                 $filename,
                 [
@@ -114,7 +115,7 @@ class ContractController extends Controller
             );
         }
 
-        return Storage::disk('local')->download(
+        return Storage::disk(MediaDisk::privateName())->download(
             $application->contract->pdf_path,
             $filename
         );

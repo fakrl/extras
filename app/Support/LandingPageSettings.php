@@ -116,6 +116,18 @@ class LandingPageSettings
         return $copy;
     }
 
+    /** Satu sumber poster landing: toggle portofolio proyek ikut mengubah pilihan setting. */
+    public static function syncPortfolioProject(int $projectId, bool $show): void
+    {
+        $settings = self::current();
+        $ids = $settings['portfolio_project_ids'] ?? [];
+        $ids = $show
+            ? array_values(array_unique([...$ids, $projectId]))
+            : array_values(array_diff($ids, [$projectId]));
+        $settings['portfolio_project_ids'] = array_slice($ids, 0, 6);
+        self::save($settings);
+    }
+
     public static function save(array $settings): void
     {
         Setting::query()->updateOrCreate(

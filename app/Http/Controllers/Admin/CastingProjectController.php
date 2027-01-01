@@ -7,11 +7,14 @@ use App\Models\ActivityLog;
 use App\Models\CastingProject;
 use App\Models\ExtrasCategory;
 use App\Models\ExtrasProfile;
+use App\Models\Payment;
 use App\Models\ProjectApplication;
 use App\Models\User;
 use App\Notifications\InAppNotification;
 use App\Services\KeuanganService;
 use App\Support\AdminRingkasan;
+use App\Support\LandingPageSettings;
+use App\Support\MediaDisk;
 use App\Support\PerHalaman;
 use App\Support\Periode;
 use Carbon\Carbon;
@@ -175,6 +178,29 @@ class CastingProjectController extends Controller
 
         $perlu = AdminRingkasan::perluPerProyek($projects->pluck('id')->all());
 
+        // Ringkasan gaji lintas proyek dari data payments yang sama dengan
+        // tab Keuangan proyek, cakupan mengikuti daftar yang terlihat.
+        $ringkasanGaji = collect();
+        if ($bayar === 'extras') {
+            $ringkasanGaji = Payment::perluDitransfer()
+                ->whereHas('projectApplication.castingProject', function ($q) use ($request, $semua) {
+                    if (! $semua) {
+                        $q->dikelolaOleh($request->user());
+                    }
+                })
+                ->with(['projectApplication.extras.user:id,name,username', 'addons'])
+                ->get()
+                ->groupBy(fn ($pay) => $pay->projectApplication?->extras_id)
+                ->map(fn ($grup) => [
+                    'nama' => $grup->first()->projectApplication?->extras?->user?->name ?? 'Extras',
+                    'username' => $grup->first()->projectApplication?->extras?->user?->username,
+                    'jumlah_proyek' => $grup->count(),
+                    'total' => $grup->sum(fn ($pay) => $pay->nominalTotal()),
+                ])
+                ->sortByDesc('total')
+                ->values();
+        }
+
         $pics = User::where('role', User::ROLE_ADMIN)->where('status', 'aktif')->orderBy('name')->get();
         $korlaps = User::where('role', User::ROLE_KORLAP)->where('status', 'aktif')->orderBy('name')->get();
         $clients = User::where('role', User::ROLE_CLIENT)->where('status', 'aktif')->orderBy('name')->get();
@@ -183,7 +209,7 @@ class CastingProjectController extends Controller
             'projects', 'perlu', 'peserta', 'tahap', 'bayar', 'cari', 'periode', 'jumlahTahap', 'semua',
             'adminId', 'korlapId', 'clientId', 'peran', 'tindakan', 'urut', 'pics', 'korlaps', 'clients',
             'menungguKeputusanCount', 'pengajuanBaru', 'pengajuanRevisi', 'tanpaPic', 'akunPerhatianList',
-            'adminsAktif', 'korlapsAktif', 'tabAwalPersetujuan'
+            'adminsAktif', 'korlapsAktif', 'tabAwalPersetujuan', 'ringkasanGaji'
         ));
     }
 
@@ -285,7 +311,7 @@ class CastingProjectController extends Controller
         $data['kelas'] = $this->tagKelas($data['kelas'], $user);
 
         $posterPath = $request->hasFile('poster_path')
-            ? $request->file('poster_path')->store('posters', 'public')
+            ? $request->file('poster_path')->store('posters', MediaDisk::publicName())
             : null;
 
         $client = isset($data['client_id']) ? User::find($data['client_id']) : null;
@@ -421,9 +447,9 @@ class CastingProjectController extends Controller
 
         if ($request->hasFile('poster_path')) {
             if ($castingProject->poster_path) {
-                Storage::disk('public')->delete($castingProject->poster_path);
+                Storage::disk(MediaDisk::publicName())->delete($castingProject->poster_path);
             }
-            $updateData['poster_path'] = $request->file('poster_path')->store('posters', 'public');
+            $updateData['poster_path'] = $request->file('poster_path')->store('posters', MediaDisk::publicName());
         }
 
         $castingProject->update($updateData);
@@ -672,6 +698,8 @@ class CastingProjectController extends Controller
             'tampil_portofolio' => $request->boolean('tampil_portofolio'),
             'tampilkan_nama_client' => $request->boolean('tampilkan_nama_client'),
         ]);
+
+        LandingPageSettings::syncPortfolioProject($castingProject->id, $castingProject->tampil_portofolio);
 
         ActivityLog::record(
             'UPDATE_PORTOFOLIO',

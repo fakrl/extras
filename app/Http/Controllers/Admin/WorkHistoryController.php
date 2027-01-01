@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\StaffPayroll;
+use App\Support\MediaDisk;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -42,24 +43,24 @@ class WorkHistoryController extends Controller
     public function slip(Request $request, StaffPayroll $staffPayroll)
     {
         abort_unless($request->user()->isSuperAdmin() || $staffPayroll->assignment?->user_id === $request->user()->id, 403);
-        abort_unless($staffPayroll->pdf_slip_path && Storage::disk('local')->exists($staffPayroll->pdf_slip_path), 404);
+        abort_unless($staffPayroll->pdf_slip_path && Storage::disk(MediaDisk::privateName())->exists($staffPayroll->pdf_slip_path), 404);
 
         $filename = "slip-honor-{$staffPayroll->id}.pdf";
         if ($request->boolean('preview')) {
-            return Storage::disk('local')->response($staffPayroll->pdf_slip_path, $filename, [
+            return Storage::disk(MediaDisk::privateName())->response($staffPayroll->pdf_slip_path, $filename, [
                 'Content-Type' => 'application/pdf',
                 'Content-Disposition' => 'inline; filename="'.$filename.'"',
             ]);
         }
 
-        return Storage::disk('local')->download($staffPayroll->pdf_slip_path, $filename);
+        return Storage::disk(MediaDisk::privateName())->download($staffPayroll->pdf_slip_path, $filename);
     }
 
     /** ADM-02/KOR-02: viewer in-app (bukan buka PDF mentah) biar tidak menjebak PWA standalone. */
     public function slipViewer(Request $request, StaffPayroll $staffPayroll)
     {
         abort_unless($request->user()->isSuperAdmin() || $staffPayroll->assignment?->user_id === $request->user()->id, 403);
-        abort_unless($staffPayroll->pdf_slip_path && Storage::disk('local')->exists($staffPayroll->pdf_slip_path), 404);
+        abort_unless($staffPayroll->pdf_slip_path && Storage::disk(MediaDisk::privateName())->exists($staffPayroll->pdf_slip_path), 404);
 
         return view('partials.pdf-viewer', [
             'title' => "Slip Honor #{$staffPayroll->id}",

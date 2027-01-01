@@ -24,7 +24,7 @@ class BhProfilEditorialTest extends TestCase
     {
         parent::setUp();
 
-        $user = User::factory()->create(['role' => 'extras', 'username' => 'dimas.rk', 'name' => 'Akun Dimas', 'nomor_wa' => '081299988877', 'email' => 'dimas@contoh.test']);
+        $user = User::factory()->create(['role' => 'extras', 'username' => 'dimas.rk', 'name' => 'Akun Dimas', 'nomor_wa' => '081299988877', 'email' => 'dimas@contoh.com']);
         $this->profile = ExtrasProfile::factory()->create([
             'user_id' => $user->id, 'nama_asli' => 'Dimas Rahasia Kusuma', 'nik' => '3174012345678901', 'rekening' => 'BCA 9988776655',
             'usia' => 27, 'gender' => 'pria', 'rate_card' => 350000, 'grade_saat_ini' => 'A', 'bahasa' => 'Indonesia, Jawa',
@@ -58,7 +58,7 @@ class BhProfilEditorialTest extends TestCase
             ->assertDontSee('3174012345678901')
             ->assertDontSee('9988776655')
             ->assertDontSee('081299988877')
-            ->assertDontSee('dimas@contoh.test')
+            ->assertDontSee('dimas@contoh.com')
             ->assertDontSee('instagram.com/dimasrahasia')
             ->assertDontSee('Edit profil')
             ->assertDontSee(route('extras.media.foto', $this->profile), false);

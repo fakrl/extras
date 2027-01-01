@@ -10,7 +10,7 @@
         @include('partials.og-meta', [
             'ogTitle' => $project->nama_produksi,
             'ogDesc' => 'Casting '.($project->classes->pluck('nama_kelas')->implode(', ') ?: 'Extras').' · deadline '.$project->deadline?->translatedFormat('d M Y').' · daftar di '.config('brand.name'),
-            'ogImage' => $project->poster_path ? asset('storage/'.$project->poster_path) : null,
+            'ogImage' => $project->poster_path ? \App\Support\MediaDisk::publicUrl($project->poster_path) : null,
         ])
     @else
         @include('partials.og-meta', ['ogTitle' => 'Pendaftaran Ditutup', 'ogDesc' => 'Pendaftaran casting ini sudah ditutup. Cek lowongan lain di '.config('brand.name').'.'])

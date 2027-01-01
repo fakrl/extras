@@ -27,8 +27,8 @@
     <i class="ti ti-users-group"></i> Manajemen Akun
 </a>
 <a href="{{ route('admin.projects.index') }}" class="sidebar-link {{ str_starts_with($route, 'admin/projects') || str_starts_with($route, 'super-admin/persetujuan') ? 'active' : '' }}">
-    <i class="ti ti-movie"></i> Proyek
-    @if ($sbMenungguKeputusan)<span class="sb-dot sb-badge-count" aria-label="Ada yang perlu diputuskan" title="{{ $sbMenungguKeputusan }} keputusan">{{ $sbMenungguKeputusan }}</span>@endif
+    <i class="ti ti-movie"></i> Semua proyek
+    @if ($sbMenungguKeputusan)<span class="sb-dot sb-badge-count" aria-label="Ada yang perlu diputuskan" title="{{ $sbMenungguKeputusan }} menunggu keputusan">{{ $sbMenungguKeputusan }}</span>@endif
 </a>
 <a href="{{ route('super-admin.activity-logs') }}" class="sidebar-link {{ str_starts_with($route, 'super-admin/activity-logs') ? 'active' : '' }}">
     <i class="ti ti-activity"></i> Log Aktivitas

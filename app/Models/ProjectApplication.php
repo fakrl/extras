@@ -738,7 +738,10 @@ class ProjectApplication extends Model
 
     public function bolehDilihatOleh(User $user): bool
     {
-        return ($user->bisaSebagaiAdmin() && $this->castingProject->dikelolaOleh($user))
+        // Super Admin tanpa mode monitoring tetap boleh MELIHAT (read-only);
+        // aksi tulis dijaga guard terpisah di controller masing-masing.
+        return $user->isSuperAdmin()
+            || ($user->bisaSebagaiAdmin() && $this->castingProject->dikelolaOleh($user))
             || ($user->role === 'extras' && $this->extras_id === $user->extrasProfile?->id);
     }
 

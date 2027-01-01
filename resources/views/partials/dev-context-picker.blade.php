@@ -12,35 +12,53 @@
         request()->routeIs('extras.*') => 'extras',
         default => null,
     };
-    $contextTarget = $contextRouteRole && session('dev_context_role') === $contextRouteRole
+    // Banner konteks tampil di semua halaman app selama konteks aktif,
+    // bukan hanya halaman role yang sama.
+    $contextSessionTarget = session('dev_context_user_id')
         ? \App\Models\User::query()->whereKey(session('dev_context_user_id'))
-            ->where('role', $contextRouteRole)->where('status', 'aktif')->where('is_protected', false)->bukanDevSuperAdmin()->first()
+            ->where('status', 'aktif')->where('is_protected', false)->bukanDevSuperAdmin()->first()
         : null;
-    $contextAccounts = $contextRouteRole
-        ? \App\Models\User::query()->where('role', $contextRouteRole)->where('status', 'aktif')->where('is_protected', false)
+    $contextTarget = $contextRouteRole && $contextSessionTarget?->role === $contextRouteRole
+        ? $contextSessionTarget : null;
+    $pickerRole = $contextRouteRole ?? $contextSessionTarget?->role;
+    $contextAccounts = $pickerRole
+        ? \App\Models\User::query()->where('role', $pickerRole)->where('status', 'aktif')->where('is_protected', false)
             ->bukanDevSuperAdmin()->orderBy('name')->get(['id', 'name', 'username', 'email', 'nama_perusahaan'])
         : collect();
+    $contextHiddenCount = $pickerRole
+        ? \App\Models\User::query()->where('role', $pickerRole)
+            ->where(fn ($q) => $q->where('status', '!=', 'aktif')->orWhere('is_protected', true))->count()
+        : 0;
     $contextBack = request()->getRequestUri();
 @endphp
 
-@if ($devSuperAdminActor?->isDevSuperAdmin() && $contextRouteRole)
-    @if ($contextTarget)
+@if ($devSuperAdminActor?->isDevSuperAdmin() && ($pickerRole || $contextSessionTarget))
+    @if ($contextSessionTarget)
         <div class="dev-context-banner" role="status">
-            <span><i class="ti ti-user-check"></i> Sedang melihat data <strong>{{ $contextTarget->name }}</strong> ({{ \App\Models\User::LABELS[$contextTarget->role] ?? $contextTarget->role }}).</span>
+            <span><i class="ti ti-user-check"></i> Mode developer. Sedang melihat data <strong>{{ $contextSessionTarget->name }}</strong> ({{ \App\Models\User::LABELS[$contextSessionTarget->role] ?? $contextSessionTarget->role }}).</span>
             <div class="dev-context-actions">
-                <button class="btn btn-sm" type="button" data-dev-context-open>Ganti akun</button>
+                <button class="btn btn-sm" type="button" data-dev-context-open>Ganti konteks</button>
                 <form method="POST" action="{{ route('super-admin.mode.keluar') }}">@csrf <button class="btn btn-sm" type="submit">Keluar konteks</button></form>
             </div>
         </div>
     @endif
 
-    <dialog class="dev-context-dialog" id="dev-context-dialog" aria-labelledby="dev-context-title" data-required="{{ $contextTarget ? 'false' : 'true' }}">
+    @if ($contextRouteRole && ! $contextTarget)
+        <div class="dev-context-banner" role="status">
+            <span>Halaman ini menampilkan data akun {{ \App\Models\User::LABELS[$contextRouteRole] ?? $contextRouteRole }}. Pilih konteks dulu supaya datanya tidak kosong.</span>
+            <div class="dev-context-actions">
+                <button class="btn btn-sm btn-brand" type="button" data-dev-context-open>Pilih konteks</button>
+            </div>
+        </div>
+    @endif
+
+    <dialog class="dev-context-dialog" id="dev-context-dialog" aria-labelledby="dev-context-title" data-required="{{ ($contextRouteRole && ! $contextTarget) ? 'true' : 'false' }}">
         <div class="dev-context-dialog-head">
             <div>
-                <h2 id="dev-context-title">Pilih akun {{ \App\Models\User::LABELS[$contextRouteRole] ?? ucfirst($contextRouteRole) }}</h2>
+                <h2 id="dev-context-title">Pilih akun {{ \App\Models\User::LABELS[$pickerRole] ?? ucfirst((string) $pickerRole) }}</h2>
                 <p>Pilih akun yang datanya mau ditampilkan.</p>
             </div>
-            @if ($contextTarget)
+            @if (! $contextRouteRole || $contextTarget)
                 <button type="button" class="btn btn-icon" aria-label="Tutup" data-dev-context-close><i class="ti ti-x"></i></button>
             @endif
         </div>
@@ -49,7 +67,7 @@
             @forelse ($contextAccounts as $account)
                 <form method="POST" action="{{ route('super-admin.mode.mulai') }}" class="dev-context-account" data-dev-context-account>
                     @csrf
-                    <input type="hidden" name="mode" value="{{ $contextRouteRole }}">
+                    <input type="hidden" name="mode" value="{{ $pickerRole }}">
                     <input type="hidden" name="user_id" value="{{ $account->id }}">
                     <input type="hidden" name="kembali" value="{{ $contextBack }}">
                     <div>
@@ -61,6 +79,9 @@
             @empty
                 <p class="dev-context-empty">Belum ada akun aktif untuk role ini.</p>
             @endforelse
+            @if ($contextHiddenCount > 0)
+                <p class="dev-context-empty">{{ $contextHiddenCount }} akun tidak ditampilkan karena nonaktif atau terproteksi.</p>
+            @endif
         </div>
     </dialog>
 

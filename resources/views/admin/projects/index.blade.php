@@ -33,7 +33,7 @@
     ];
 @endphp
 
-@section('title', $isTabMenungguKeputusan ? 'Persetujuan' : 'Proyek')
+@section('title', $isTabMenungguKeputusan ? 'Persetujuan' : ($bayar === 'extras' ? 'Gaji Extras' : 'Proyek'))
 
 @push('styles')
 <style>
@@ -54,11 +54,13 @@
 
 <div class="card-header-row">
     <div>
-        <div style="font-size: 18px; font-weight: 700;">{{ $isTabMenungguKeputusan ? 'Persetujuan' : 'Proyek' }}</div>
+        <div style="font-size: 18px; font-weight: 700;">{{ $isTabMenungguKeputusan ? 'Persetujuan' : ($bayar === 'extras' ? 'Gaji Extras' : 'Proyek') }}</div>
         <div style="font-size: var(--fs-sm); color: var(--text-secondary);">
             {{ $isTabMenungguKeputusan
                 ? 'Pengajuan proyek dan akun yang menunggu keputusan Super Admin.'
-                : 'Semua proyek casting. Info lengkap, pendaftar, dan keuangan ada di detail proyek (klik barisnya).' }}
+                : ($bayar === 'extras'
+                    ? 'Proyek dengan honor extras yang belum ditransfer. Rincian per orang ada di tab Keuangan tiap proyek.'
+                    : 'Semua proyek casting. Info lengkap, pendaftar, dan keuangan ada di detail proyek (klik barisnya).') }}
         </div>
     </div>
     {{-- SA-01: super_admin di luar mode Monitoring Admin cuma lihat-saja, tombol ini tidak akan pernah bisa submit --}}
@@ -66,6 +68,26 @@
         <a href="{{ route('admin.projects.create') }}" class="btn btn-brand">+ Buat Proyek</a>
     @endif
 </div>
+
+@if ($bayar === 'extras')
+    <div class="card" style="margin-bottom: 16px;">
+        <div style="font-weight: 700; margin-bottom: 8px;">Belum dibayar per extras</div>
+        @forelse ($ringkasanGaji ?? [] as $baris)
+            <div style="display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--border-color);">
+                <span>{{ $baris['nama'] }}@if ($baris['username']) <span style="color:var(--text-muted);">({{ '@'.$baris['username'] }})</span>@endif · {{ $baris['jumlah_proyek'] }} proyek</span>
+                <strong>Rp{{ number_format($baris['total'], 0, ',', '.') }}</strong>
+            </div>
+        @empty
+            <div style="color:var(--text-muted);">Tidak ada honor extras yang belum dibayar.</div>
+        @endforelse
+        @if (($ringkasanGaji ?? collect())->isNotEmpty())
+            <div style="display:flex;justify-content:space-between;gap:12px;padding-top:10px;">
+                <span>Total belum dibayar</span>
+                <strong>Rp{{ number_format(collect($ringkasanGaji)->sum('total'), 0, ',', '.') }}</strong>
+            </div>
+        @endif
+    </div>
+@endif
 
 <div data-live-target>
 

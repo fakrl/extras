@@ -6,6 +6,7 @@ use App\Http\Controllers\HomeController;
 use App\Models\CastingProject;
 use App\Models\ExtrasProfile;
 use App\Models\User;
+use App\Support\LandingPageSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -22,17 +23,23 @@ class CbLandingTanpaDuplikatTest extends TestCase
             $p = ExtrasProfile::create(['user_id' => $user->id, 'foto_profil_path' => "x/{$i}.jpg"]);
             $p->forceFill(['izin_tampil_publik' => true, 'tampil_di_beranda' => true, 'tampil_di_beranda_at' => now()->addSeconds($i)])->save();
             $p->generateShareToken();
+            $settings = LandingPageSettings::current();
+            $settings['shortcut_profile_ids'] = array_values(array_unique([...$settings['shortcut_profile_ids'], $p->id]));
+            LandingPageSettings::save($settings);
         }
     }
 
     private function porto(int $n): void
     {
         for ($i = 1; $i <= $n; $i++) {
-            CastingProject::create([
+            $proyek = CastingProject::create([
                 'admin_id' => User::factory()->create(['role' => 'admin'])->id, 'nama_produksi' => "Film {$i}", 'share_token' => Str::random(32),
                 'deadline' => today()->subDays(20), 'kuota' => 5, 'status' => 'ditutup', 'client_request_status' => 'disetujui',
                 'tampil_portofolio' => true, 'poster_path' => "posters/film-{$i}.jpg", 'portofolio_judul' => "Porto {$i}", 'portofolio_tahun' => 2020 + $i,
             ]);
+            $settings = LandingPageSettings::current();
+            $settings['portfolio_project_ids'] = array_values(array_unique([...($settings['portfolio_project_ids'] ?? []), $proyek->id]));
+            LandingPageSettings::save($settings);
         }
     }
 

@@ -35,6 +35,7 @@ use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProjectAttachmentController;
+use App\Http\Controllers\PublicCastingController;
 use App\Http\Controllers\PublicEventController;
 use App\Http\Controllers\PublicExtrasProfileController;
 use App\Http\Controllers\SuperAdmin\ActivityLogController;
@@ -63,6 +64,10 @@ Route::get('/manifest.webmanifest', function () {
 // Sengaja di luar grup middleware auth/guest - guest maupun user login
 // (extras/admin/Client) manapun boleh buka, otorisasi granular di controller.
 Route::get('/event/{token}', [PublicEventController::class, 'show'])->name('public.event.show');
+
+// Daftar dan detail casting publik, tamu boleh lihat tanpa login.
+Route::get('/casting', [PublicCastingController::class, 'index'])->name('public.casting.index');
+Route::get('/casting/{token}', [PublicCastingController::class, 'show'])->name('public.casting.show');
 
 // Bagian S: halaman profil publik Extras via share link. Tidak perlu auth.
 // Tembok visibilitas ditegakkan di controller & view (tanpa nik/nama_asli/rekening/rate_card/tautan_tambahan).

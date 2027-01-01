@@ -86,9 +86,12 @@ return [
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
 
-    // Kontak publik di landing; item kosong disembunyikan
+    // Kontak publik di landing; item kosong disembunyikan. WhatsApp hanya
+    // tampil bila SICASTI_WA_RESMI=true, supaya nomor pribadi tidak bocor
+    // ke publik sebelum ada keputusan nomor resmi.
     'kontak' => [
         'wa' => env('JBTB_WA'),
+        'wa_resmi' => (bool) env('SICASTI_WA_RESMI', false),
         'email' => env('JBTB_EMAIL'),
     ],
 

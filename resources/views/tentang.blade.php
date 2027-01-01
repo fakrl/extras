@@ -87,10 +87,10 @@
     <main>
         <div class="tentang-wrap">
             <span class="tentang-eyebrow">Tentang Kami</span>
-            <h1 class="tentang-title">{{ config('brand.legal_entity') }}</h1>
+            <h1 class="tentang-title">{{ config('brand.name') }}</h1>
             <p>
-                {{ config('brand.legal_entity') }} adalah badan hukum PT yang mengoperasikan dan memiliki sistem
-                {{ config('brand.name') }} — platform casting dan manajemen talent extras yang digunakan Admin,
+                {{ config('brand.name') }} adalah platform casting dan manajemen talent extras yang dikelola
+                bersama mitra kami, {{ config('brand.legal_entity') }}, dan digunakan Admin,
                 Korlap, Client, dan Extras dalam alur kerja sehari-hari.
             </p>
 
@@ -147,7 +147,7 @@
 
             <div class="tentang-section">
                 <h2>Kontak Tim &amp; Developer {{ config('brand.name') }}</h2>
-                @php($kontakWa = config('app.kontak.wa'))
+                @php($kontakWa = config('app.kontak.wa_resmi') ? config('app.kontak.wa') : null)
                 @php($kontakEmail = config('app.kontak.email'))
                 <p>Punya pertanyaan soal penggunaan sistem, laporan bug, atau masukan pengembangan? Hubungi tim {{ config('brand.name') }}:</p>
                 <div class="tentang-links">

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\MediaDisk;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -36,7 +37,7 @@ class ProjectAttachment extends Model
             $project->attachments()->create([
                 'uploaded_by' => $user->id,
                 'nama_asli' => $file->getClientOriginalName(),
-                'path' => $file->store("project-attachments/{$project->id}", 'local'),
+                'path' => $file->store("project-attachments/{$project->id}", MediaDisk::privateName()),
                 'mime' => $file->getClientMimeType(),
                 'ukuran' => $file->getSize(),
                 'keterangan' => $keterangan,

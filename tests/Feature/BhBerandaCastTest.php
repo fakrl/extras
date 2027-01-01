@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\ExtrasCategory;
 use App\Models\ExtrasProfile;
 use App\Models\User;
+use App\Support\LandingPageSettings;
 use Database\Seeders\ExtrasCategorySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -19,6 +20,11 @@ class BhBerandaCastTest extends TestCase
         $profile = ExtrasProfile::create(['user_id' => $user->id, 'nama_asli' => 'Nama Asli '.$username, 'usia' => 37, 'foto_profil_path' => 'x/'.$username.'.jpg']);
         $profile->forceFill(['izin_tampil_publik' => $izin, 'tampil_di_beranda' => $tampil, 'tampil_di_beranda_at' => now()])->save();
         $profile->generateShareToken();
+        if ($profile->izin_tampil_publik && $profile->tampil_di_beranda) {
+            $settings = LandingPageSettings::current();
+            $settings['shortcut_profile_ids'] = array_values(array_unique([...$settings['shortcut_profile_ids'], $profile->id]));
+            LandingPageSettings::save($settings);
+        }
 
         return $profile;
     }
@@ -62,7 +68,7 @@ class BhBerandaCastTest extends TestCase
         $this->assertStringNotContainsString('0812999', $html);
     }
 
-    public function test_extras_matikan_izin_langsung_hilang_dan_kurang_dari_4_disembunyikan(): void
+    public function test_extras_matikan_izin_langsung_hilang_dan_sisa_terpilih_tetap_tampil(): void
     {
         $profiles = collect(['cast_a', 'cast_b', 'cast_c', 'cast_d'])->map(fn ($u) => $this->extras($u));
         $this->get('/')->assertSee('id="cast"', false);
@@ -73,7 +79,8 @@ class BhBerandaCastTest extends TestCase
         $this->assertFalse($profiles[0]->fresh()->tampil_di_beranda);
 
         auth()->logout();
-        $this->get('/')->assertOk()->assertDontSee('id="cast"', false)->assertDontSee('@cast_b');
+        // Spec rapihin: roster tampil sebanyak yang dipilih di setting, walau kurang dari 4.
+        $this->get('/')->assertOk()->assertSee('id="cast"', false)->assertSee('@cast_b')->assertDontSee('@cast_a');
     }
 
     public function test_form_tanpa_marker_tidak_mereset_izin(): void

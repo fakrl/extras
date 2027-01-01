@@ -167,7 +167,9 @@
         .cast-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
         .cast-card { display: block; color: inherit; text-decoration: none; }
         .cast-card:focus-visible { outline: 2px solid var(--hp-accent); outline-offset: 4px; }
-        .cast-photo-wrap { aspect-ratio: 3 / 4; overflow: hidden; background: var(--hp-card); position: relative; border-radius: 24px; }
+        .cast-photo-wrap { aspect-ratio: 3 / 4; overflow: hidden; position: relative; border-radius: 24px; background: linear-gradient(110deg, var(--hp-card) 40%, var(--hp-line) 50%, var(--hp-card) 60%); background-size: 200% 100%; animation: foto-skeleton 1.4s ease-in-out infinite; }
+        @keyframes foto-skeleton { from { background-position: 120% 0; } to { background-position: -80% 0; } }
+        @media (prefers-reduced-motion: reduce) { .cast-photo-wrap { animation: none; } }
         .cast-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
         .lp-collage-img { transition: opacity .45s ease; }
         .lp-collage-img.is-rotating { opacity: 0; }
@@ -317,6 +319,14 @@
                     <p class="lp-hero-desc">
                         {{ $landingCopy['hero_description'] }}
                     </p>
+                    @if ($totalCastingDibuka > 0)
+                        <div class="hp-hero-float" style="position:static;margin-top:18px;display:inline-flex;flex-direction:column;gap:2px;">
+                            <strong>Sedang dibuka {{ $totalCastingDibuka }} casting, {{ $totalPeranDibuka }} peran</strong>
+                            @if ($rentangDeadline)
+                                <span>Batas daftar {{ $rentangDeadline }}</span>
+                            @endif
+                        </div>
+                    @endif
                 </div>
 
                 @if ($castExtras->isNotEmpty())
@@ -330,14 +340,6 @@
                                 </div>
                             @endforeach
                         </div>
-                        @if ($totalCastingDibuka > 0)
-                            <div class="hp-hero-float">
-                                <strong>Sedang dibuka {{ $totalCastingDibuka }} peran</strong>
-                                @if ($rentangDeadline)
-                                    <span>Batas daftar {{ $rentangDeadline }}</span>
-                                @endif
-                            </div>
-                        @endif
                     </div>
                 @endif
             </div>
@@ -353,6 +355,7 @@
                 <div class="hp-stats">
                     @if ($totalCastingDibuka > 0)<div><span class="hp-stat-num" data-motion-roll>{{ $totalCastingDibuka }}</span><span class="hp-stat-label">Casting dibuka</span></div>@endif
                     @if ($totalPeranDibuka > 0)<div><span class="hp-stat-num" data-motion-roll>{{ $totalPeranDibuka }}</span><span class="hp-stat-label">Peran dibuka</span></div>@endif
+                    @if (($totalKuotaDibutuhkan ?? 0) > 0)<div><span class="hp-stat-num" data-motion-roll>{{ $totalKuotaDibutuhkan }}</span><span class="hp-stat-label">Kuota talent dibutuhkan</span></div>@endif
                     @if ($totalTalentTerdaftar > 0)<div><span class="hp-stat-num" data-motion-roll>{{ $totalTalentTerdaftar }}</span><span class="hp-stat-label">Talent terdaftar</span></div>@endif
                 </div>
             </div>
@@ -361,10 +364,10 @@
             <div class="lp-hero-jobs" id="hero-lowongan" aria-label="Lowongan aktif">
                 <div class="lp-hero-jobs-head">
                     <strong>{{ $totalCastingDibuka }} lowongan aktif</strong>
-                    @if ($landingSections['jobs'] ?? true)<a href="#lowongan">Semua lowongan</a>@else<a href="{{ route('login') }}">Masuk untuk melihat</a>@endif
+                    <a href="{{ route('public.casting.index') }}">Semua lowongan</a>
                 </div>
                 @foreach ($proyekTerbuka->take(2) as $proyek)
-                    <a class="lp-hero-job" href="{{ auth()->guest() ? route('register') : (auth()->user()->role === 'extras' ? route('extras.projects.show', $proyek) : '/dashboard') }}">
+                    <a class="lp-hero-job" href="{{ route('public.casting.show', $proyek->slugPublik()) }}">
                         <span>{{ $proyek->nama_produksi }}</span><i class="ti ti-arrow-up-right" aria-hidden="true"></i>
                     </a>
                 @endforeach
@@ -443,6 +446,7 @@
                 <div class="lp-jobs-grid" data-motion-stagger="lowongan">
                     @foreach ($proyekTerbuka as $proyek)
                         <div class="lp-job-card" data-motion-stagger-item data-urgent="{{ $proyek->isUrgent() ? '1' : '0' }}">
+                            <a href="{{ route('public.casting.show', $proyek->slugPublik()) }}" style="display:block;aspect-ratio:16/10;border-radius:12px;overflow:hidden;margin-bottom:14px;" aria-label="Detail {{ $proyek->nama_produksi }}">@include('partials.poster-casting', ['project' => $proyek])</a>
                             <div>
                                 <div class="lp-job-top">
                                     <div class="lp-job-meta-item">
@@ -455,9 +459,9 @@
                                         <i class="ti ti-calendar"></i> Batas {{ $proyek->deadline->translatedFormat('d M Y') }}
                                     </span>
                                 </div>
-                                <h3 class="lp-job-title">{{ $proyek->nama_produksi }}</h3>
+                                <h3 class="lp-job-title"><a href="{{ route('public.casting.show', $proyek->slugPublik()) }}" style="color:inherit;text-decoration:none;">{{ $proyek->nama_produksi }}</a></h3>
                                 <div class="lp-job-meta">
-                                    <span class="lp-job-meta-item"><i class="ti ti-users"></i> Kebutuhan: {{ $proyek->kuota }} orang</span>
+                                    <span class="lp-job-meta-item"><i class="ti ti-users"></i> Kebutuhan: {{ $proyek->totalKuota() }} orang</span>
                                     @if ($proyek->shootingDates->isNotEmpty())
                                         <span class="lp-job-meta-item"><i class="ti ti-video"></i> {{ $proyek->shootingDates->count() }} hari syuting</span>
                                     @endif
@@ -475,8 +479,8 @@
                             </div>
                             <div class="lp-job-footer">
                                 @guest
-                                    <a href="{{ route('register') }}" class="btn-brand lp-btn-block">
-                                        Daftar untuk melamar <i class="ti ti-arrow-right"></i>
+                                    <a href="{{ route('public.casting.show', $proyek->slugPublik()) }}" class="btn-brand lp-btn-block">
+                                        Lihat detail dan lamar <i class="ti ti-arrow-right"></i>
                                     </a>
                                 @endguest
                                 @auth
@@ -495,9 +499,7 @@
                 <div class="lowongan-empty" id="lp-filter-empty" style="display: none;">Tidak ada lowongan yang butuh mendadak saat ini.</div>
                 @if ($adaLebih)
                     <div style="text-align: center; margin-top: 24px;">
-                        @guest
-                            <a href="{{ route('register') }}" class="btn-outline">Daftar untuk melihat semua lowongan</a>
-                        @endguest
+                        <a href="{{ route('public.casting.index') }}" class="btn-outline">Lihat semua lowongan</a>
                         @auth
                             @if (auth()->user()->role === 'extras')
                                 <a href="{{ route('extras.projects.index') }}" class="btn-outline">Lihat semua lowongan</a>
@@ -523,7 +525,7 @@
                         @php $gambar = $landingPortfolioPoster ?: $p->poster_path; @endphp
                         <article class="porto-card" data-motion-stagger-item>
                             <div class="porto-img">
-                                <img src="{{ asset('storage/'.$gambar) }}" alt="" loading="lazy">
+                                <img src="{{ \App\Support\MediaDisk::publicUrl($gambar) }}" alt="" loading="lazy">
                                 <div class="porto-caption">
                                     <h3 class="porto-title font-editorial">{{ $p->portofolio_judul ?: $p->nama_produksi }}</h3>
                                     <div class="porto-sub">{{ implode(' · ', array_filter([$p->portofolio_jenis, $p->portofolio_tahun, $p->tampilkan_nama_client ? $p->namaClient() : null])) }}</div>

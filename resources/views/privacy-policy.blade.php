@@ -5,7 +5,7 @@
     <script>try { document.documentElement.setAttribute('data-theme', localStorage.getItem('jbtb-theme-v2') || 'light'); } catch (e) {}</script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="dark light">
-    <title>Kebijakan Privasi | JBTB Casting</title>
+    <title>Kebijakan Privasi | {{ config('brand.name') }}</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.48.0/dist/tabler-icons.min.css">
     @include('partials.theme-style')
@@ -343,7 +343,7 @@
         <div class="priv-header-inner">
             <a href="{{ route('home') }}" class="priv-brand">
                 <span class="symbol-mark" role="img" aria-label="SiCasti"></span>
-                <span>JBTB Casting</span>
+                <span>{{ config('brand.name') }}</span>
             </a>
             <div class="priv-actions">
                 <button type="button" class="priv-btn-icon" id="theme-toggle" aria-label="Ganti tema tampilan" title="Ganti mode terang/gelap">
@@ -390,8 +390,8 @@
         <section class="priv-section" id="pendahuluan">
             <h2>1. Pendahuluan &amp; Pengendali Data</h2>
             <p>
-                Selamat datang di Sistem Informasi Manajemen (SIM) Casting JBTB. Kami di <strong>PT. JBTB Casting Creative Group</strong>
-                (selanjutnya disebut "JBTB Casting", "kami", atau "pengendali data") berkomitmen penuh melindungi hak privasi dan kerahasiaan
+                Selamat datang di SiCasti, sistem informasi casting yang dikelola mitra kami PT. JBTB Casting Creative Group. Kami di <strong>PT. JBTB Casting Creative Group</strong>
+                (selanjutnya disebut "kami" atau "pengendali data") berkomitmen penuh melindungi hak privasi dan kerahasiaan
                 data pribadi seluruh pengguna layanan kami, baik talenta pemeran tambahan (Extras), mitra Production House (Client),
                 maupun staf operasional.
             </p>
@@ -473,7 +473,7 @@
         <!-- 3. Dasar Hukum & Penggunaan Data -->
         <section class="priv-section" id="dasar-hukum">
             <h2>3. Dasar Hukum &amp; Penggunaan Data</h2>
-            <p>Sesuai dengan Pasal 20 UU PDP, pemrosesan data pribadi oleh JBTB Casting didasarkan pada:</p>
+            <p>Sesuai dengan Pasal 20 UU PDP, pemrosesan data pribadi oleh kami didasarkan pada:</p>
             <ul>
                 <li><strong>Persetujuan yang Sah dan Eksplisit (Consent):</strong> Persetujuan yang Anda berikan secara sukarela saat melakukan registrasi akun, memperbarui profil, atau mencentang persetujuan kebijakan privasi.</li>
                 <li><strong>Pelaksanaan Kewajiban Kontrak (Contractual Necessity):</strong> Diperlukan untuk memproses pendaftaran casting, negosiasi fee, penerbitan kontrak kerja proyek, serta transfer pembayaran honorarium Extras.</li>
@@ -520,7 +520,7 @@
         <section class="priv-section" id="keamanan-data">
             <h2>5. Keamanan &amp; Enkripsi Data</h2>
             <p>
-                Keamanan data Anda adalah prioritas utama kami. SIM Casting JBTB menerapkan standar keamanan berlapis:
+                Keamanan data Anda adalah prioritas utama kami. SiCasti menerapkan standar keamanan berlapis:
             </p>
             <ul>
                 <li>
@@ -546,7 +546,7 @@
         <section class="priv-section" id="retensi-hapus">
             <h2>6. Masa Retensi &amp; Ketentuan Akun Mangkrak</h2>
             <p>
-                Kami menyimpan data pribadi Anda selama akun Anda aktif dan Anda terus berpartisipasi dalam layanan JBTB Casting.
+                Kami menyimpan data pribadi Anda selama akun Anda aktif dan Anda terus berpartisipasi dalam layanan SiCasti.
                 Untuk menjaga akurasi basis data dan kepatuhan minimasi data:
             </p>
             <div class="priv-callout warning">
@@ -580,7 +580,7 @@
         <section class="priv-section" id="cookie-sesi">
             <h2>8. Cookie &amp; Penyimpanan Lokal (Local Storage)</h2>
             <p>
-                SIM Casting JBTB hanya menggunakan teknologi penyimpanan lokal yang esensial untuk fungsi aplikasi:
+                SiCasti hanya menggunakan teknologi penyimpanan lokal yang esensial untuk fungsi aplikasi:
             </p>
             <ul>
                 <li><strong>Cookie Sesi (Strictly Necessary):</strong> Cookie terenkripsi (seperti <code>laravel_session</code> dan token CSRF) untuk memelihara sesi autentikasi Anda agar tetap aman dan mencegah serangan pemalsuan permintaan antar-situs.</li>
@@ -623,7 +623,7 @@
                 <span>Instagram: <a href="https://instagram.com/jbtb.casting" target="_blank" rel="noopener">@jbtb.casting</a></span>
             </div>
             <p>
-                Kalau kamu punya pertanyaan soal data pribadimu di sistem ini, hubungi Admin JBTB Casting.
+                Kalau kamu punya pertanyaan soal data pribadimu di sistem ini, hubungi Admin SiCasti.
             </p>
             <p style="margin-top: 24px;">
                 <a href="{{ route('home') }}" class="priv-back-link" style="display: inline-flex;">

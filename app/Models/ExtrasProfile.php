@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Exceptions\NikDuplikatException;
+use App\Support\MediaDisk;
 use Database\Factories\ExtrasProfileFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -122,7 +123,9 @@ class ExtrasProfile extends Model
     {
         return $query->where('izin_tampil_publik', true)->where('tampil_di_beranda', true)
             ->whereNotNull('foto_profil_path')->whereNotNull('share_token')
-            ->whereHas('user', fn ($u) => $u->where('status', 'aktif')->whereNotNull('username'));
+            // Akun seed/demo memakai email *.test: tidak pernah tampil publik.
+            ->whereHas('user', fn ($u) => $u->where('status', 'aktif')->whereNotNull('username')
+                ->where('email', 'not like', '%.test'));
     }
 
     public function genderLabel(): ?string
@@ -381,13 +384,13 @@ class ExtrasProfile extends Model
     private function simpanMedia(string $field, UploadedFile $file, string $folder): void
     {
         if ($this->{$field}) {
-            Storage::disk('local')->delete($this->{$field});
-            Storage::disk('local')->delete(self::thumbPath($this->{$field}));
+            Storage::disk(MediaDisk::privateName())->delete($this->{$field});
+            Storage::disk(MediaDisk::privateName())->delete(self::thumbPath($this->{$field}));
         }
 
         $path = $folder === 'foto'
             ? self::simpanFotoDiresize($file, 'extras/'.$this->id.'/'.$folder)
-            : $file->store('extras/'.$this->id.'/'.$folder, 'local');
+            : $file->store('extras/'.$this->id.'/'.$folder, MediaDisk::privateName());
         $this->update([$field => $path]);
     }
 
@@ -399,8 +402,8 @@ class ExtrasProfile extends Model
     {
         $path = $folder.'/'.Str::random(40).'.jpg';
         $asli = file_get_contents($file->getRealPath());
-        Storage::disk('local')->put($path, self::skalaJpeg($asli, 1200));
-        Storage::disk('local')->put(self::thumbPath($path), self::skalaJpeg($asli, 400));
+        Storage::disk(MediaDisk::privateName())->put($path, self::skalaJpeg($asli, 1200));
+        Storage::disk(MediaDisk::privateName())->put(self::thumbPath($path), self::skalaJpeg($asli, 400));
 
         return $path;
     }
@@ -408,7 +411,7 @@ class ExtrasProfile extends Model
     /** Lazy-generate thumbnail 400px dari foto lama (sebelum fitur resize ada) yang disk-nya belum punya. */
     public static function buatThumbDariPath(string $path): string
     {
-        return self::skalaJpeg(Storage::disk('local')->get($path), 400);
+        return self::skalaJpeg(Storage::disk(MediaDisk::privateName())->get($path), 400);
     }
 
     private static function skalaJpeg(string $isiAsli, int $sisiMaksimal): string
@@ -444,8 +447,8 @@ class ExtrasProfile extends Model
 
         $foto = $this->fotoTambahan();
         if ($foto->has($slot)) {
-            Storage::disk('local')->delete($foto[$slot]);
-            Storage::disk('local')->delete(self::thumbPath($foto[$slot]));
+            Storage::disk(MediaDisk::privateName())->delete($foto[$slot]);
+            Storage::disk(MediaDisk::privateName())->delete(self::thumbPath($foto[$slot]));
         }
 
         $foto[$slot] = self::simpanFotoDiresize($file, 'extras/'.$this->id.'/foto-tambahan');
@@ -460,8 +463,8 @@ class ExtrasProfile extends Model
     {
         $foto = $this->fotoTambahan();
         if ($foto->has($slot)) {
-            Storage::disk('local')->delete($foto[$slot]);
-            Storage::disk('local')->delete(self::thumbPath($foto[$slot]));
+            Storage::disk(MediaDisk::privateName())->delete($foto[$slot]);
+            Storage::disk(MediaDisk::privateName())->delete(self::thumbPath($foto[$slot]));
             $this->forceFill(['foto_tambahan' => $foto->forget($slot)->all() ?: null])->save();
         }
     }

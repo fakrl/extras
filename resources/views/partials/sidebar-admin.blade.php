@@ -13,13 +13,13 @@
 </a>
 <details class="sidebar-dropdown" {{ str_starts_with($route, 'admin/projects') ? 'open' : '' }}>
     <summary class="sidebar-dropdown-summary">
-        <span><i class="ti ti-movie" style="margin-right: 6px;"></i> Proyek</span>
-        @if ($sbTugasTertunda)<span class="sb-dot sb-badge-count" aria-label="Ada tugas tertunda" title="{{ $sbTugasTertundaTotal }} tugas tertunda">{{ $sbTugasTertundaTotal }}</span>@endif
+        <span><i class="ti ti-movie" style="margin-right: 6px;"></i> Proyek saya</span>
+        @if ($sbTugasTertunda)<span class="sb-dot sb-badge-count" aria-label="Ada tugas tertunda" title="{{ $sbTugasTertundaTotal }} tugas tertunda di proyek saya">{{ $sbTugasTertundaTotal }}</span>@endif
         <i class="ti ti-chevron-right chevron-icon"></i>
     </summary>
     <div class="sidebar-submenu">
-        <a href="{{ route('admin.projects.index') }}" class="sidebar-link {{ str_starts_with($route, 'admin/projects') && ! request()->has('bayar') ? 'active' : '' }}"><i class="ti ti-list"></i> Semua Proyek</a>
-        <a href="{{ route('admin.projects.index', ['bayar' => 'extras']) }}" class="sidebar-link {{ request('bayar') === 'extras' ? 'active' : '' }}"><i class="ti ti-receipt"></i> Tagihan Extras</a>
+        <a href="{{ route('admin.projects.index') }}" class="sidebar-link {{ str_starts_with($route, 'admin/projects') && ! request()->has('bayar') ? 'active' : '' }}"><i class="ti ti-list"></i> Proyek saya</a>
+        <a href="{{ route('admin.projects.index', ['bayar' => 'extras']) }}" class="sidebar-link {{ request('bayar') === 'extras' ? 'active' : '' }}"><i class="ti ti-receipt"></i> Gaji Extras</a>
     </div>
 </details>
 <details class="sidebar-dropdown" {{ str_starts_with($route, 'admin/akun') ? 'open' : '' }}>

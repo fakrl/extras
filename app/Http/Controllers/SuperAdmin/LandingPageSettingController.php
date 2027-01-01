@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\CastingProject;
 use App\Models\ExtrasProfile;
 use App\Support\LandingPageSettings;
+use App\Support\MediaDisk;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\ValidationException;
@@ -45,7 +46,7 @@ class LandingPageSettingController extends Controller
             'faq_answers' => ['nullable', 'array', 'max:7'],
             'faq_answers.*' => ['nullable', 'string', 'max:1200'],
             'portfolio_poster' => ['nullable', 'image', 'max:5120'],
-            'shortcut_profile_ids' => ['nullable', 'array', 'max:6'],
+            'shortcut_profile_ids' => ['nullable', 'array', 'max:12'],
             'shortcut_profile_ids.*' => ['integer', 'distinct'],
             'portfolio_project_ids' => ['nullable', 'array', 'max:6'],
             'portfolio_project_ids.*' => ['integer', 'distinct', 'exists:casting_projects,id'],
@@ -124,7 +125,7 @@ class LandingPageSettingController extends Controller
             'sections' => $sections,
             'faqs' => $faqs,
             'shortcut_profile_ids' => $shortcutIds,
-            'portfolio_poster' => $request->file('portfolio_poster')?->store('landing', 'public') ?? LandingPageSettings::current()['portfolio_poster'],
+            'portfolio_poster' => $request->file('portfolio_poster')?->store('landing', MediaDisk::publicName()) ?? LandingPageSettings::current()['portfolio_poster'],
             'portfolio_project_ids' => array_values(array_unique(array_map('intval', $validated['portfolio_project_ids'] ?? []))),
             'copy' => $validated['copy'],
         ]);

@@ -132,7 +132,7 @@ class LandingPageSettingsTest extends TestCase
         $posterPath = LandingPageSettings::current()['portfolio_poster'];
         $this->assertStringContainsString('Judul Film 1', $html);
         $this->assertStringNotContainsString('Judul Film 7', $html);
-        $this->assertStringContainsString(asset('storage/'.$posterPath), $html);
+        $this->assertStringContainsString($posterPath, $html);
 
         $this->actingAs($dev)->put(route('super-admin.landing-settings'), [
             'sections' => ['portfolio' => '1'],
@@ -163,8 +163,8 @@ class LandingPageSettingsTest extends TestCase
 
         $this->assertStringContainsString('<details open aria-labelledby="landing-faq-title"', $html);
         $this->assertStringContainsString('<details open aria-labelledby="landing-shortcuts-title"', $html);
-        $this->assertStringContainsString('checked >= 6 && !input.checked', $html);
-        $this->assertStringContainsString('Dipilih 0 dari 6', $html);
+        $this->assertStringContainsString('checked >= maks && !input.checked', $html);
+        $this->assertStringContainsString('Dipilih 0 dari 12', $html);
     }
 
     public function test_dev_cannot_select_a_profile_without_public_display_permission(): void
