@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\ExtrasProfile;
 use App\Models\User;
+use App\Support\AuthCastingContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -25,11 +26,12 @@ class RegisterController extends Controller
         if ($request->query('event')) {
             $request->session()->put('intended_event_token', $request->query('event'));
         }
-        if ($request->query('casting')) {
-            $request->session()->put('intended_casting_id', (int) $request->query('casting'));
-        }
+        $castingContext = AuthCastingContext::dariRequest($request);
 
-        return view('auth.entry', ['authMode' => 'register']);
+        return view('auth.entry', [
+            'authMode' => 'register',
+            'castingContext' => $castingContext,
+        ]);
     }
 
     public function registerExtras(Request $request): RedirectResponse

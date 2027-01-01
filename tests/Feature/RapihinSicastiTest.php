@@ -216,4 +216,44 @@ class RapihinSicastiTest extends TestCase
         $this->post('/login', ['email' => $extras->email, 'password' => 'password'])
             ->assertRedirect(route('extras.projects.show', $project));
     }
+
+    public function test_auth_casting_context_aman_dan_link_silang_mempertahankan_parameter(): void
+    {
+        $project = $this->proyekTerbuka([
+            'nama_produksi' => 'Iklan Konteks Aman',
+            'deadline' => now()->addDays(5),
+        ]);
+        $project->classes()->create(['nama_kelas' => 'Figuran', 'kuota_kelas' => 3, 'budget_client' => 987654]);
+
+        $this->get('/login?casting='.$project->id)
+            ->assertOk()
+            ->assertSee('data-casting-context', false)
+            ->assertSee('Iklan Konteks Aman')
+            ->assertSee(route('register', ['casting' => $project->id]), false)
+            ->assertDontSee('987654')
+            ->assertSessionHas('intended_casting_id', $project->id);
+
+        $this->get('/register?casting='.$project->id)
+            ->assertOk()
+            ->assertSee('Iklan Konteks Aman')
+            ->assertSee(route('login', ['casting' => $project->id]), false)
+            ->assertSessionHas('intended_casting_id', $project->id);
+
+        $this->get('/login?casting=999999')
+            ->assertOk()
+            ->assertDontSee('data-casting-context', false)
+            ->assertSessionMissing('intended_casting_id');
+    }
+
+    public function test_branding_legal_jbtb_tetap_tetapi_sistem_publik_sicasti(): void
+    {
+        $this->get('/privacy-policy')->assertOk()
+            ->assertSee('PT. JBTB Casting Creative Group')
+            ->assertSee('Kembali ke Beranda SiCasti')
+            ->assertDontSee('Beranda JBTB')
+            ->assertDontSee('sistem JBTB');
+        $this->get('/syarat-ketentuan')->assertOk()
+            ->assertSee('PT. JBTB Casting Creative Group')
+            ->assertSee('mendaftar lewat SiCasti');
+    }
 }

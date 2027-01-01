@@ -29,5 +29,5 @@
 
 <hr>
 <p class="auth-footer">
-    Sudah punya akun? <a href="{{ route('login') }}">Masuk</a>
+    Sudah punya akun? <a href="{{ route('login', array_filter(['casting' => $castingContext['id'] ?? null])) }}">Masuk</a>
 </p>

@@ -26,7 +26,7 @@
 
 <hr>
 <p class="auth-footer">
-    Belum punya akun Extras? <a href="{{ route('register') }}">Daftar di sini</a>
+    Belum punya akun Extras? <a href="{{ route('register', array_filter(['casting' => $castingContext['id'] ?? null])) }}">Daftar di sini</a>
 </p>
 <p class="auth-footer" style="margin-top: 8px; font-size: var(--fs-xs);">
     <a href="{{ route('privacy-policy') }}">Kebijakan Privasi</a>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\CastingProject;
 use App\Models\User;
+use App\Support\AuthCastingContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -21,11 +22,12 @@ class LoginController extends Controller
         if ($request->query('event')) {
             $request->session()->put('intended_event_token', $request->query('event'));
         }
-        if ($request->query('casting')) {
-            $request->session()->put('intended_casting_id', (int) $request->query('casting'));
-        }
+        $castingContext = AuthCastingContext::dariRequest($request);
 
-        return view('auth.entry', ['authMode' => 'login']);
+        return view('auth.entry', [
+            'authMode' => 'login',
+            'castingContext' => $castingContext,
+        ]);
     }
 
     public function login(Request $request): RedirectResponse

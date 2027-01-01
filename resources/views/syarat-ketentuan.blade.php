@@ -78,7 +78,7 @@
 
     <main class="tos-wrap">
         <h1>Syarat &amp; Ketentuan</h1>
-        <div class="tos-updated">PT. JBTB Casting Creative Group &middot; Berlaku untuk seluruh Talent/Extras yang mendaftar lewat sistem ini</div>
+        <div class="tos-updated">PT. JBTB Casting Creative Group &middot; Berlaku untuk seluruh Talent/Extras yang mendaftar lewat SiCasti</div>
 
         <h2>1. Tentang Fee dan Potongan Jasa Agensi</h2>
         <p>

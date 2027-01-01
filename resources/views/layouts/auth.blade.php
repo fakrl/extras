@@ -276,8 +276,11 @@
                 document.title = mode === 'register' ? @json('Daftar Extras | '.config('brand.name')) : @json('Masuk | '.config('brand.name'));
                 if (updateHistory) {
                     var next = new URL(urls[mode], window.location.href);
-                    var eventToken = new URL(window.location.href).searchParams.get('event');
-                    if (eventToken) next.searchParams.set('event', eventToken);
+                    var currentParams = new URL(window.location.href).searchParams;
+                    ['event', 'casting'].forEach(function (key) {
+                        var value = currentParams.get(key);
+                        if (value) next.searchParams.set(key, value);
+                    });
                     window.history.pushState({ authMode: mode }, '', next.pathname + next.search);
                 }
             }

@@ -489,7 +489,7 @@
         <section class="priv-section" id="tembok-visibilitas">
             <h2>4. Tembok Visibilitas &amp; Hak Akses Berjenjang (RBAC)</h2>
             <p>
-                Untuk melindungi privasi talenta dan menjaga profesionalisme alur kerja industri hiburan, sistem JBTB menerapkan
+                Untuk melindungi privasi talenta dan menjaga profesionalisme alur kerja industri hiburan, SiCasti menerapkan
                 <strong>Tembok Visibilitas Tiga Lapis</strong> berbasis peran (Role-Based Access Control):
             </p>
             <ul>
@@ -640,7 +640,7 @@
                 <strong>PT. JBTB Casting Creative Group</strong> &middot; NIB terdaftar OSS
             </div>
             <div>
-                <a href="{{ route('home') }}" style="color: var(--priv-muted); text-decoration: none; display: inline-flex; align-items: center; gap: 4px;"><i class="ti ti-arrow-left"></i> Kembali ke Beranda JBTB</a>
+                <a href="{{ route('home') }}" style="color: var(--priv-muted); text-decoration: none; display: inline-flex; align-items: center; gap: 4px;"><i class="ti ti-arrow-left"></i> Kembali ke Beranda SiCasti</a>
             </div>
         </div>
     </footer>
